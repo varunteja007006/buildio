@@ -90,7 +90,7 @@ export function GroupHeader({
       <h1 className="min-w-0 break-words text-xl font-bold sm:text-2xl">
         {name}
       </h1>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
         <Button
           variant="outline"
           size="sm"
@@ -144,7 +144,7 @@ export function GroupHeader({
               <Button
                 variant="ghost"
                 size="sm"
-                className="cursor-pointer text-destructive hover:text-destructive"
+                className="ml-auto cursor-pointer text-destructive hover:text-destructive"
               >
                 Delete
               </Button>
