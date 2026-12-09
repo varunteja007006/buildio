@@ -34,6 +34,14 @@ Eggsy's production environment file is also absent locally. Its public documents
 
 All 12 Next.js workspace production builds passed. Eggsy typecheck/lint, web typecheck, and focused lint checks for changed Next.js/shared files passed. The HTTP smoke checker passed all 42 checks against local production servers (12 Next.js apps, Eggsy's three hosted pages, and Dead Signal's static site). Checks require public HTTP 200 responses, legal navigation, document headings/contact information, and Google identity/token/revocation disclosures for Expense Tracker and Cortex. No database or authentication behavior changed.
 
+## Release status — 10 December 2026
+
+Published the nine affected configured sites: Buildio, Portfolio, Poker Planner, Housie, Scribble, Billezy, E2E PMS, Meal Card Finder, and Dead Signal. Secret Santa's existing legal pages and updated shared Eggsy homepage link were also verified live. Final checks passed all 33 public homepage/legal-page requests across the ten hosted apps, including Eggsy's three public pages. All production deployments report `ready`; hosted builds remain stopped on Git-linked sites. No backend deployment was needed.
+
+The user explicitly chose to skip Book, Cortex, Expense Tracker, and Eggsy's native production build while their production setup is unavailable. Their source changes are committed; the deployment matrix and skip policy are recorded in `AGENTS.md`. Eggsy's public documents are live on Buildio. Google console branding settings were not changed; use the setup steps above when submitting an app for verification.
+
+The release also fixed two existing CLI/build issues: Turbo now preserves and hashes Netlify's standalone-build flag, and static uploads omit the unsupported `--context` argument with `--no-build`. The smoke checker recognizes Netlify's rewritten static HTML links. Game policies distinguish cleanup of estimation/chat/drawing data from longer-lived room and guest records.
+
 ## References
 
 - [Google brand verification requirements](https://developers.google.com/identity/verification/authentication-verification)
