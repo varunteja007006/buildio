@@ -28,20 +28,22 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
   );
 
   return (
-    <div className="relative isolate flex w-full flex-wrap items-center gap-3 p-4 sm:p-5">
+    <div className="relative isolate grid w-full items-start gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5">
       <Greenery className="pointer-events-none absolute -right-8 -top-7 -z-10 w-40 rotate-12 opacity-20" />
-      <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 sm:basis-auto">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div
-          className="flex min-w-0 items-center gap-2 font-[family-name:var(--santa-display)] text-2xl font-bold tracking-tight text-primary sm:text-3xl"
+          className="flex min-w-0 items-start gap-2 font-[family-name:var(--santa-display)] text-2xl font-bold tracking-tight text-primary sm:text-3xl"
           onMouseEnter={() => snowflakeRef.current?.startAnimation()}
           onMouseLeave={() => snowflakeRef.current?.stopAnimation()}
         >
           <SnowflakeIcon
             ref={snowflakeRef}
             size={16}
-            className="text-primary"
+            className="mt-2 shrink-0 text-primary sm:mt-2.5"
           />
-          <span className="wrap-anywhere">{gameState?.room?.room_name}</span>
+          <span className="min-w-0 wrap-anywhere">
+            {gameState?.room?.room_name}
+          </span>
         </div>
         {gameState?.status === "drawn" && (
           <Badge

@@ -83,7 +83,7 @@ function RoomList() {
   }
 
   return (
-    <div className="flex flex-row flex-wrap gap-4 [&>div]:min-w-0 [&>div]:rounded-2xl [&>div]:border-primary/25 [&>div]:bg-card [&>div>p]:wrap-anywhere [&>div>p]:font-[family-name:var(--santa-display)]">
+    <div className="flex flex-row flex-wrap gap-4 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:rounded-2xl [&>div]:border-primary/25 [&>div]:bg-card [&>div>p]:min-w-0 [&>div>p]:wrap-anywhere [&>div>p]:font-[family-name:var(--santa-display)] [&>div>div]:shrink-0 sm:[&>div]:flex-row sm:[&>div>p]:flex-1">
       {rooms.map((room, index) => (
         <RoomLineItem
           key={room._id}
