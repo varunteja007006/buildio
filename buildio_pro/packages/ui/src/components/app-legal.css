@@ -1,0 +1,70 @@
+.buildio-legal-page {
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  color: inherit;
+  font:
+    1rem/1.75 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.buildio-legal-page header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.buildio-legal-page .buildio-legal-eyebrow {
+  margin-top: 2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.buildio-legal-page h1 {
+  max-width: none;
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.buildio-legal-page h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.buildio-legal-page p {
+  margin: 0.75rem 0;
+}
+.buildio-legal-page a,
+.buildio-legal-links a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.buildio-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1.25rem 0;
+  font:
+    0.875rem/1.5 system-ui,
+    sans-serif;
+}
+
+.buildio-legal-links a {
+  padding: 0.4rem 0;
+}
+.buildio-legal-page a:focus-visible,
+.buildio-legal-links a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

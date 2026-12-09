@@ -36,24 +36,25 @@ export default function PrivacyPolicyPage() {
           requests.
         </p>
         <p className="mt-3">
-          The five apps currently use guest access or app-specific browser
-          sessions. Google basic profile authentication is currently enabled
-          only in Secret Santa. Other apps may offer Google sign-in later; check
-          the relevant app for its current choices. The suite does not provide a
-          single shared account, and signing in to one app does not sign you in
-          to another.
+          These five apps currently use guest access or app-specific browser
+          sessions. Google basic profile authentication is currently enabled in
+          Secret Santa among these five. Expense Tracker and Cortex also
+          implement Google sign-in in their separate account systems; their own
+          policies describe it. Check each app for its current choices. The
+          suite does not provide a single shared account, and signing in to one
+          app does not sign you in to another.
         </p>
       </section>
       <section>
         <h2>Google sign-in in Secret Santa</h2>
         <p>
-          Google authentication is currently available only in Secret Santa.
-          When you choose it, the app requests the openid, email, and profile
-          permissions. Google may provide an account identifier, email address
-          and verification status, and, when available, your name, profile
-          picture URL, and Google Workspace domain. This information is used to
-          verify your identity and recognize your Secret Santa account. The app
-          does not request access to Gmail, Google Drive, contacts, or
+          In the five-app overview above, Google authentication is available in
+          Secret Santa. When you choose it, the app requests the openid, email,
+          and profile permissions. Google may provide an account identifier,
+          email address and verification status, and, when available, your name,
+          profile picture URL, and Google Workspace domain. This information is
+          used to verify your identity and recognize your Secret Santa account.
+          The app does not request access to Gmail, Google Drive, contacts, or
           calendars.
         </p>
         <p className="mt-3">

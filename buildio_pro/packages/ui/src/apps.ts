@@ -114,8 +114,8 @@ export const BUILDIO_APPS: BuildioApp[] = [
     slug: "eggsy",
     name: "Eggsy",
     icon: eggsyIcon,
-    url: "https://github.com/varunteja007006/buildio/tree/main/buildio_pro/apps/eggsy",
-    note: "source",
+    url: "https://buildio.pro/eggsy",
+    note: "Android",
     description: "Android kitchen companion app",
   },
 ];

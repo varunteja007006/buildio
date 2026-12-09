@@ -12,8 +12,16 @@ export default function Page() {
       </div>
       <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
         <h1 className="mb-4 text-5xl font-extrabold tracking-tight">Book</h1>
-        <p className="mb-6 text-lg text-muted-foreground">Track what you read.</p>
-        <Button size="lg" nativeButton={false} render={<Link href="/home">Open my library</Link>} />
+        <p className="mb-6 max-w-xl text-lg text-muted-foreground">
+          Organize books, topics, folders, and rich-text notes in a reading
+          workspace. This deployment uses shared collections; keep confidential
+          material elsewhere.
+        </p>
+        <Button
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/home">Open my library</Link>}
+        />
       </main>
       <MoreAppsFooter current="book">
         <p className="mt-6 border-t border-border p-4 text-center text-sm text-muted-foreground">

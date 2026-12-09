@@ -19,7 +19,7 @@ export function LegalPage({
             {title}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Effective 8 December 2026
+            Effective 9 December 2026
           </p>
         </header>
         <div className="space-y-8 rounded-2xl border border-border/70 bg-card/90 p-5 shadow-sm sm:p-9 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_p]:leading-7 [&_p]:text-muted-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_ul]:leading-7 [&_ul]:text-muted-foreground [&_a]:font-semibold [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4">

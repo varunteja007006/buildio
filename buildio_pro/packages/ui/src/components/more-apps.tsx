@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { BUILDIO_APPS } from "@workspace/ui/apps";
 import { Github } from "@workspace/ui/components/animate-ui/components/community/brand-icons";
+import { AppLegalLinks } from "@workspace/ui/components/app-legal-links";
 
 import "./more-apps.css";
 
@@ -78,6 +79,9 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
           ))}
         </ul>
       </nav>
+      {current && current !== "web" && current !== "secret-santa" && (
+        <AppLegalLinks />
+      )}
       {children}
     </motion.footer>
   );

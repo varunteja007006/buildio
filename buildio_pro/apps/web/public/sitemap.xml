@@ -2,4 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://buildio.pro</loc></url>
   <url><loc>https://buildio.pro/components</loc></url>
+  <url><loc>https://buildio.pro/privacy-policy</loc></url>
+  <url><loc>https://buildio.pro/terms-and-conditions</loc></url>
+  <url><loc>https://buildio.pro/eggsy</loc></url>
+  <url><loc>https://buildio.pro/eggsy/privacy-policy</loc></url>
+  <url><loc>https://buildio.pro/eggsy/terms-and-conditions</loc></url>
 </urlset>

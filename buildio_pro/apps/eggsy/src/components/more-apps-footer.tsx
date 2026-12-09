@@ -62,6 +62,34 @@ export function MoreAppsFooter({ isDark }: MoreAppsFooterProps) {
           </Link>
         ))}
       </View>
+      <View style={styles.apps}>
+        {(
+          [
+            ["Privacy policy", "https://buildio.pro/eggsy/privacy-policy"],
+            [
+              "Terms and conditions",
+              "https://buildio.pro/eggsy/terms-and-conditions",
+            ],
+          ] as const
+        ).map(([label, href]) => (
+          <Link key={href} href={href} asChild>
+            <Pressable
+              {...webLinkProps}
+              accessibilityRole="link"
+              style={styles.hubLink}
+            >
+              <Text
+                style={[
+                  styles.appText,
+                  { color, textDecorationLine: "underline" },
+                ]}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          </Link>
+        ))}
+      </View>
     </View>
   );
 }
