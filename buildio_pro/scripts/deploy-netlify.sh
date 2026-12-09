@@ -55,7 +55,7 @@ netlify_args=(--context production --filter "$app")
 deploy_args=()
 if [[ "$static_site" == true ]]; then
   publish_dir="$PWD/apps/$app"
-  netlify_args=(--context production --cwd "$publish_dir")
+  netlify_args=(--cwd "$publish_dir")
   deploy_args=(--no-build --dir "$publish_dir")
   if [[ ! -f "$publish_dir/index.html" ]]; then
     printf 'Missing %s/index.html.\n' "$publish_dir" >&2
