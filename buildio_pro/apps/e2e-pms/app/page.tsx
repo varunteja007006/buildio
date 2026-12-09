@@ -10,6 +10,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AppHeader } from "@/components/organisms/app-header";
 import { exampleRfqCommand } from "@/lib/rfq-command";
 
 const rfqs = ["Brake caliper capacity expansion", "Steering rack renewal"];
@@ -69,14 +70,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-[100rem] items-center gap-2.5 px-6 py-4 text-sm font-semibold tracking-tight sm:px-10 lg:px-14">
-          <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-            <Layers3 className="size-4" aria-hidden="true" />
-          </span>
-          E2E PMS
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <section className="pms-enter flex flex-col items-start justify-center px-6 py-14 sm:px-10 sm:py-20 lg:pl-[max(3.5rem,calc((100vw-93rem)/2))] lg:pr-12">
