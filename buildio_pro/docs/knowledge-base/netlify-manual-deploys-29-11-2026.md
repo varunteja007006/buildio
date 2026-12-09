@@ -1,6 +1,6 @@
 ---
-model: gpt-6.2-sol
-last-updated: 06-12-2026
+model: gpt-6.1-sol
+last-updated: 10-12-2026
 user: varunteja
 ---
 
@@ -20,6 +20,8 @@ pnpm deploy:poker-planner
 Use the shortcut from the table below. `--dry-run` shows the production build plan for Next.js or the upload directory and site ID for Dead Signal. The deploy command uses the site ID in [the shared script](../../scripts/deploy-netlify.sh), the app's `netlify.toml`, and the production environment from that project. It publishes to the site's live URL. [Netlify CLI guide](https://docs.netlify.com/api-and-cli-guides/cli-guides/get-started-with-cli/#work-with-monorepos)
 
 After publishing, open the production URL printed by Netlify and exercise the app's main flow. In Poker Planner, create a room and join it from a second tab.
+
+The Next.js plugin sets `NEXT_PRIVATE_STANDALONE=true` during local builds. Turbo's `build.env` includes that flag so it reaches Next.js and distinguishes standalone deployment output from ordinary cached builds. Keep that setting: otherwise a preceding `pnpm build` can cause deployment to reuse output without `.next/standalone`, which the Netlify runtime rejects.
 
 | Shortcut                       | Netlify project            | Hosted builds |
 | ------------------------------ | -------------------------- | ------------- |

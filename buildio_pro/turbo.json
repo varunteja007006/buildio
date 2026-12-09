@@ -11,6 +11,9 @@
       ]
     },
     "build": {
+      "env": [
+        "NEXT_PRIVATE_STANDALONE"
+      ],
       "dependsOn": [
         "^build"
       ],
