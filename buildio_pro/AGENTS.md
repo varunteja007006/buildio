@@ -59,6 +59,21 @@ This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app
 
 ## Deployment
 
+### Which apps to deploy
+
+Deploy affected production frontends when their app code or consumed shared UI changes. A workspace build alone does not publish them. Use this table to determine the available release path; do not infer that every app has production hosting.
+
+| Apps                                                                                                                     | Production release path                                                                     | When deployment is needed                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `web`, `portfolio`, `poker-planner`, `housie-game`, `scribble`, `secret-santa`, `billezy`, `e2e-pms`, `meal-card-finder` | Existing Netlify sites, via `pnpm deploy:<app>`                                             | Deploy the affected frontend after verification. Inspect with `--dry-run` first.                                                                                                                                                                 |
+| `jumpscare` (Dead Signal)                                                                                                | Existing Netlify static site, via `pnpm deploy:jumpscare`                                   | Upload when its HTML, CSS, JS, media, or legal documents change.                                                                                                                                                                                 |
+| `book`, `cortex-ai`, `expense-tracker`                                                                                   | No production site mapping in `scripts/deploy-netlify.sh`; directory entries link to source | No existing frontend deployment to update. Production release requires hosting, an app origin, backend services/secrets, and a deployment mapping first. Do not silently create production infrastructure as part of a routine frontend release. |
+| `eggsy`                                                                                                                  | Native Android app; public homepage/legal documents are hosted by `web` at `/eggsy`         | Deploy `web` for its public documents. Native code changes need an APK rebuild/distribution, not a Netlify app deploy. `apps/eggsy/.env.production` is currently absent; configure the production backend URL before a native production build.  |
+
+Frontend-only content/legal changes do not require a Convex or database deployment. Existing legal pages alone do not require an unchanged app to be republished; changes to its consumed shared UI still count as frontend changes. For Eggsy, `build-apk.sh prod` also deploys Convex: do not use that side effect merely to release footer links. Reuse the configured production backend for a frontend-only native release.
+
+Keep this table current when adding hosting or native release configuration. Report apps that could not be published and the missing setup; distinguish verified source changes from live deployments.
+
 - Deploy Netlify sites manually from the workspace root. Keep hosted builds stopped. Run `pnpm deploy:<app> --dry-run` to inspect the configuration, then `pnpm deploy:<app>` to publish the frontend. The [Netlify deployment guide](docs/knowledge-base/netlify-manual-deploys-29-11-2026.md) lists the shortcuts, site mappings, and steps for adding an app.
 - When releasing shared backend changes with a frontend, run `pnpm deploy:<app> --with-convex` for Poker Planner, Housie Game, Scribble, Secret Santa, or Billezy. This updates the shared production deployment `next-condor-138` before publishing the selected frontend. If Netlify fails after Convex succeeds, fix the Netlify error and rerun the frontend-only command.
 - Keep build commands in app-level `netlify.toml` files frontend-only. The `deploy:jumpscare` shortcut uploads the Dead Signal static files directly.
@@ -75,6 +90,7 @@ This is a pnpm 11.4.0 + Turborepo monorepo of Next.js 16 apps (plus one Expo app
   pnpm --filter=@workspace/games-convex-backend exec convex deploy \
     --env-file "$PWD/scripts/games-convex-production.env"
   ```
+
 - The deploy typechecks the functions and regenerates `convex/_generated/`; check `git status` afterwards and fold any generated-file diffs into a commit before pushing.
 
 ## End-to-end CRUD
