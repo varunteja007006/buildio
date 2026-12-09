@@ -10,6 +10,7 @@ assert(
 const staticSite = app === "jumpscare";
 const suffix = staticSite ? ".html" : "";
 const policies = ["privacy-policy", "terms-and-conditions"];
+const normalizePath = (path) => path.replace(/\.html$/, "").replace(/\/$/, "");
 const routes = ["/", ...policies.map((route) => `/${route}${suffix}`)];
 if (app === "web") {
   routes.push("/eggsy", ...policies.map((route) => `/eggsy/${route}`));
@@ -26,6 +27,9 @@ for (const route of routes) {
     `${app}${route}: public HTTP 200 required`,
   );
   const html = await response.text();
+  const links = [...html.matchAll(/<a\b[^>]*\bhref=(["'])(.*?)\1/gi)].map(
+    (match) => new URL(match[2], response.url),
+  );
   assert(
     /<title>[^<]+<\/title>/i.test(html),
     `${app}${route}: page title required`,
@@ -41,7 +45,13 @@ for (const route of routes) {
       ? `/eggsy/${policy}`
       : `/${policy}${suffix}`;
     assert(
-      html.includes(`href="${staticSite ? "." : ""}${path}"`),
+      links.some(
+        (link) =>
+          link.origin === new URL(origin).origin &&
+          (staticSite
+            ? normalizePath(link.pathname) === normalizePath(path)
+            : link.pathname === path),
+      ),
       `${app}${route}: missing ${path} link`,
     );
   }
