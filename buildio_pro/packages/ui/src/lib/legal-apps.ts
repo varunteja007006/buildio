@@ -21,7 +21,7 @@ export const LEGAL_APPS = {
     sharing:
       "Other participants can see the room information and revealed estimates. Keep room links private and avoid putting confidential work details in a room.",
     retention:
-      "Room and guest records are subject to backend cleanup. Browser data remains until you clear it or the app replaces it. Clearing browser data does not delete backend room records.",
+      "Backend cleanup targets estimation stories and votes. Room and guest records have no single automatic expiry period. Browser data remains until you clear it or the app replaces it; clearing browser data does not delete backend records.",
     services:
       "Convex provides realtime data storage; the website hosting provider delivers the app and may process technical request logs.",
     terms:
@@ -37,7 +37,7 @@ export const LEGAL_APPS = {
     sharing:
       "Drawings, guesses, display names, scores, and messages are visible to other people in the room according to the game rules. Room links can be forwarded by participants.",
     retention:
-      "Backend cleanup removes eligible game and room activity. Browser data remains until cleared or replaced. Do not use game chat as a permanent archive.",
+      "Backend cleanup targets chat messages and drawing strokes older than 24 hours. Other room, guest, and match records can remain until removed. Browser data remains until cleared or replaced. Do not use game chat as a permanent archive.",
     services:
       "Convex provides realtime data storage; the website hosting provider delivers the app and may process technical request logs.",
     terms:

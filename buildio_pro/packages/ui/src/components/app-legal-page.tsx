@@ -66,9 +66,10 @@ export function AppLegalPage({
               <p>
                 Google identity data is not sold, used for targeted advertising,
                 or used to train generalized AI models. It is shared only as
-                needed with authentication, database, and hosting providers to
-                operate and secure your account, or when legally required. Our
-                use of information received from Google APIs follows the{" "}
+                needed with authentication, email, database, and hosting
+                providers to operate and secure your account, or when legally
+                required. Our use of information received from Google APIs
+                follows the{" "}
                 <a href="https://developers.google.com/terms/api-services-user-data-policy">
                   Google API Services User Data Policy
                 </a>
