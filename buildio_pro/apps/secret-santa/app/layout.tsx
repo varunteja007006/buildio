@@ -2,9 +2,10 @@ import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
 import { SnowfallBackground } from "@workspace/ui/components/snowfall";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import { Shantell_Sans } from "next/font/google";
 import { Suspense } from "react";
 
+import { Greenery } from "@/components/atoms/festive-art";
 import { LegalLinks } from "@/components/legal-links";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
@@ -13,10 +14,11 @@ import { snowfallOptions } from "@/lib/snowfall";
 
 import "./globals.css";
 
-const nunito = Nunito({
+const shantellSans = Shantell_Sans({
   variable: "--font-cozy",
   subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+  weight: "variable",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -62,14 +64,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${nunito.variable} font-sans antialiased`}>
+    <html lang="en" className={shantellSans.variable} suppressHydrationWarning>
+      <body className="font-sans antialiased">
         <Suspense>
           <ConvexAuthNextjsServerProvider>
             <Providers>
-              <main className="min-h-screen bg-secondary">
+              <main className="santa-shell min-h-screen bg-secondary">
                 <div className="p-2 md:p-4">
-                  <section className="relative isolate min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 sm:min-h-[calc(100svh-5rem)] md:px-4 md:py-6">
+                  <section className="relative isolate min-h-[calc(100svh-3rem)] rounded-2xl border border-border bg-background p-2 shadow-sm sm:min-h-[calc(100svh-5rem)] md:rounded-3xl md:px-4 md:py-5">
                     <SnowfallBackground
                       {...snowfallOptions}
                       className="-z-10 rounded-[inherit]"
@@ -79,8 +81,9 @@ export default function RootLayout({
                   </section>
                 </div>
               </main>
-              <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 bg-secondary">
-                <div className="bg-background py-5 rounded-lg border border-border">
+              <div className="santa-shell bg-secondary px-2 pb-4 md:px-4 md:pb-8">
+                <div className="relative rounded-2xl border border-border bg-background py-5 shadow-sm md:rounded-3xl">
+                  <Greenery className="pointer-events-none mx-auto mb-2 h-14 w-28 opacity-80" />
                   <MoreAppsFooter current="secret-santa">
                     <div className="mt-6">
                       <LegalLinks />

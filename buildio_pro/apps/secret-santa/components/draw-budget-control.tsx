@@ -67,11 +67,8 @@ export function DrawBudgetControl({
 
   return (
     <section className="min-w-0 flex flex-col gap-3 p-4">
-      <h2
-        id="gift-budget-heading"
-        className="flex items-center gap-2 text-sm font-semibold text-primary"
-      >
-        <PiggyBank className="size-4" /> Gift budget
+      <h2 id="gift-budget-heading" className="santa-card-heading text-primary">
+        <PiggyBank /> Gift budget
       </h2>
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-foreground">
         <span>

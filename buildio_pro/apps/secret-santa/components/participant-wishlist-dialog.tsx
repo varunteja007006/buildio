@@ -12,6 +12,10 @@ import {
 } from "@workspace/ui/components/dialog";
 import { useQuery } from "convex/react";
 
+import { GiftIllustration } from "@/components/atoms/festive-art";
+import { LetterStamp } from "@/components/atoms/letter-stamp";
+import { WishlistLoading } from "@/components/atoms/wishlist-loading";
+import { WishItemList } from "@/components/wish-item-list";
 import { WishItemRow } from "@/components/wish-item-row";
 
 type Participant = { user_id: Id<"santa_guests">; username: string };
@@ -43,10 +47,13 @@ export function ParticipantWishlistDialog({
       open={participant !== null}
       onOpenChange={(open) => !open && onClose()}
     >
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <DialogContent className="santa-letter flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="shrink-0 border-b p-5 pr-12 text-left">
-          <DialogTitle className="text-primary">
-            {participant ? `${participant.username}'s wishlist 🎁` : "Wishlist"}
+          <DialogTitle className="santa-card-heading pr-8">
+            <LetterStamp />
+            {participant
+              ? `${participant.username}'s letter to Santa`
+              : "Wishlist"}
           </DialogTitle>
           <DialogDescription>
             Gift ideas shared with everyone in this room.
@@ -54,23 +61,30 @@ export function ParticipantWishlistDialog({
         </DialogHeader>
         <div className="min-h-0 overflow-y-auto overscroll-contain p-5">
           {!participant || items === undefined ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              Loading wishlist…
-            </p>
+            <WishlistLoading />
           ) : items === null ? (
             <p role="status" className="text-sm text-muted-foreground">
               This wishlist is unavailable. They may have left the room.
             </p>
-          ) : items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No wishlist items yet.
-            </p>
           ) : (
-            <ul className="space-y-2">
+            <WishItemList
+              key={participant.user_id}
+              empty={
+                <div className="santa-wishlist-empty">
+                  <GiftIllustration className="mx-auto mb-2 size-16" />
+                  <p className="font-semibold">
+                    A letter waiting to be written.
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Check back for gift ideas from your friend.
+                  </p>
+                </div>
+              }
+            >
               {items.map((item) => (
                 <WishItemRow key={item._id} item={item} linkLabel="View" />
               ))}
-            </ul>
+            </WishItemList>
           )}
         </div>
       </DialogContent>

@@ -25,6 +25,8 @@ import { useMutation, usePaginatedQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useEffect, useState } from "react";
 
+import { EnvelopeIllustration } from "@/components/atoms/festive-art";
+
 import {
   type ChatReaction,
   reactionLabels,
@@ -148,9 +150,17 @@ export function ChatHistory({
                 </p>
               )}
               {loaded && results.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  No messages yet.
-                </p>
+                <div className="py-8 text-center text-sm text-muted-foreground">
+                  <EnvelopeIllustration className="mx-auto mb-3 w-28" />
+                  <p className="font-[family-name:var(--santa-display)] text-xl text-foreground">
+                    A little note goes a long way.
+                  </p>
+                  <p className="mt-2">
+                    {outgoing
+                      ? "Send your Santa a hint or a holiday hello."
+                      : "Notes from your match will arrive here. You can reply with a reaction."}
+                  </p>
+                </div>
               )}
               {[...results].reverse().map((message) => {
                 const date = new Date(message.createdAt);

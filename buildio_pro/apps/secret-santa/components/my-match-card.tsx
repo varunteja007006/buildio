@@ -1,7 +1,7 @@
 "use client";
 
 import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
-import { Button } from "@workspace/ui/components/button";
+import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import {
   Card,
   CardContent,
@@ -9,15 +9,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@workspace/ui/components/tooltip";
-import { useChangeEmphasis } from "@workspace/ui/hooks/use-change-emphasis";
-import { Eye, EyeOff, Gift, Snowflake } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
+import { LetterStamp } from "@/components/atoms/letter-stamp";
+import { MatchEnvelope } from "@/components/molecules/match-envelope";
 import { RecipientWishlist } from "@/components/recipient-wishlist";
 
 export function MyMatchCard({
@@ -44,18 +39,29 @@ function MatchCard({
   myRecipientUsername?: string;
 }>) {
   const [isRecipientVisible, setIsRecipientVisible] = useState(false);
-  const isDrawn = status === "drawn";
-  const recipient = isDrawn ? myRecipientUsername : undefined;
-  const recipientRef = useChangeEmphasis<HTMLSpanElement>(
-    recipient ? "assigned" : null,
-  );
+  const [hasRevealed, setHasRevealed] = useState(false);
+  const [isCelebrating, setIsCelebrating] = useState(false);
+  const recipientId = useId();
+  const recipient = status === "drawn" ? myRecipientUsername : undefined;
+
+  function toggleRecipient() {
+    if (isRecipientVisible) {
+      setIsCelebrating(false);
+    } else if (recipient && !hasRevealed) {
+      setHasRevealed(true);
+      setIsCelebrating(
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+    }
+    setIsRecipientVisible((visible) => !visible);
+  }
 
   return (
-    <Card>
+    <Card className="santa-letter">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-primary">
-          <Gift className="size-5" />
-          My match
+        <CardTitle className="santa-card-heading">
+          <LetterStamp />
+          Your Christmas secret
         </CardTitle>
         <CardDescription>
           Your match is private unless everyone agrees to share the draw with
@@ -63,74 +69,33 @@ function MatchCard({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <AutoHeight deps={[status, recipient]}>
-          {recipient ? (
-            <div className="flex flex-col items-start gap-2">
-              <p className="text-sm text-muted-foreground">
-                You&apos;re the Secret Santa for
-              </p>
-              <div className="flex w-full min-w-0 items-center justify-between gap-2">
-                <span
-                  ref={recipientRef}
-                  className="min-w-0 max-w-full text-lg font-bold capitalize whitespace-normal wrap-anywhere"
-                  aria-label={isRecipientVisible ? recipient : "Hidden match"}
-                >
-                  <span
-                    aria-hidden={!isRecipientVisible}
-                    className={
-                      isRecipientVisible
-                        ? "transition-[filter] duration-200 motion-reduce:transition-none"
-                        : "blur-sm select-none"
-                    }
-                  >
-                    {recipient}
-                  </span>
-                </span>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="shrink-0"
-                        aria-label={
-                          isRecipientVisible
-                            ? "Hide match name"
-                            : "Show match name"
-                        }
-                        aria-pressed={isRecipientVisible}
-                        onClick={() =>
-                          setIsRecipientVisible((visible) => !visible)
-                        }
-                      />
-                    }
-                  >
-                    {isRecipientVisible ? (
-                      <EyeOff aria-hidden="true" />
-                    ) : (
-                      <Eye aria-hidden="true" />
-                    )}
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    {isRecipientVisible ? "Hide match name" : "Show match name"}
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Snowflake className="size-4" />
-              <p>
-                {isDrawn
-                  ? "Waiting for your match… ❄️"
-                  : "The draw hasn't happened yet — nudge the host! ✨"}
-              </p>
-            </div>
-          )}
-          {recipient ? (
-            <RecipientWishlist myRecipientUsername={recipient} />
-          ) : null}
+        <MatchEnvelope
+          open={isRecipientVisible}
+          celebrating={isCelebrating}
+          recipientName={recipient}
+          disabled={!recipient}
+          recipientId={recipientId}
+          onToggle={toggleRecipient}
+          onAnimationEnd={() => setIsCelebrating(false)}
+        />
+        {!recipient && (
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            {status === "drawn"
+              ? "Your match is being prepared."
+              : "Your host hasn’t drawn names yet."}
+          </p>
+        )}
+        <AutoHeight
+          id={recipientId}
+          deps={[isRecipientVisible]}
+          initial={false}
+        >
+          <FadePresence
+            visible={isRecipientVisible && Boolean(recipient)}
+            className="pt-5 pb-1"
+          >
+            <RecipientWishlist />
+          </FadePresence>
         </AutoHeight>
       </CardContent>
     </Card>

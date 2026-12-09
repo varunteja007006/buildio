@@ -49,7 +49,11 @@ function DatePicker({
           </Button>
         }
       />
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent
+        className="max-h-[var(--available-height)] w-auto overflow-y-auto p-0"
+        align="start"
+        collisionPadding={12}
+      >
         <Calendar mode="single" selected={value} onSelect={onChange} />
       </PopoverContent>
     </Popover>

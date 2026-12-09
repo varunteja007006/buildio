@@ -8,7 +8,7 @@ import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataM
 import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
 import { Card, CardContent, CardTitle } from "@workspace/ui/components/card";
 import { useMutation, useQuery } from "convex/react";
-import { Users } from "lucide-react";
+import { TreePine } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -102,11 +102,11 @@ export function Participants({
 
   return (
     <Card className="gap-0 py-0">
-      <div className="flex items-center gap-2 rounded-t-xl border-b bg-muted px-4 py-2">
-        <CardTitle className="flex w-full items-center gap-2 text-sm text-primary">
-          <Users className="size-4 shrink-0" />
+      <div className="flex items-center gap-2 rounded-t-xl border-b bg-accent/60 px-4 py-3">
+        <CardTitle className="santa-card-heading w-full text-primary">
+          <TreePine />
           Around the tree
-          <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
+          <span className="ml-auto rounded-full bg-background px-2.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground">
             {participants.length}
           </span>
         </CardTitle>

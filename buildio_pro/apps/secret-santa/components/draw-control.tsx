@@ -95,7 +95,7 @@ export function DrawControl({
         <CardTitle
           ref={drawHeading}
           tabIndex={-1}
-          className="flex items-center gap-2 text-primary"
+          className="santa-card-heading text-primary"
         >
           <Gift className="size-5" />
           Host controls
@@ -136,7 +136,7 @@ export function DrawControl({
               setConfirmAction("reset");
             }}
             disabled={isSubmitting}
-            className="cursor-pointer"
+            className="w-full cursor-pointer"
           >
             <RotateCcw className="size-4" />
             Reset

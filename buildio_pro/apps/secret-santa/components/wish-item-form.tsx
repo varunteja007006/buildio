@@ -18,7 +18,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
 import { ListPlus, Pencil } from "lucide-react";
-import { useId, useState, type SubmitEvent } from "react";
+import { useId, useRef, useState, type SubmitEvent } from "react";
 import { toast } from "sonner";
 
 const labelClass =
@@ -34,6 +34,7 @@ export function WishItemForm({
   onSave: (itemText: string, itemLink?: string) => Promise<null>;
 }>) {
   const id = useId();
+  const nameInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [itemText, setItemText] = useState("");
   const [itemLink, setItemLink] = useState("");
@@ -44,12 +45,24 @@ export function WishItemForm({
     event.preventDefault();
     if (submitDisabled) return;
 
+    const form = event.currentTarget;
+    const ownerDocument = form.ownerDocument;
+    const startedWithoutFocus =
+      ownerDocument.activeElement === ownerDocument.body;
     setIsSaving(true);
     try {
       await onSave(itemText, itemLink.trim() || undefined);
       setOpen(false);
       setItemText("");
       setItemLink("");
+      const activeElement = ownerDocument.activeElement;
+      if (
+        !item &&
+        (form.contains(activeElement) ||
+          (startedWithoutFocus && activeElement === ownerDocument.body))
+      ) {
+        nameInput.current?.focus();
+      }
     } catch (error) {
       toast.error(
         getErrorMessage(
@@ -71,12 +84,13 @@ export function WishItemForm({
             Name
           </label>
           <Input
+            ref={nameInput}
             id={`${id}-name`}
             placeholder="Eg: A cozy blanket"
             value={itemText}
             onChange={(event) => setItemText(event.target.value)}
             maxLength={200}
-            disabled={isSaving}
+            readOnly={isSaving}
             className={inputClass}
           />
         </div>
@@ -91,15 +105,16 @@ export function WishItemForm({
             value={itemLink}
             onChange={(event) => setItemLink(event.target.value)}
             maxLength={500}
-            disabled={isSaving}
+            readOnly={isSaving}
             className={inputClass}
           />
         </div>
         {!item && (
           <Button
             type="submit"
-            disabled={submitDisabled}
-            className="w-full cursor-pointer rounded-none border-t"
+            disabled={!itemText.trim()}
+            aria-disabled={isSaving || undefined}
+            className="w-full cursor-pointer rounded-none border-t aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             <ListPlus />
             {isSaving ? "Adding…" : "Add to wishlist"}

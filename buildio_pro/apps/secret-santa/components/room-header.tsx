@@ -10,6 +10,7 @@ import { Copy } from "lucide-react";
 import { useParams } from "next/navigation";
 import { type ReactNode, useRef } from "react";
 
+import { Greenery } from "@/components/atoms/festive-art";
 import {
   SnowflakeIcon,
   type SnowflakeIconHandle,
@@ -27,10 +28,11 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
   );
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <div className="flex min-w-0 items-center justify-between gap-2">
+    <div className="relative isolate flex w-full flex-wrap items-center gap-3 p-4 sm:p-5">
+      <Greenery className="pointer-events-none absolute -right-8 -top-7 -z-10 w-40 rotate-12 opacity-20" />
+      <div className="flex min-w-0 flex-1 basis-full flex-wrap items-center gap-2 sm:basis-auto">
         <div
-          className="flex min-w-0 items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-sm font-bold text-primary"
+          className="flex min-w-0 items-center gap-2 font-[family-name:var(--santa-display)] text-2xl font-bold tracking-tight text-primary sm:text-3xl"
           onMouseEnter={() => snowflakeRef.current?.startAnimation()}
           onMouseLeave={() => snowflakeRef.current?.stopAnimation()}
         >
@@ -50,13 +52,13 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
           </Badge>
         )}
       </div>
-      <div className="flex min-w-0 items-center justify-between gap-2">
-        <div className="flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <CopyBtn
             text={roomCode as string}
             size="sm"
             variant="outline"
-            className="h-9 cursor-pointer"
+            className="h-9 cursor-pointer rounded-full"
             tooltipText="Copy room code to share"
           >
             <Copy />
@@ -68,7 +70,7 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
             aria-label="Copy share link"
           />
         </div>
-        <div className="ml-auto shrink-0">{children}</div>
+        {children}
       </div>
     </div>
   );

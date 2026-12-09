@@ -32,7 +32,7 @@ export function ParticipantCard({
   onKick?: () => void;
 }>) {
   return (
-    <li className="flex w-full flex-row items-center justify-between gap-2 overflow-hidden py-2">
+    <li className="santa-arrive flex w-full flex-row items-center justify-between gap-2 overflow-hidden py-3">
       <div className="flex min-w-0 flex-row items-center gap-2">
         <Tooltip>
           <TooltipTrigger
@@ -47,7 +47,7 @@ export function ParticipantCard({
                       : "Offline"
                 }
                 className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full border-2 bg-accent text-base",
+                  "flex size-8 shrink-0 items-center justify-center rounded-full border-2 bg-accent/70 text-base shadow-xs",
                   online === true
                     ? "border-green-600 dark:border-green-400"
                     : online === false

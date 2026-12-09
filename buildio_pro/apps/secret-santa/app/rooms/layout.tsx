@@ -21,10 +21,10 @@ export default function RoomLayout({
   }
   if (!signedIn) {
     return (
-      <div className="mx-auto max-w-lg p-6">
+      <div className="mx-auto w-full max-w-lg px-3 py-6 sm:px-6 sm:py-10">
         <SignIn
           returnTo={pathname}
-          className="rounded-2xl border bg-card p-6 shadow-sm"
+          className="rounded-[1.5rem] border border-primary/20 bg-card px-5 py-7 shadow-lg shadow-primary/5 sm:px-8 sm:py-9"
         />
       </div>
     );

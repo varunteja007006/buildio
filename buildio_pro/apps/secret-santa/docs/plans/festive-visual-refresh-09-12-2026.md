@@ -6,7 +6,7 @@ user: varunteja
 
 # Give Secret Santa a warmer Christmas identity
 
-Status: preparing. Planning only; no application changes or deployment.
+Status: ongoing. The visual refresh and requested UI follow-ups are implemented and prepared for the user-authorized production release. The broader accessibility and backend regression checklist below remains open. The original plan was committed and pushed as `b4bf207`. Release target: `main` and the Secret Santa Netlify frontend; no Convex deployment is needed.
 
 ## Review and evidence
 
@@ -31,7 +31,7 @@ Create the feeling of a Christmas invitation opening into a shared gift exchange
 
 Use one illustrated style throughout. The storefront reference guides composition; it does not require a photorealistic product catalogue. Use deep cranberry red, warm ivory, evergreen, and small gold accents. Starting palette: cranberry `#A93632`, ivory `#F7F0DF`, evergreen `#214E3B`, gold `#CBA354`. Validate text contrast before finalizing the colors; gold is primarily decorative.
 
-Keep Nunito for forms and body text. Give the hero a stronger display treatment using an existing serif stack first; reserve any script lettering for a short decorative accent with equivalent readable text. Dark mode should use warm burgundy/forest surfaces, readable ivory text, and brighter accents where needed. Retain the user's theme preference.
+Use Shantell Sans throughout, following the user's font selection during implementation. Dark mode should use warm burgundy/forest surfaces, readable ivory text, and brighter accents where needed. Retain the user's theme preference.
 
 ## Opportunities by screen
 
@@ -75,25 +75,55 @@ Keep Nunito for forms and body text. Give the hero a stronger display treatment 
 
 Scope theme overrides to Secret Santa; do not recolor the shared theme or change other apps. Reuse shared UI primitives. Keep decorative components presentational, colocate small helpers, and use atomic folders only where a new reusable piece warrants one. Keep files within the repository's 250-line ESLint limit.
 
-Start with one tree-and-gifts SVG composition and a few reusable envelope, star, ribbon, and greenery motifs. Use app-local assets and CSS before adding raster imagery. The existing `public/santa_00.png` was inspected: its white rectangular background and detailed cartoon style do not match the proposed cohesive illustration set, so it should not be the hero by default. Do not copy reference imagery into production. No asset generation is part of this planning task.
+Start with one tree-and-gifts SVG composition and a few reusable envelope, star, ribbon, and greenery motifs. Use app-local assets and CSS before adding raster imagery. The existing `public/santa_00.png` was inspected: its white rectangular background and detailed cartoon style do not match the proposed cohesive illustration set, so it should not be the hero by default. Do not copy reference imagery into production. The implementation uses original app-local SVG artwork; no raster generation or third-party artwork was needed.
 
 Keep existing autosave, wishlist, scheduling, host permissions, chat, and room entry behavior. This pass needs no backend/schema changes, new API layer, dependency changes, or deployment.
 
 ## Delivery order and acceptance
 
-1. [ ] Confirm the authenticated baseline in a dedicated test room, including both host and participant views and the current uncommitted layout.
-2. [ ] Implement P0: app-local palette, illustrated hero, mobile content order, three-step explanation, invitation sign-in.
-3. [ ] Implement P1: decorated room header, restrained controls and participant styling, wishlist letters, intentional match reveal.
-4. [ ] Implement P2 only after reviewing the earlier screens: chat, empty/error states, footer polish.
+1. [x] Browser-check the authenticated room in lobby/drawn states, including host and participant views, using dedicated UI test rooms.
+2. [x] Implement P0: app-local palette, illustrated hero, mobile content order, three-step explanation, invitation sign-in.
+3. [x] Implement P1: decorated room header, restrained controls and participant styling, wishlist letters, intentional match reveal.
+4. [x] Implement P2 after source review of the earlier screens: chat, empty/error states, footer polish.
 5. [ ] Verify at 320, 390, 768, and 1280 px in light/dark themes. At 390 × 844, the homepage's main action must appear without scrolling; larger text/zoom must remain usable even when it requires scrolling. Ensure no horizontal overflow and sufficient usable room for forms.
 6. [ ] Verify reduced motion, keyboard navigation, visible focus, text contrast, accessible reveal/hide state, touch targets, and dialog/sheet scrolling. Artwork must not obscure inputs, long names, controls, or messages.
 7. [ ] Exercise lobby, scheduled draw, drawn/hidden match, explicit reveal/hide, empty/populated wishlists, participant arrival, empty/populated chat, and unavailable-room recovery. Preserve pair-sharing consent behavior.
-8. [ ] Run `pnpm --filter=secret-santa typecheck`, `pnpm --filter=secret-santa lint`, and `pnpm --filter=secret-santa build`. Use existing relevant tests for behavior touched; do not add tests that merely mirror decorative markup. Review the diff to ensure existing work and other apps are preserved.
+8. [x] Run `pnpm --filter=secret-santa typecheck`, `pnpm --filter=secret-santa lint`, and `pnpm --filter=secret-santa build`. Use existing relevant tests for behavior touched; do not add tests that merely mirror decorative markup. Review the diff to ensure existing work and other apps are preserved.
 
 ## What is needed from the user
 
-No input is needed to review this plan. Before an authenticated browser walkthrough, provide a disposable test-room link and use the normal in-app guest/Google entry, or authorize a dedicated review room. No password or Google credential needs to be shared. Further illustration work can follow the illustrated direction above unless a photorealistic direction is preferred.
+Nothing is required for the implemented UI fixes. Run `pnpm --filter=secret-santa dev` from the workspace root and open `http://localhost:3024` for local review. The optional backend integration suite needs `SECRET_SANTA_TEST_CONVEX_URL` pointing at a development deployment; no credentials need to be shared.
 
 ## What next
 
-When implementation is requested, begin with P0 and review the homepage/sign-in together before carrying the style into the room. This plan remains preparing until implementation starts; move it into `done/` and update the index only after the implementation and validation are complete.
+Finish the remaining full accessibility, theme/viewport matrix, and scheduled-draw/backend regression checks in steps 5–7. The specific follow-up UI checks recorded below passed. Keep this plan ongoing until the broader checklist passes; then move it into `done/` and update the index. The user has authorized committing, pushing, and deploying the frontend after release checks pass.
+
+## Implementation and verification — 09-12-2026
+
+- Two parallel implementation tasks ran on the requested provider `codex_e3789823-6137-405d-8db1-0aa2b4a98e39` using `gpt-6.1-sol`: homepage/sign-in and wishlist/match reveal. The primary agent integrated the app-local theme, original SVG artwork, room entrance/header, controls, participants, status, chat, and footer.
+- Added original tree-and-gifts, gift, sealed-envelope, and greenery artwork under `components/atoms/`; removed the unused floating-emoji/aurora styling. No dependencies, backend code, or shared packages changed.
+- Match reveal starts hidden, opens only from an explicit button, reveals content immediately, celebrates only the first reveal for the mounted assignment, and supports hiding again. Reduced motion disables the envelope/star animation and transitions.
+- `pnpm build` passed before pushing the plan (12 cached workspace builds). The integrated Secret Santa typecheck, lint, and production build passed. `pnpm --filter=secret-santa test` passed 5 offline tests; 10 integration tests skipped because `SECRET_SANTA_TEST_CONVEX_URL` was not set.
+- Computed contrast checks passed for the selected body, muted, and primary text pairs in both themes, and ivory hero text on cranberry (lowest checked pair: 5.41:1). Browser checks of actual controls and state combinations remain with the user.
+- Browser verification and the development server were left to the user as requested. No backend mutations, account creation, room creation, deployment, or implementation commit/push was performed.
+
+## UI follow-ups and browser verification — 09-12-2026
+
+- Continued browser testing at the user's request, using dedicated UI review rooms and guest profiles through the normal application flow. Created a test room, joined as a second participant, and ran its initial draw. Added and removed temporary wishlist items; these additions were cleaned up.
+- Simplified sign-in by removing the large invitation heading and “Come on in.” Renamed the editor to “My Wishlist,” the match card to “Your Christmas secret,” and the floating chat to “Inbox.” Removed the extra withdrawal explanation from the pairing-consent description.
+- Replaced the custom Google button with unmodified light/dark PNG artwork from [Google's official asset bundle](https://developers.google.com/static/identity/images/signin-assets.zip), preserving its proportions and built-in font/logo. Styling follows the [Google branding guidance](https://developers.google.com/identity/branding-guidelines); the existing OAuth action is unchanged. Google account authentication itself was not exercised.
+- Scoped stronger dark navbar control surfaces, borders, active state, and keyboard focus to this app. Browser-computed icon contrast was 12.20:1 for default controls and 7.42:1 for active snowfall; borders against the cranberry navbar were 3.49:1. Portaled appearance dialogs retain their own theme.
+- Made Reset full width to align with Redraw in host controls, using the same button height and spacing.
+- Inbox uses Animate UI's sliding tab indicator while retaining both conversation panels, queries, pagination, and scroll viewports while open. Inactive panels are invisible and inert; only the active panel receives the read cursor. Eight repeated browser switches showed no loading flash or panel-height change. Draft text and the textarea DOM instance survived switching. A focused Node check confirmed only the active conversation marks messages read.
+- Tab switches now fade each retained conversation, including its input and Send button, together over 150 ms. Native opacity/visibility transitions replace the default panel blur animation; outgoing controls become inert immediately, and reduced motion switches instantly. This follow-up was checked with lint, typecheck, and formatting; it was not rechecked in the browser.
+- Verified Inbox fits 320, 390, 768, and 1280 px viewports without page overflow. Its trigger is portaled to the body and remains clickable above the footer. Verified the participant wishlist dialog is fixed and stays inside a 320 × 568 viewport when opened from a page scrolled over 1600 px. The calendar stays within that viewport and scrolls internally when constrained.
+- Verified wishlist additions return focus to Name. Removing an item moves keyboard focus to its neighbor; removing the last item focuses “My Wishlist.” Wishlist rows and their empty state animate on insertion/removal. Rapid reveal → hide → reveal opens the envelope without replaying the first-reveal celebration.
+- The simplified sign-in screen fits 320, 390, 768, and 1280 px widths without horizontal overflow. Checked the Google artwork in light/dark styles. The wider app/theme/accessibility matrix remains listed above; intermittent preview frame failures prevented treating every visual measurement as a completed matrix check.
+- Final Secret Santa typecheck, lint, and production build passed. Web typecheck passed for the existing shared UI edits. The test suite passed 5 offline tests and skipped 10 integration tests because `SECRET_SANTA_TEST_CONVEX_URL` is unset. No dependency, backend source, deployment, commit, or push changes were made in this continuation.
+
+## Production release validation — 09-12-2026
+
+- The user authorized commit, push, and deployment after successful checks. The local `main` branch matched `origin/main` before release.
+- Full `pnpm build` passed all 12 Next.js apps. Secret Santa lint, focused shared-control ESLint checks, web typecheck, formatting, and diff checks passed. Five offline tests passed; ten backend integration tests remain skipped without a development test URL.
+- An independent GPT-6.2 Sol review found a font-variable scope issue: `--santa-display` was defined on the root while the Next font variable was on the body. Moved the font variable class to `html` so both display and body fonts resolve correctly. No other release blockers were found. Inbox recipient-name behavior is unchanged from the previous implementation.
+- Netlify dry-run selects `secret-santa-0` (`e8482a6f-da1f-46a7-a459-eda2ae378c2d`) and production `https://secret-santa.buildio.pro`, with the configured production Convex URL. Hosted builds were confirmed stopped and remain stopped. Publish with `pnpm deploy:secret-santa`; do not use `--with-convex` for this frontend-only release.

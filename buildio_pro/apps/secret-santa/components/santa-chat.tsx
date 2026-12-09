@@ -2,24 +2,21 @@
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { SANTA_CHAT_MESSAGE_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaChatReaction";
-import { Badge } from "@workspace/ui/components/badge";
-import { Button } from "@workspace/ui/components/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetTitle,
-  SheetTrigger,
-} from "@workspace/ui/components/sheet";
 import {
   Tabs,
-  TabsContent,
   TabsList,
-  TabsTrigger,
-} from "@workspace/ui/components/tabs";
+  TabsPanel,
+  TabsTab,
+} from "@workspace/ui/components/animate-ui/components/base/tabs";
+import { Button } from "@workspace/ui/components/button";
+import { Popover, PopoverContent } from "@workspace/ui/components/popover";
 import { Textarea } from "@workspace/ui/components/textarea";
 import { useMutation, useQuery } from "convex/react";
-import { CheckIcon, MessageCircleIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 import { type SubmitEvent, useId, useRef, useState } from "react";
+
+import { UnreadBadge } from "@/components/atoms/unread-badge";
+import { SantaChatTrigger } from "@/components/molecules/santa-chat-trigger";
 
 import {
   type ChatProps,
@@ -33,24 +30,6 @@ const chatTabs = [
   { value: "myMatch", label: "My match" },
 ] as const;
 
-function UnreadBadge({
-  count,
-  className,
-}: {
-  count: number;
-  className?: string;
-}) {
-  if (!count) return null;
-  return (
-    <>
-      <Badge aria-hidden="true" className={className}>
-        {count > 99 ? "99+" : count}
-      </Badge>
-      <span className="sr-only">{count} unread</span>
-    </>
-  );
-}
-
 export function SantaChat({
   recipientName,
   ...props
@@ -60,14 +39,12 @@ export function SantaChat({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const trigger = useRef<HTMLButtonElement>(null);
   const composing = useRef(false);
   const shortcutHintId = useId();
   const sendMessage = useMutation(api.santaChat.sendMessage);
   const unread = useQuery(api.santaChat.getUnread, props);
   const santaUnread = unread?.mySanta.count ?? 0;
   const matchUnread = unread?.myMatch.count ?? 0;
-  const activeUnread = unread?.[view];
 
   async function send(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,9 +62,18 @@ export function SantaChat({
   }
 
   return (
-    <Sheet
+    <Popover
+      modal={false}
       open={open}
-      onOpenChange={(nextOpen) => {
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (
+          !nextOpen &&
+          (eventDetails.reason === "outside-press" ||
+            eventDetails.reason === "focus-out")
+        ) {
+          eventDetails.cancel();
+          return;
+        }
         if (nextOpen) {
           setView(matchUnread && !santaUnread ? "myMatch" : "mySanta");
         }
@@ -95,27 +81,38 @@ export function SantaChat({
         setOpen(nextOpen);
       }}
     >
-      <SheetTrigger
-        ref={trigger}
-        render={
+      <SantaChatTrigger unread={santaUnread + matchUnread} />
+      <PopoverContent
+        align="end"
+        side="top"
+        sideOffset={12}
+        positionMethod="fixed"
+        collisionPadding={12}
+        aria-labelledby="santa-chat-title"
+        className="flex h-[min(34rem,calc(100dvh-6rem))] max-h-[calc(100dvh-6rem)] w-[min(28rem,calc(100vw-2rem))] flex-col gap-0 overflow-hidden rounded-2xl p-0 shadow-xl motion-reduce:animate-none"
+      >
+        <header className="flex shrink-0 items-start justify-between border-b bg-accent/40 p-4">
+          <div>
+            <h2
+              id="santa-chat-title"
+              className="font-[family-name:var(--santa-display)] text-xl"
+            >
+              Inbox
+            </h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Your private Santa chat
+            </p>
+          </div>
           <Button
-            size="sm"
-            className="relative h-9 lg:fixed lg:right-[max(1rem,env(safe-area-inset-right))] lg:bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:z-40 lg:rounded-full lg:shadow-lg"
-          />
-        }
-      >
-        <MessageCircleIcon aria-hidden="true" />
-        Santa chat
-        <UnreadBadge
-          count={santaUnread + matchUnread}
-          className="absolute -top-2 -right-2 min-w-5 border-2 border-primary bg-primary-foreground px-1 py-0 text-primary tabular-nums"
-        />
-      </SheetTrigger>
-      <SheetContent
-        finalFocus={trigger}
-        className="w-full gap-0 pb-[env(safe-area-inset-bottom)] sm:max-w-md"
-      >
-        <SheetTitle className="p-4 pr-12">Santa chat</SheetTitle>
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Close Inbox"
+            onClick={() => setOpen(false)}
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        </header>
         {open && (
           <Tabs
             value={view}
@@ -125,109 +122,132 @@ export function SantaChat({
                 setView(nextView);
               }
             }}
-            className="min-h-0 flex-1 gap-0"
+            className="flex min-h-0 flex-1 flex-col gap-0"
           >
             <TabsList
-              className="mx-4 mb-3 grid w-auto grid-cols-2 gap-1 group-data-[orientation=horizontal]/tabs:h-auto"
+              className="mx-4 my-3 grid h-auto w-auto shrink-0 grid-cols-2 items-stretch gap-1 p-1.5 [&_[data-slot=motion-highlight]]:border-primary/20 [&_[data-slot=motion-highlight]]:bg-primary/10 dark:[&_[data-slot=motion-highlight]]:bg-primary/20"
               aria-label="Conversations"
             >
               {chatTabs.map(({ value, label }) => (
-                <TabsTrigger
+                <TabsTab
                   key={value}
                   value={value}
-                  className="group/chat-tab h-auto min-h-10 whitespace-normal data-active:bg-primary data-active:font-semibold data-active:text-primary-foreground dark:data-active:bg-primary dark:data-active:text-primary-foreground"
+                  className="group/chat-tab h-full min-h-10 whitespace-normal duration-150 aria-selected:font-semibold aria-selected:text-primary"
                 >
                   <CheckIcon
                     aria-hidden="true"
-                    className="hidden group-data-active/chat-tab:block"
+                    className="invisible group-aria-selected/chat-tab:visible"
                   />
-                  <span>{label}</span>
+                  <span className="min-w-0 wrap-anywhere">{label}</span>
                   <UnreadBadge
                     count={unread?.[value].count ?? 0}
-                    className="min-w-5 px-1 py-0 tabular-nums group-data-active/chat-tab:bg-primary-foreground group-data-active/chat-tab:text-primary"
+                    className="min-w-5 px-1 py-0 tabular-nums"
                   />
-                </TabsTrigger>
+                </TabsTab>
               ))}
             </TabsList>
-            <TabsContent
-              key={view}
-              value={view}
-              className="flex min-h-0 flex-col"
-            >
-              <p className="px-4 pb-3 text-sm wrap-anywhere">
-                {view === "mySanta" ? "Messaging " : "Messages from "}
-                <strong>
-                  {view === "mySanta" ? "your Secret Santa" : recipientName}
-                </strong>
-                {view === "myMatch" && (
-                  <span className="mt-1 block text-muted-foreground">
-                    You can reply with emoji reactions.
-                  </span>
-                )}
-              </p>
-              <ChatHistory
-                {...props}
-                view={view}
-                unreadThrough={
-                  activeUnread?.count ? activeUnread.latest : undefined
-                }
-              />
-              {view === "mySanta" && (
-                <form
-                  className="shrink-0 space-y-2 border-t p-4"
-                  onSubmit={send}
-                >
-                  <Textarea
-                    aria-label="Message to your Secret Santa"
-                    aria-describedby={shortcutHintId}
-                    enterKeyHint="send"
-                    placeholder="Write a message…"
-                    value={draft}
-                    maxLength={SANTA_CHAT_MESSAGE_LIMIT}
-                    readOnly={sending}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onCompositionStart={() => {
-                      composing.current = true;
-                    }}
-                    onCompositionEnd={() => {
-                      composing.current = false;
-                    }}
-                    onKeyDown={(event) => {
-                      if (
-                        event.key !== "Enter" ||
-                        event.shiftKey ||
-                        composing.current ||
-                        event.nativeEvent.isComposing
-                      )
-                        return;
-                      event.preventDefault();
-                      if (!event.repeat)
-                        event.currentTarget.form?.requestSubmit();
-                    }}
-                    className="max-h-[25dvh] resize-none"
-                  />
-                  {error && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {error}
+            {/* Keep both scroll viewports laid out to retain their positions. */}
+            <div className="relative min-h-0 flex-1">
+              {chatTabs.map(({ value }) => {
+                const active = view === value;
+                const outgoing = value === "mySanta";
+                const threadUnread = unread?.[value];
+
+                return (
+                  <TabsPanel
+                    key={value}
+                    value={value}
+                    keepMounted
+                    hidden={false}
+                    aria-hidden={!active}
+                    initial={false}
+                    animate={undefined}
+                    exit={undefined}
+                    layout={false}
+                    className="absolute inset-0 flex min-h-0 flex-col bg-popover transition-[opacity,visibility] duration-150 ease-out aria-hidden:pointer-events-none aria-hidden:invisible aria-hidden:opacity-0 motion-reduce:transition-none"
+                  >
+                    <p className="px-4 pb-3 text-sm wrap-anywhere">
+                      {outgoing ? "Messaging " : "Messages from "}
+                      <strong>
+                        {outgoing ? "your Secret Santa" : recipientName}
+                      </strong>
+                      {!outgoing && (
+                        <span className="mt-1 block text-muted-foreground">
+                          You can reply with emoji reactions.
+                        </span>
+                      )}
                     </p>
-                  )}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p
-                      id={shortcutHintId}
-                      className="text-xs text-muted-foreground"
-                    >
-                      Enter to send · Shift+Enter for a new line
-                    </p>
-                    <Button disabled={sending || !draft.trim()} type="submit">
-                      {sending ? "Sending…" : "Send"}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </TabsContent>
+                    <ChatHistory
+                      {...props}
+                      view={value}
+                      unreadThrough={
+                        active && threadUnread?.count
+                          ? threadUnread.latest
+                          : undefined
+                      }
+                    />
+                    {outgoing && (
+                      <form
+                        className="shrink-0 space-y-2 border-t p-4"
+                        onSubmit={send}
+                      >
+                        <Textarea
+                          aria-label="Message to your Secret Santa"
+                          aria-describedby={shortcutHintId}
+                          enterKeyHint="send"
+                          placeholder="Write a message…"
+                          value={draft}
+                          maxLength={SANTA_CHAT_MESSAGE_LIMIT}
+                          readOnly={sending}
+                          onChange={(event) => setDraft(event.target.value)}
+                          onCompositionStart={() => {
+                            composing.current = true;
+                          }}
+                          onCompositionEnd={() => {
+                            composing.current = false;
+                          }}
+                          onKeyDown={(event) => {
+                            if (
+                              event.key !== "Enter" ||
+                              event.shiftKey ||
+                              composing.current ||
+                              event.nativeEvent.isComposing
+                            )
+                              return;
+                            event.preventDefault();
+                            if (!event.repeat)
+                              event.currentTarget.form?.requestSubmit();
+                          }}
+                          className="max-h-[25dvh] resize-none"
+                        />
+                        {error && (
+                          <p role="alert" className="text-sm text-destructive">
+                            {error}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p
+                            id={shortcutHintId}
+                            className="text-xs text-muted-foreground"
+                          >
+                            Enter to send · Shift+Enter for a new line
+                          </p>
+                          <Button
+                            disabled={sending || !draft.trim()}
+                            type="submit"
+                          >
+                            {sending ? "Sending…" : "Send"}
+                          </Button>
+                        </div>
+                      </form>
+                    )}
+                  </TabsPanel>
+                );
+              })}
+            </div>
           </Tabs>
         )}
-      </SheetContent>
-    </Sheet>
+      </PopoverContent>
+    </Popover>
   );
 }

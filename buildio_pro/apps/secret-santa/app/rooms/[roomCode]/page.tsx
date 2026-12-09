@@ -129,47 +129,52 @@ function RoomSession({
   const schedule = gameState.drawSchedule;
 
   return (
-    <div className="flex min-h-[calc(100vh-10rem)] w-full flex-col gap-4 p-2 md:p-8">
+    <div className="flex min-h-[calc(100vh-10rem)] w-full flex-col gap-4 p-2 md:px-8 md:pt-4 md:pb-8">
       <div className="grid flex-1 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-4">
-          <RoomHeader>
-            {isDrawn && assignmentId && myRecipientUsername && (
-              <SantaChat
-                key={assignmentId}
-                roomCode={roomCode}
-                userToken={userToken}
-                assignmentId={assignmentId}
-                recipientName={myRecipientUsername}
-              />
+          <div className="relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
+            <RoomHeader>
+              {isDrawn && assignmentId && myRecipientUsername && (
+                <SantaChat
+                  key={assignmentId}
+                  roomCode={roomCode}
+                  userToken={userToken}
+                  assignmentId={assignmentId}
+                  recipientName={myRecipientUsername}
+                />
+              )}
+            </RoomHeader>
+            {schedule && (
+              <p
+                className="px-4 pb-4 text-sm text-muted-foreground sm:px-5"
+                role="status"
+              >
+                Draw scheduled for{" "}
+                <time dateTime={new Date(schedule.scheduledAt).toISOString()}>
+                  {new Intl.DateTimeFormat(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                    timeZone: schedule.timeZone,
+                  }).format(schedule.scheduledAt)}{" "}
+                  ({schedule.timeZone.replaceAll("_", " ")})
+                </time>
+              </p>
             )}
-          </RoomHeader>
-          {schedule && (
-            <p className="text-sm text-muted-foreground" role="status">
-              Draw scheduled for{" "}
-              <time dateTime={new Date(schedule.scheduledAt).toISOString()}>
-                {new Intl.DateTimeFormat(undefined, {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                  timeZone: schedule.timeZone,
-                }).format(schedule.scheduledAt)}{" "}
-                ({schedule.timeZone.replaceAll("_", " ")})
-              </time>
-            </p>
-          )}
 
-          <RoomControls
-            isHost={isHost}
-            roomCode={roomCode}
-            userToken={userToken}
-            exchangeDate={gameState.room?.exchangeDate}
-            status={gameState.status}
-            pendingParticipants={gameState.pending_participants}
-            minBudget={gameState.min_budget}
-            maxBudget={gameState.max_budget}
-            drawSchedule={schedule}
-            drawScheduleError={gameState.drawScheduleError}
-          />
-          <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2">
+            <RoomControls
+              isHost={isHost}
+              roomCode={roomCode}
+              userToken={userToken}
+              exchangeDate={gameState.room?.exchangeDate}
+              status={gameState.status}
+              pendingParticipants={gameState.pending_participants}
+              minBudget={gameState.min_budget}
+              maxBudget={gameState.max_budget}
+              drawSchedule={schedule}
+              drawScheduleError={gameState.drawScheduleError}
+            />
+          </div>
+          <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             <MyMatchCard
               key={assignmentId ?? "lobby"}
               status={isDrawn ? "drawn" : "lobby"}

@@ -1,6 +1,8 @@
 import { Button } from "@workspace/ui/components/button";
 import Link from "next/link";
 
+import { EnvelopeIllustration } from "@/components/atoms/festive-art";
+
 export function RoomEntryStatus({
   message,
   exitHref,
@@ -12,7 +14,10 @@ export function RoomEntryStatus({
 }) {
   return (
     <div className="flex min-h-[calc(100vh-10rem)] flex-col items-center justify-center gap-4 p-4 text-center text-muted-foreground">
-      <p role="status">{message}</p>
+      <EnvelopeIllustration className="w-32" />
+      <p role="status" className="max-w-md leading-relaxed">
+        {message}
+      </p>
       <div className="flex min-h-10 items-center gap-2">
         {onRetry && <Button onClick={onRetry}>Retry</Button>}
         {exitHref === "/" && (

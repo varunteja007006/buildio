@@ -4,8 +4,6 @@ import { ModeToggle } from "@workspace/game-ui/components/mode-toggle";
 import { Navbar as SharedNavbar } from "@workspace/game-ui/components/navbar";
 import { UserCard } from "@workspace/game-ui/components/user-card";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
-import { Effect } from "@workspace/ui/components/animate-ui/primitives/effects/effect";
-import { SplittingText } from "@workspace/ui/components/animate-ui/primitives/texts/splitting";
 import { AppearanceDialog } from "@workspace/ui/components/appearance-dialog";
 import {
   SnowfallPreference,
@@ -13,6 +11,7 @@ import {
 } from "@workspace/ui/components/snowfall";
 import Link from "next/link";
 
+import { GiftIllustration } from "@/components/atoms/festive-art";
 import { SignOut } from "@/components/sign-out";
 import { snowfallOptions } from "@/lib/snowfall";
 
@@ -24,11 +23,11 @@ export function Navbar() {
 
   return (
     <SharedNavbar
-      className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-2 py-1 [&>div]:min-h-11 [&>div]:w-full [&>div]:min-w-0 md:[&>div]:w-auto"
+      className="santa-navbar -mx-2 -mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-t-2xl bg-[var(--santa-cranberry)] px-4 py-3 text-[var(--santa-ivory)] md:-mx-4 md:-mt-5 md:rounded-t-3xl md:px-8 [&>div]:min-h-11 [&>div]:w-full [&>div]:min-w-0 [&>div]:text-foreground md:[&>div]:w-auto"
       right={
         <>
           {userToken && user?.success ? (
-            <div className="min-w-0 [&>button]:mr-0">
+            <div className="min-w-0 [&>button]:mr-0 [&>button]:bg-background">
               <UserCard
                 appearance={snowfallPreference}
                 avatarVariant="primary"
@@ -46,27 +45,15 @@ export function Navbar() {
         </>
       }
       brand={
-        <Link href={"/"}>
+        <Link
+          href="/"
+          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--santa-ivory)]"
+        >
           <div className="flex items-center gap-2.5">
-            <Effect
-              slide={{ direction: "up", offset: 8 }}
-              fade
-              delay={150}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="inline-flex"
-            >
-              <span className="text-xl">🎄</span>
-            </Effect>
-            <h1 className="text-primary text-xl font-bold">
-              <SplittingText
-                text="Secret Santa"
-                type="words"
-                initial={{ y: 8, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                stagger={0.15}
-              />
-            </h1>
+            <GiftIllustration className="size-9" />
+            <span className="font-[family-name:var(--santa-display)] text-xl font-bold tracking-tight text-[var(--santa-ivory)] sm:text-2xl">
+              Secret Santa
+            </span>
           </div>
         </Link>
       }

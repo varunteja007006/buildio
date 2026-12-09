@@ -39,8 +39,8 @@ export function ExchangeDetails({
 
   return (
     <section className="min-w-0 flex flex-col gap-3 p-4">
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-primary">
-        <CalendarDays className="size-4" /> Exchange date
+      <h2 className="santa-card-heading text-primary">
+        <CalendarDays /> Exchange date
       </h2>
       <p className="text-sm text-muted-foreground">
         {exchangeDate ? (

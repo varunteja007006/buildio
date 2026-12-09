@@ -8,7 +8,8 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
 import { ExternalLink, Gift, Trash2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { motion, useIsPresent, useReducedMotion } from "motion/react";
+import type { ReactNode, Ref } from "react";
 
 type WishItem = {
   _id: Id<"santa_room_wishlist_items">;
@@ -19,21 +20,44 @@ type WishItem = {
 
 export function WishItemRow({
   item,
+  ref,
   linkLabel,
   editAction,
   onRemove,
+  removing = false,
 }: Readonly<{
   item: WishItem;
+  ref?: Ref<HTMLLIElement>;
   linkLabel: string;
   editAction?: ReactNode;
-  onRemove?: (itemId: Id<"santa_room_wishlist_items">) => void;
+  onRemove?: (
+    itemId: Id<"santa_room_wishlist_items">,
+    button: HTMLButtonElement,
+  ) => void;
+  removing?: boolean;
 }>) {
+  const present = useIsPresent();
+  const reduceMotion = useReducedMotion();
+
   return (
-    <li className="flex items-center justify-between gap-2 rounded-xl border bg-accent px-3 py-2">
-      <span className="flex min-w-0 items-center gap-2 text-sm text-primary">
+    <motion.li
+      ref={ref}
+      layout={reduceMotion ? false : "position"}
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.14,
+        layout: { duration: 0.24, ease: "easeOut" },
+      }}
+      inert={!present}
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/15 bg-background/70 px-3 py-3 aria-busy:opacity-60"
+      aria-busy={removing}
+    >
+      <span className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-sm text-primary">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground"
+          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-primary/10 bg-primary/5 text-primary"
         >
           {item.item_image ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -47,9 +71,11 @@ export function WishItemRow({
             <Gift className="size-5" />
           )}
         </span>
-        <span className="truncate">{item.item_text}</span>
+        <span className="min-w-0 whitespace-normal wrap-anywhere">
+          {item.item_text}
+        </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1">
+      <span className="ml-auto flex shrink-0 items-center gap-1">
         {item.item_link && (
           <Tooltip>
             <TooltipTrigger
@@ -79,9 +105,12 @@ export function WishItemRow({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  onClick={() => onRemove(item._id)}
+                  onClick={(event) => onRemove(item._id, event.currentTarget)}
                   className="cursor-pointer shrink-0 hover:text-destructive"
                   aria-label="Delete item"
+                  data-wishlist-delete=""
+                  disabled={removing}
+                  focusableWhenDisabled
                 >
                   <Trash2 />
                 </Button>
@@ -91,6 +120,6 @@ export function WishItemRow({
           </Tooltip>
         )}
       </span>
-    </li>
+    </motion.li>
   );
 }

@@ -61,12 +61,11 @@ export function PairingReveal({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-primary">
+        <CardTitle className="santa-card-heading text-primary">
           Share pairings with the host
         </CardTitle>
         <CardDescription>
-          The host can see every pairing once everyone agrees. Withdrawing
-          approval hides the list again, but the host may already have seen it.
+          The host can see every pairing once everyone agrees.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

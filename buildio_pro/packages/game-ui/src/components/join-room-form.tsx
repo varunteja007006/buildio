@@ -20,9 +20,13 @@ export function JoinRoomForm() {
   const createRoomMutation = useMutation(api.rooms.createRoom);
   const router = useRouter();
 
+  const roomCodeId = React.useId();
+  const roomErrorId = `${roomCodeId}-error`;
   const [roomCode, setRoomCode] = React.useState("");
   const [roomNotFound, setRoomNotFound] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
+  const isBusy = isJoining || creating;
+  const submitDisabled = !userToken || isBusy || !roomCode.trim();
 
   const handleRoomCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
@@ -33,21 +37,7 @@ export function JoinRoomForm() {
     setRoomNotFound(false);
   };
 
-  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const result = await joinRoom(roomCode);
-    setRoomNotFound(result === "not-found");
-  };
-
-  const handleCreateRoom = async () => {
-    if (creating) {
-      return;
-    }
-    if (!userToken) {
-      toast.error("Please register first.");
-      return;
-    }
-
+  const handleCreateRoom = async (userToken: string) => {
     setCreating(true);
     try {
       const result = await createRoomMutation({
@@ -70,40 +60,57 @@ export function JoinRoomForm() {
     }
   };
 
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitDisabled) return;
+
+    if (roomNotFound) {
+      await handleCreateRoom(userToken);
+      return;
+    }
+
+    const result = await joinRoom(roomCode);
+    setRoomNotFound(result === "not-found");
+  };
+
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-2">
       <Label
         style={{ animationDelay: "0ms" }}
         className="font-semibold text-primary animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
-        htmlFor="roomCode"
+        htmlFor={roomCodeId}
       >{`Room Code`}</Label>
       <Input
-        id="roomCode"
+        id={roomCodeId}
         name="roomCode"
         placeholder="Enter room code"
         value={roomCode}
         onChange={handleRoomCodeChange}
-        disabled={isJoining || creating}
+        disabled={isBusy}
+        aria-invalid={roomNotFound || undefined}
+        aria-describedby={roomNotFound ? roomErrorId : undefined}
         style={{ animationDelay: "100ms" }}
         className="animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
       />
       <Button
         type="submit"
-        disabled={!userToken || isJoining}
+        disabled={submitDisabled}
         className="w-full cursor-pointer animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
         style={{ animationDelay: "200ms" }}
       >
-        {isJoining ? "Joining..." : "Join"}
+        {creating
+          ? "Creating..."
+          : isJoining
+            ? "Joining..."
+            : roomNotFound
+              ? "Create room"
+              : "Join"}
       </Button>
       {roomNotFound && (
-        <Button
-          type="button"
-          onClick={handleCreateRoom}
-          disabled={!userToken || isJoining || creating}
-          className="w-full cursor-pointer animate-in slide-in-from-left-8 duration-500 ease-out"
-        >
-          {creating ? "Creating..." : "Create"}
-        </Button>
+        <p id={roomErrorId} role="alert" className="text-sm text-destructive">
+          <span className="block font-medium">Room not found.</span>
+          <span className="block">Check the code or create a room.</span>
+        </p>
       )}
     </form>
   );
