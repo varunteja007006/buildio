@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
+import { FieldError } from "@workspace/ui/components/field";
 import { Input } from "@workspace/ui/components/input";
 import {
   Tooltip,
@@ -20,6 +21,8 @@ import {
 import { ListPlus, Pencil } from "lucide-react";
 import { useId, useRef, useState, type SubmitEvent } from "react";
 import { toast } from "sonner";
+
+import { getWishlistLinkError } from "@/lib/form-validation";
 
 const labelClass =
   "w-24 shrink-0 border-r border-input px-3 text-sm text-muted-foreground";
@@ -34,6 +37,8 @@ export function WishItemForm({
   onSave: (itemText: string, itemLink?: string) => Promise<null>;
 }>) {
   const id = useId();
+  const linkInput = useRef<HTMLInputElement>(null);
+  const [linkError, setLinkError] = useState<string>();
   const nameInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [itemText, setItemText] = useState("");
@@ -44,6 +49,13 @@ export function WishItemForm({
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitDisabled) return;
+
+    const validationError = getWishlistLinkError(itemLink);
+    setLinkError(validationError);
+    if (validationError) {
+      linkInput.current?.focus();
+      return;
+    }
 
     const form = event.currentTarget;
     const ownerDocument = form.ownerDocument;
@@ -77,7 +89,7 @@ export function WishItemForm({
   }
 
   const form = (
-    <form onSubmit={handleSubmit}>
+    <form noValidate onSubmit={handleSubmit}>
       <div className="overflow-hidden rounded-xl border shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
         <div className="flex items-center">
           <label htmlFor={`${id}-name`} className={labelClass}>
@@ -99,11 +111,17 @@ export function WishItemForm({
             Link
           </label>
           <Input
+            ref={linkInput}
             id={`${id}-link`}
+            aria-invalid={Boolean(linkError)}
+            aria-describedby={linkError ? `${id}-link-error` : undefined}
             type="url"
             placeholder="Optional — eg: https://www.amazon.in/..."
             value={itemLink}
-            onChange={(event) => setItemLink(event.target.value)}
+            onChange={(event) => {
+              setItemLink(event.target.value);
+              setLinkError(undefined);
+            }}
             maxLength={500}
             readOnly={isSaving}
             className={inputClass}
@@ -121,6 +139,11 @@ export function WishItemForm({
           </Button>
         )}
       </div>
+      {linkError && (
+        <FieldError id={`${id}-link-error`} className="mt-2">
+          {linkError}
+        </FieldError>
+      )}
       {item && (
         <DialogFooter className="mt-4">
           <Button
@@ -148,6 +171,7 @@ export function WishItemForm({
       onOpenChange={(nextOpen) => {
         if (isSaving) return;
         if (nextOpen) {
+          setLinkError(undefined);
           setItemText(item.item_text);
           setItemLink(item.item_link ?? "");
         }

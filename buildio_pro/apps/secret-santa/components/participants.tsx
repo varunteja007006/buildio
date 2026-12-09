@@ -9,9 +9,13 @@ import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effec
 import { Card, CardContent, CardTitle } from "@workspace/ui/components/card";
 import { useMutation, useQuery } from "convex/react";
 import { TreePine } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import {
+  ParticipantActionDialog,
+  type ParticipantAction,
+} from "@/components/participant-action-dialog";
 import { ParticipantCard } from "@/components/participant-card";
 import { ParticipantWishlistDialog } from "@/components/participant-wishlist-dialog";
 
@@ -43,67 +47,75 @@ export function Participants({
 
   const kickParticipant = useMutation(api.secretSanta.kickParticipant);
   const transferHost = useMutation(api.secretSanta.transferHost);
-  const [transferring, setTransferring] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<ParticipantAction | null>(
+    null,
+  );
+  const [pendingAction, setPendingAction] = useState<
+    ParticipantAction["type"] | null
+  >(null);
+  const actionTrigger = useRef<HTMLButtonElement | null>(null);
+  const participantsHeading = useRef<HTMLDivElement>(null);
   const [wishlistParticipant, setWishlistParticipant] =
     useState<WishlistParticipant | null>(null);
 
-  const handleTransfer = async (
-    userId: Id<"santa_guests">,
-    username: string,
-  ) => {
-    if (
-      transferring ||
-      !window.confirm(
-        `Make ${username} the host? They’ll manage the draw, gift budget, and participants.`,
-      )
-    )
-      return;
+  function openAction(action: ParticipantAction) {
+    const activeElement = document.activeElement;
+    actionTrigger.current =
+      activeElement instanceof HTMLButtonElement ? activeElement : null;
+    setConfirmAction(action);
+  }
 
-    setTransferring(true);
+  async function handleConfirmAction() {
+    if (!confirmAction || pendingAction) return;
+    const action = confirmAction;
+    setPendingAction(action.type);
     try {
-      await transferHost({
-        roomCode,
-        userToken,
-        targetUserId: userId,
-      });
-      toast.success(`${username} is now the host`);
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to transfer the host role"));
-    } finally {
-      setTransferring(false);
-    }
-  };
-
-  const handleKick = async (userId: Id<"santa_guests">, username: string) => {
-    const isDrawn = gameState?.status === "drawn";
-    const drawnWarning = isDrawn
-      ? " The draw will be reset — everyone will need a new match."
-      : "";
-    if (!window.confirm(`Kick ${username}?${drawnWarning}`)) return;
-
-    try {
-      const result = await kickParticipant({
-        roomCode,
-        userToken,
-        targetUserId: userId,
-      });
-      if (result.draw_reset) {
-        toast.success(
-          `${username} was kicked. The draw was reset — run it again 🎁`,
-        );
+      if (action.type === "transfer") {
+        await transferHost({
+          roomCode,
+          userToken,
+          targetUserId: action.userId,
+        });
+        toast.success(`${action.username} is now the host`);
       } else {
-        toast.success(`${username} was kicked`);
+        const result = await kickParticipant({
+          roomCode,
+          userToken,
+          targetUserId: action.userId,
+        });
+        if (result.draw_reset) {
+          toast.success(
+            `${action.username} was kicked. The draw was reset — run it again 🎁`,
+          );
+        } else {
+          toast.success(`${action.username} was kicked`);
+        }
       }
+      setPendingAction(null);
+      setConfirmAction(null);
     } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to kick the participant"));
-      console.error(error);
+      toast.error(
+        getErrorMessage(
+          error,
+          action.type === "transfer"
+            ? "Failed to transfer the host role"
+            : "Failed to kick the participant",
+        ),
+      );
+      if (action.type === "kick") console.error(error);
+    } finally {
+      setPendingAction(null);
     }
-  };
+  }
 
   return (
     <Card className="gap-0 py-0">
       <div className="flex items-center gap-2 rounded-t-xl border-b bg-accent/60 px-4 py-3">
-        <CardTitle className="santa-card-heading w-full text-primary">
+        <CardTitle
+          ref={participantsHeading}
+          tabIndex={-1}
+          className="santa-card-heading w-full text-primary"
+        >
           <TreePine />
           Around the tree
           <span className="ml-auto rounded-full bg-background px-2.5 py-0.5 font-sans text-xs font-semibold text-muted-foreground">
@@ -134,7 +146,7 @@ export function Participants({
                     emoji={participant.emoji}
                     online={onlineUsers?.has(participant.user_id)}
                     isHost={isHost}
-                    actionsDisabled={transferring}
+                    actionsDisabled={pendingAction !== null}
                     onViewWishlist={
                       user?.success === true && participant.user_id !== user.id
                         ? () => setWishlistParticipant(participant)
@@ -143,19 +155,22 @@ export function Participants({
                     onTransferHost={
                       canManage
                         ? () =>
-                            handleTransfer(
-                              participant.user_id,
-                              participant.username,
-                            )
+                            openAction({
+                              type: "transfer",
+                              userId: participant.user_id,
+                              username: participant.username,
+                            })
                         : undefined
                     }
                     onKick={
                       canManage && !participant.is_owner
                         ? () =>
-                            handleKick(
-                              participant.user_id,
-                              participant.username,
-                            )
+                            openAction({
+                              type: "kick",
+                              userId: participant.user_id,
+                              username: participant.username,
+                              resetsDraw: gameState?.status === "drawn",
+                            })
                         : undefined
                     }
                   />
@@ -169,6 +184,17 @@ export function Participants({
         roomCode={roomCode}
         participant={wishlistParticipant}
         onClose={() => setWishlistParticipant(null)}
+      />
+      <ParticipantActionDialog
+        action={confirmAction}
+        pending={pendingAction !== null}
+        onOpenChange={(open) => !open && setConfirmAction(null)}
+        onConfirm={() => void handleConfirmAction()}
+        finalFocus={() =>
+          actionTrigger.current?.isConnected && !actionTrigger.current.disabled
+            ? actionTrigger.current
+            : participantsHeading.current
+        }
       />
     </Card>
   );

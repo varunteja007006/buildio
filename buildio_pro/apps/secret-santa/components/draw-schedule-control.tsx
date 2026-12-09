@@ -14,16 +14,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
-import { Input } from "@workspace/ui/components/input";
+import { FieldError } from "@workspace/ui/components/field";
 import { useMutation } from "convex/react";
 import { CalendarClock } from "lucide-react";
-import { useState, type SubmitEvent } from "react";
+import { useId, useState, type SubmitEvent } from "react";
 import { toast } from "sonner";
 
-function localInputValue(date: Date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-}
+import { DrawDateTimeField } from "@/components/draw-date-time-field";
+import { getDrawTimeError, localInputValue } from "@/lib/form-validation";
 
 export function DrawScheduleControl({
   roomCode,
@@ -42,6 +40,8 @@ export function DrawScheduleControl({
   const cancel = useMutation(api.secretSanta.cancelDrawSchedule);
   const [editor, setEditor] = useState<{ timeZone: string; value: string }>();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string>();
+  const errorId = useId();
   const disabled = isDrawing || isSubmitting;
 
   async function handleSave(event: SubmitEvent<HTMLFormElement>) {
@@ -49,13 +49,9 @@ export function DrawScheduleControl({
     if (!editor || disabled) return;
 
     const date = new Date(editor.value);
-    if (
-      !Number.isFinite(date.getTime()) ||
-      localInputValue(date) !== editor.value
-    ) {
-      toast.error("Choose a valid date and time in your time zone");
-      return;
-    }
+    const validationError = getDrawTimeError(editor.value);
+    setFormError(validationError);
+    if (validationError) return;
 
     setIsSubmitting(true);
     try {
@@ -68,7 +64,7 @@ export function DrawScheduleControl({
       setEditor(undefined);
       toast.success("Draw scheduled");
     } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to schedule the draw"));
+      setFormError(getErrorMessage(error, "Failed to schedule the draw"));
     } finally {
       setIsSubmitting(false);
     }
@@ -111,6 +107,7 @@ export function DrawScheduleControl({
           open={Boolean(editor)}
           onOpenChange={(open) => {
             if (open) {
+              setFormError(undefined);
               setEditor({
                 timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 value: schedule
@@ -129,8 +126,12 @@ export function DrawScheduleControl({
             <CalendarClock className="size-4" />
             {schedule ? "Change time" : "Schedule draw"}
           </DialogTrigger>
-          <DialogContent>
-            <form className="space-y-4" onSubmit={handleSave}>
+          <DialogContent className="max-h-[90svh]">
+            <form
+              noValidate
+              className="flex min-h-0 flex-col gap-4"
+              onSubmit={handleSave}
+            >
               <DialogHeader>
                 <DialogTitle>
                   {schedule ? "Change draw time" : "Schedule draw"}
@@ -140,23 +141,20 @@ export function DrawScheduleControl({
                   zone ({editor?.timeZone}).
                 </DialogDescription>
               </DialogHeader>
-              <label className="block space-y-1">
-                <span className="text-sm font-medium">Draw date and time</span>
-                <Input
-                  type="datetime-local"
+              <div className="min-h-0 space-y-3 overflow-y-auto">
+                <DrawDateTimeField
                   value={editor?.value ?? ""}
-                  required
-                  autoFocus
-                  onChange={(event) =>
-                    setEditor((current) =>
-                      current
-                        ? { ...current, value: event.target.value }
-                        : current,
-                    )
-                  }
                   disabled={disabled}
+                  errorId={formError ? errorId : undefined}
+                  onChange={(value) => {
+                    setFormError(undefined);
+                    setEditor((current) =>
+                      current ? { ...current, value } : current,
+                    );
+                  }}
                 />
-              </label>
+                {formError && <FieldError id={errorId}>{formError}</FieldError>}
+              </div>
               <DialogFooter>
                 <Button
                   type="button"

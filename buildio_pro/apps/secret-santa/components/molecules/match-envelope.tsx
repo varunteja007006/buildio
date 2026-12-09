@@ -36,16 +36,35 @@ export function MatchEnvelope({
       disabled={disabled}
       onClick={onToggle}
     >
+      <span aria-hidden="true" className="santa-envelope-decorative-stars">
+        <span>✦</span>
+        <span>✧</span>
+        <span>✦</span>
+        <span>✧</span>
+        <span>✦</span>
+        <span>✧</span>
+      </span>
       <span
         aria-hidden="true"
         className={`santa-match-envelope ${open ? "is-open" : ""} ${celebrating ? "is-celebrating" : ""}`}
-        onAnimationEnd={onAnimationEnd}
+        onAnimationEnd={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.animationName === "santa-envelope-open"
+          ) {
+            onAnimationEnd();
+          }
+        }}
       >
         <span className="santa-envelope-letter">
           {open ? recipientName : null}
         </span>
         <EnvelopeIllustration className="santa-envelope-art" />
-        <span className="santa-envelope-stars">✦ · ✧ · ✦</span>
+        <span className="santa-envelope-stars">
+          <span>✦</span>
+          <span>✧</span>
+          <span>✦</span>
+        </span>
       </span>
     </Button>
   );

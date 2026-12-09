@@ -27,6 +27,7 @@
   text-align: center;
 }
 .santa-envelope-trigger {
+  position: relative;
   display: flex;
   width: 100%;
   height: auto;
@@ -35,8 +36,58 @@
   padding: 0;
   white-space: normal;
 }
+.santa-envelope-decorative-stars {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  max-width: 28rem;
+  margin: auto;
+  overflow: hidden;
+  color: var(--santa-gold);
+  pointer-events: none;
+}
+.santa-envelope-decorative-stars > span {
+  position: absolute;
+}
+.santa-envelope-decorative-stars > span:nth-child(1) {
+  top: 18%;
+  left: calc(50% - 7.5rem);
+  font-size: 0.55rem;
+  opacity: 0.45;
+}
+.santa-envelope-decorative-stars > span:nth-child(2) {
+  top: 42%;
+  left: calc(50% - 7rem);
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+.santa-envelope-decorative-stars > span:nth-child(3) {
+  bottom: 14%;
+  left: calc(50% - 7.75rem);
+  font-size: 0.5rem;
+  opacity: 0.4;
+}
+.santa-envelope-decorative-stars > span:nth-child(4) {
+  top: 22%;
+  right: calc(50% - 7.5rem);
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+.santa-envelope-decorative-stars > span:nth-child(5) {
+  top: 52%;
+  right: calc(50% - 7rem);
+  font-size: 0.5rem;
+  opacity: 0.4;
+}
+.santa-envelope-decorative-stars > span:nth-child(6) {
+  right: calc(50% - 7.75rem);
+  bottom: 18%;
+  font-size: 0.65rem;
+  opacity: 0.55;
+}
 .santa-match-envelope {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   display: block;
   width: min(11rem, 100%);
@@ -89,16 +140,35 @@
 .santa-envelope-stars {
   position: absolute;
   inset: 0;
+  z-index: 4;
   color: var(--santa-gold);
   text-align: center;
-  font-size: 1.5rem;
+  pointer-events: none;
+}
+.santa-envelope-stars > span {
+  position: absolute;
   opacity: 0;
+  font-size: 1.5rem;
 }
 .is-celebrating {
-  animation: santa-envelope-open 650ms ease-out;
+  animation: santa-envelope-open 800ms ease-out;
 }
-.is-celebrating .santa-envelope-stars {
-  animation: santa-envelope-stars 650ms ease-out;
+.is-celebrating .santa-envelope-stars > span {
+  animation: santa-envelope-stars 500ms ease-out both;
+}
+.is-celebrating .santa-envelope-stars > span:nth-child(1) {
+  top: 1.5rem;
+  left: 1rem;
+}
+.is-celebrating .santa-envelope-stars > span:nth-child(2) {
+  top: 0.25rem;
+  right: 1rem;
+  animation-delay: 150ms;
+}
+.is-celebrating .santa-envelope-stars > span:nth-child(3) {
+  top: 2.25rem;
+  right: 0;
+  animation-delay: 300ms;
 }
 @keyframes santa-envelope-open {
   0% {
@@ -114,19 +184,28 @@
 @keyframes santa-envelope-stars {
   0% {
     opacity: 0;
-    transform: translateY(1rem) scale(0.7);
+    transform: translateY(0.5rem) scale(0.7);
   }
-  35% {
+  25% {
     opacity: 1;
+    transform: translateY(0) scale(1.2);
+  }
+  45% {
+    opacity: 0.35;
+    transform: translateY(-0.2rem) scale(0.85);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-0.4rem) scale(1.1);
   }
   100% {
     opacity: 0;
-    transform: translateY(-1.5rem) scale(1.2);
+    transform: translateY(-1rem) scale(0.9);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .santa-match-envelope,
-  .santa-envelope-stars {
+  .santa-envelope-stars > span {
     animation: none;
   }
   .santa-envelope-art,

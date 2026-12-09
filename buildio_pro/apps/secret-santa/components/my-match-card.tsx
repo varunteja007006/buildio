@@ -39,7 +39,6 @@ function MatchCard({
   myRecipientUsername?: string;
 }>) {
   const [isRecipientVisible, setIsRecipientVisible] = useState(false);
-  const [hasRevealed, setHasRevealed] = useState(false);
   const [isCelebrating, setIsCelebrating] = useState(false);
   const recipientId = useId();
   const recipient = status === "drawn" ? myRecipientUsername : undefined;
@@ -47,8 +46,7 @@ function MatchCard({
   function toggleRecipient() {
     if (isRecipientVisible) {
       setIsCelebrating(false);
-    } else if (recipient && !hasRevealed) {
-      setHasRevealed(true);
+    } else if (recipient) {
       setIsCelebrating(
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       );
