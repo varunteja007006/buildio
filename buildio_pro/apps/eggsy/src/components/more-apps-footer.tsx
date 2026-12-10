@@ -90,6 +90,11 @@ export function MoreAppsFooter({ isDark }: MoreAppsFooterProps) {
           </Link>
         ))}
       </View>
+      <View style={[styles.copyright, { borderColor }]}>
+        <Text style={[styles.copyrightText, { color }]}>
+          © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
+        </Text>
+      </View>
     </View>
   );
 }
@@ -103,6 +108,13 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
     paddingTop: 20,
   },
+  copyright: {
+    alignSelf: "stretch",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 4,
+    paddingTop: 16,
+  },
+  copyrightText: { fontSize: 12, textAlign: "center" },
   hubLink: { alignItems: "center", flexDirection: "row", padding: 4 },
   hubText: { fontSize: 14, fontWeight: "500" },
   apps: {

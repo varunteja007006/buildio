@@ -23,11 +23,7 @@ export default function Page() {
           render={<Link href="/home">Open my library</Link>}
         />
       </main>
-      <MoreAppsFooter current="book">
-        <p className="mt-6 border-t border-border p-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Buildio.pro
-        </p>
-      </MoreAppsFooter>
+      <MoreAppsFooter current="book" />
     </div>
   );
 }

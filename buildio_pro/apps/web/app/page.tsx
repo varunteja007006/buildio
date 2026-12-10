@@ -88,9 +88,6 @@ export default function Page() {
           <Link href="/terms-and-conditions">Terms and conditions</Link>
           <a href="mailto:varunteja007006@gmail.com">Contact support</a>
         </nav>
-        <p className="mt-6 border-t border-border p-4 text-center text-sm text-muted-foreground">
-          © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
-        </p>
       </MoreAppsFooter>
     </div>
   );

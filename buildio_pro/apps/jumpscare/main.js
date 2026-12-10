@@ -1,5 +1,7 @@
 import { startTopography } from "./topography.js";
 
+document.querySelector("#copyright-year").textContent = new Date().getFullYear();
+
 const canvas = document.querySelector(".terrain");
 const receiver = document.querySelector(".receiver");
 const scare = document.querySelector("#scare");

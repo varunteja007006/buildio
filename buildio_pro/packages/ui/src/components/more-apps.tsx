@@ -83,6 +83,9 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
         <AppLegalLinks />
       )}
       {children}
+      <p className="buildio-subfooter">
+        © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️
+      </p>
     </motion.footer>
   );
 }
