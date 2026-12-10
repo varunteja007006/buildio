@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { type ReactNode, useRef } from "react";
 
 import { Greenery } from "@/components/atoms/festive-art";
+import { RoomNavigation } from "@/components/room-navigation";
 import {
   SnowflakeIcon,
   type SnowflakeIconHandle,
@@ -29,6 +30,7 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
 
   return (
     <div className="relative isolate grid w-full items-start gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-5">
+      <RoomNavigation roomCode={roomCode as string} />
       <Greenery className="pointer-events-none absolute -right-8 -top-7 -z-10 w-40 rotate-12 opacity-20" />
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <div
@@ -69,7 +71,7 @@ export function RoomHeader({ children }: { children?: ReactNode }) {
           <ShareBtn
             size="icon"
             variant="outline"
-            aria-label="Copy share link"
+            aria-label="Share room link"
           />
         </div>
         {children}

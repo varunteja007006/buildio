@@ -4,7 +4,7 @@ import { getErrorMessage } from "@workspace/game-ui/lib/convex-errors";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
-import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
+import { SANTA_WISHLIST_ITEM_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
 import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import {
   Card,
@@ -103,13 +103,23 @@ export function WishlistEditor() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
+        <p className="text-sm text-muted-foreground" role="status">
+          {items?.length ?? 0}/{SANTA_WISHLIST_ITEM_LIMIT} wishlist items
+        </p>
         <WishItemForm
+          disabled={
+            items !== undefined && items.length >= SANTA_WISHLIST_ITEM_LIMIT
+          }
           onSave={(itemText, itemLink) =>
             addWishItem({ roomCode, userToken, itemText, itemLink })
           }
         />
 
-        <AutoHeight deps={[items?.length]} initial={false}>
+        <div
+          className="max-h-96 overflow-y-auto overscroll-contain"
+          tabIndex={0}
+          aria-label="My wishlist items"
+        >
           {items === undefined && <WishlistLoading />}
           <div aria-busy={items === undefined}>
             <FadePresence visible={items !== undefined}>
@@ -153,7 +163,7 @@ export function WishlistEditor() {
               </WishItemList>
             </FadePresence>
           </div>
-        </AutoHeight>
+        </div>
       </CardContent>
     </Card>
   );

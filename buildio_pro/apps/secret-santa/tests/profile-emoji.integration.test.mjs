@@ -35,7 +35,7 @@ test(
     const { roomCode } = await ownerClient.mutation(api.rooms.createRoom, {
       app: "santa",
       ...args,
-      roomName: "Secret Santa emoji test",
+      roomName: "Emoji test",
     });
     assert.ok(roomCode);
     const { success } = await guestClient.mutation(api.rooms.joinRoom, {

@@ -2,6 +2,7 @@ import { vGoogleProfile } from "@convex-dev/auth/methods/google/server";
 import { v } from "convex/values";
 
 import { internalMutation } from "./_generated/server";
+import { SANTA_USER_NAME_LIMIT } from "./lib/santaLimits";
 
 export const createUser = internalMutation({
   args: {
@@ -11,7 +12,8 @@ export const createUser = internalMutation({
   handler: async (ctx, { method }) => {
     const now = Date.now();
     return await ctx.db.insert("santa_guests", {
-      username: method.profile.name?.trim().slice(0, 100) || "Santa",
+      username:
+        method.profile.name?.trim().slice(0, SANTA_USER_NAME_LIMIT) || "Santa",
       // Retained for the existing schema; Google profiles never accept this token.
       user_token: crypto.randomUUID(),
       authProvider: "google",

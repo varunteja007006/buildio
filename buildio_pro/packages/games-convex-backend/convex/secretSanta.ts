@@ -14,12 +14,14 @@ import {
   getDrawScheduleState,
   validateDrawTime,
 } from "./lib/santaDrawSchedule";
+import { SANTA_WISHLIST_ITEM_LIMIT } from "./lib/santaLimits";
 import { getUserFromToken } from "./utils";
 
 // Input caps so wishlists stay small and queries stay bounded.
 const MAX_ITEM_LENGTH = 200;
 const MAX_ITEM_LINK_LENGTH = 500;
-const MAX_ITEMS_PER_PERSON = 20;
+// Preserve access to wishlists saved under the previous 20-item limit.
+const MAX_SAVED_ITEMS_PER_PERSON = 20;
 const MIN_PARTICIPANTS = 2;
 const MAX_PARTICIPANTS = 500;
 // Sanity cap so budgets stay reasonable in the UI.
@@ -788,9 +790,9 @@ export const addWishItem = mutation({
       .withIndex("by_room_and_owner", (q) =>
         q.eq("room_id", room._id).eq("owner_user_id", userId),
       )
-      .take(MAX_ITEMS_PER_PERSON);
-    if (existing.length >= MAX_ITEMS_PER_PERSON) {
-      throw new Error(`You can add up to ${MAX_ITEMS_PER_PERSON} items`);
+      .take(SANTA_WISHLIST_ITEM_LIMIT);
+    if (existing.length >= SANTA_WISHLIST_ITEM_LIMIT) {
+      throw new Error(`You can add up to ${SANTA_WISHLIST_ITEM_LIMIT} items`);
     }
 
     await ctx.db.insert("santa_room_wishlist_items", {
@@ -883,7 +885,7 @@ async function listWishlistItems(
     .withIndex("by_room_and_owner", (q) =>
       q.eq("room_id", roomId).eq("owner_user_id", ownerId),
     )
-    .take(MAX_ITEMS_PER_PERSON);
+    .take(MAX_SAVED_ITEMS_PER_PERSON);
 
   return items
     .sort((a, b) => a.created_at - b.created_at)

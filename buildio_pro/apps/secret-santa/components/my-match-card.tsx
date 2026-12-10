@@ -1,7 +1,5 @@
 "use client";
 
-import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
-import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
 import {
   Card,
   CardContent,
@@ -83,18 +81,9 @@ function MatchCard({
               : "Your host hasn’t drawn names yet."}
           </p>
         )}
-        <AutoHeight
-          id={recipientId}
-          deps={[isRecipientVisible]}
-          initial={false}
-        >
-          <FadePresence
-            visible={isRecipientVisible && Boolean(recipient)}
-            className="pt-5 pb-1"
-          >
-            <RecipientWishlist />
-          </FadePresence>
-        </AutoHeight>
+        {recipient && (
+          <RecipientWishlist onOpen={() => setIsRecipientVisible(false)} />
+        )}
       </CardContent>
     </Card>
   );

@@ -56,7 +56,7 @@ export function MatchEnvelope({
           }
         }}
       >
-        <span className="santa-envelope-letter">
+        <span id={recipientId} className="santa-envelope-letter">
           {open ? recipientName : null}
         </span>
         <EnvelopeIllustration className="santa-envelope-art" />

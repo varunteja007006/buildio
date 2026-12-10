@@ -2,60 +2,51 @@
 
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { FadePresence } from "@workspace/ui/components/animate-ui/primitives/effects/fade-presence";
+import { Button } from "@workspace/ui/components/button";
 import { useQuery } from "convex/react";
+import { Gift } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 
-import { GiftIllustration } from "@/components/atoms/festive-art";
-import { LetterStamp } from "@/components/atoms/letter-stamp";
-import { WishlistLoading } from "@/components/atoms/wishlist-loading";
-import { WishItemList } from "@/components/wish-item-list";
-import { WishItemRow } from "@/components/wish-item-row";
+import { WishlistDialog } from "@/components/wishlist-dialog";
 import { useLinkPreviews } from "@/hooks/use-link-previews";
 
-export function RecipientWishlist() {
+export function RecipientWishlist({
+  onOpen,
+}: Readonly<{ onOpen: () => void }>) {
   const params = useParams<{ roomCode: string }>();
   const roomCode = params?.roomCode ?? "";
   const { userToken } = useUserStore();
-
+  const [open, setOpen] = useState(false);
   const items = useQuery(
     api.secretSanta.getWishlistOfRecipient,
-    userToken ? { roomCode, userToken } : "skip",
+    open && userToken ? { roomCode, userToken } : "skip",
   );
 
   useLinkPreviews(roomCode, userToken, items);
 
   return (
-    <section className="border-t border-dashed pt-4">
-      <div className="mb-3">
-        <h3 className="santa-card-heading">
-          <LetterStamp />
-          Their letter to Santa
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          A few hints for a thoughtful surprise.
-        </p>
-      </div>
-      {items === undefined && <WishlistLoading />}
-      <div aria-busy={items === undefined}>
-        <FadePresence visible={items !== undefined}>
-          <WishItemList
-            empty={
-              <div className="santa-wishlist-empty">
-                <GiftIllustration className="mx-auto mb-2 size-14" />
-                <p className="text-sm text-muted-foreground">
-                  Their letter is still on its way. A thoughtful surprise is
-                  welcome too.
-                </p>
-              </div>
-            }
-          >
-            {items?.map((item) => (
-              <WishItemRow key={item._id} item={item} linkLabel="View" />
-            )) ?? []}
-          </WishItemList>
-        </FadePresence>
-      </div>
-    </section>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-4 w-full"
+        aria-haspopup="dialog"
+        onClick={() => {
+          onOpen();
+          setOpen(true);
+        }}
+      >
+        <Gift aria-hidden="true" />
+        View wishlist items
+      </Button>
+      <WishlistDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Their letter to Santa"
+        description="Gift ideas for your match. Their name stays hidden here."
+        items={items}
+      />
+    </>
   );
 }

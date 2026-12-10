@@ -27,7 +27,7 @@ test(
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
       app: "santa",
       userToken: owner.token,
-      roomName: "Secret Santa host transfer test",
+      roomName: "Host transfer test",
     });
     assert.ok(roomCode);
 

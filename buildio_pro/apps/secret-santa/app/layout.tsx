@@ -3,6 +3,7 @@ import { SnowfallBackground } from "@workspace/ui/components/snowfall";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
 import { Shantell_Sans } from "next/font/google";
+import Image from "next/image";
 import { Suspense } from "react";
 
 import { Greenery } from "@/components/atoms/festive-art";
@@ -71,13 +72,26 @@ export default function RootLayout({
             <Providers>
               <main className="santa-shell min-h-screen bg-secondary">
                 <div className="p-2 md:p-4">
-                  <section className="relative isolate min-h-[calc(100svh-3rem)] rounded-2xl border border-border bg-background p-2 shadow-sm sm:min-h-[calc(100svh-5rem)] md:rounded-3xl md:px-4 md:py-5">
+                  <section className="relative isolate min-h-[calc(100svh-3rem)] rounded-2xl border border-border bg-background p-2 pb-[max(8rem,30vw)] shadow-sm sm:min-h-[calc(100svh-5rem)] md:rounded-3xl md:px-4 md:pt-5">
                     <SnowfallBackground
                       {...snowfallOptions}
-                      className="-z-10 rounded-[inherit]"
+                      className="santa-snowfall rounded-[inherit]"
                     />
                     <Navbar />
                     {children}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[max(8rem,30vw)] rounded-b-[inherit]"
+                    >
+                      <Image
+                        src="/images/pine-forest-border-v2.png"
+                        alt=""
+                        width={1344}
+                        height={756}
+                        sizes="100vw"
+                        className="absolute inset-x-0 bottom-0 h-auto w-full rounded-b-[inherit]"
+                      />
+                    </div>
                   </section>
                 </div>
               </main>

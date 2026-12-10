@@ -27,7 +27,10 @@ export function Navbar() {
       right={
         <>
           {userToken && user?.success ? (
-            <div className="min-w-0 [&>button]:mr-0 [&>button]:bg-background">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 [&>button]:mr-0 [&>button]:bg-background">
+              <span className="rounded-full border border-[var(--santa-ivory)]/35 px-2.5 py-1 text-xs font-semibold text-[var(--santa-ivory)]">
+                {userToken === "convex-auth" ? "Google account" : "Guest profile"}
+              </span>
               <UserCard
                 appearance={snowfallPreference}
                 avatarVariant="primary"

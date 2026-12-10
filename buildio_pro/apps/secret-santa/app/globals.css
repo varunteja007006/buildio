@@ -29,6 +29,21 @@
   animation: rise-in 0.5s var(--ease-spring) both;
 }
 
+.santa-shell .santa-snowfall {
+  position: fixed;
+  z-index: 20;
+  color: rgb(44 105 145 / 68%);
+}
+
+.dark .santa-shell .santa-snowfall {
+  color: rgb(224 243 255 / 78%);
+}
+
+.santa-shell .santa-snowfall span {
+  scale: 1.5;
+  opacity: 0.58;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise {
     animation: none;

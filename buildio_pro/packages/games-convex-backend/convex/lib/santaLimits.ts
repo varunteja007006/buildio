@@ -1,0 +1,3 @@
+export const SANTA_ROOM_NAME_LIMIT = 20;
+export const SANTA_USER_NAME_LIMIT = 40;
+export const SANTA_WISHLIST_ITEM_LIMIT = 15;

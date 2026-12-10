@@ -42,6 +42,7 @@ export function DrawScheduleControl({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string>();
   const errorId = useId();
+  const [dialogContent, setDialogContent] = useState<HTMLDivElement | null>(null);
   const disabled = isDrawing || isSubmitting;
 
   async function handleSave(event: SubmitEvent<HTMLFormElement>) {
@@ -126,13 +127,16 @@ export function DrawScheduleControl({
             <CalendarClock className="size-4" />
             {schedule ? "Change time" : "Schedule draw"}
           </DialogTrigger>
-          <DialogContent className="max-h-[90svh]">
+          <DialogContent
+            ref={setDialogContent}
+            className="flex max-h-[90svh] flex-col overflow-hidden"
+          >
             <form
               noValidate
-              className="flex min-h-0 flex-col gap-4"
+              className="flex min-h-0 flex-1 flex-col gap-4"
               onSubmit={handleSave}
             >
-              <DialogHeader>
+              <DialogHeader className="shrink-0">
                 <DialogTitle>
                   {schedule ? "Change draw time" : "Schedule draw"}
                 </DialogTitle>
@@ -141,11 +145,12 @@ export function DrawScheduleControl({
                   zone ({editor?.timeZone}).
                 </DialogDescription>
               </DialogHeader>
-              <div className="min-h-0 space-y-3 overflow-y-auto">
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain">
                 <DrawDateTimeField
                   value={editor?.value ?? ""}
                   disabled={disabled}
                   errorId={formError ? errorId : undefined}
+                  container={dialogContent}
                   onChange={(value) => {
                     setFormError(undefined);
                     setEditor((current) =>
@@ -155,7 +160,7 @@ export function DrawScheduleControl({
                 />
                 {formError && <FieldError id={errorId}>{formError}</FieldError>}
               </div>
-              <DialogFooter>
+              <DialogFooter className="shrink-0">
                 <Button
                   type="button"
                   variant="ghost"

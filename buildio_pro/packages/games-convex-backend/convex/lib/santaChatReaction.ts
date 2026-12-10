@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 
-export const SANTA_CHAT_MESSAGE_LIMIT = 500;
+export const SANTA_CHAT_MESSAGE_LIMIT = 1000;
 export const santaChatReactions = [
   "👍",
   "❤️",

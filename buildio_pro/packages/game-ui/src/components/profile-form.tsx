@@ -22,7 +22,8 @@ export function ProfileForm({
   const inputId = useId();
   const invalidName =
     Boolean(profile.error) &&
-    !displayNameSchema.safeParse(profile.draft.name).success;
+    !displayNameSchema.max(profile.nameLimit).safeParse(profile.draft.name)
+      .success;
 
   return (
     <form
@@ -39,11 +40,14 @@ export function ProfileForm({
           id={`${inputId}-description`}
           className="text-sm text-muted-foreground"
         >
-          Your new name appears in every room that uses this guest profile.
+          Your new name appears in every room that uses this profile.
+          {profile.nameLimit < 100 &&
+            ` Names can be up to ${profile.nameLimit} characters.`}
         </p>
         <Input
           id={inputId}
           value={profile.draft.name}
+          maxLength={profile.nameLimit}
           aria-invalid={invalidName}
           aria-describedby={`${inputId}-description${invalidName ? ` ${id}-error` : ""}`}
           onChange={(event) => profile.update({ name: event.target.value })}

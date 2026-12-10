@@ -109,8 +109,10 @@ function SelectContent({
   className,
   children,
   alignItemWithTrigger,
+  container,
   ...propsWithLegacy
 }: React.ComponentProps<typeof SelectPrimitive.Positioner> & {
+  container?: React.ComponentProps<typeof SelectPrimitive.Portal>["container"];
   /** @deprecated Radix compat — Base UI uses `alignItemWithTrigger` on the positioner. */
   position?: "item-aligned" | "popper";
 }) {
@@ -118,7 +120,7 @@ function SelectContent({
   const animated = React.use(AnimatedSelectContext);
   const Popup = animated ? AnimatedPrimitive.Popup : SelectPrimitive.Popup;
   return (
-    <SelectPrimitive.Portal data-slot="select-portal">
+    <SelectPrimitive.Portal data-slot="select-portal" container={container}>
       <SelectPrimitive.Positioner
         data-slot="select-positioner"
         className={animated ? "z-50" : undefined}

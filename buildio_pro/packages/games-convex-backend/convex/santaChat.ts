@@ -12,7 +12,7 @@ import {
 } from "./lib/santaChatReaction";
 import { getGame, getMembership, requireRoomMember } from "./secretSanta";
 
-const PAGE_LIMIT = 30;
+const PAGE_LIMIT = 20;
 const SEND_BURST = 5;
 const SEND_WINDOW_MS = 10_000;
 

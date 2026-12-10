@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import { SANTA_USER_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,6 +22,7 @@ export function useProfileAutosave(
   showRole: boolean,
 ) {
   const { app } = useRoomConfig();
+  const nameLimit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
   const rename = useMutation(api.user.renameUser);
   const setEmoji = useMutation(api.user.setProfileEmoji);
   const setRole = useMutation(api.user.setUserRole);
@@ -66,7 +68,9 @@ export function useProfileAutosave(
 
   const save = useCallback(async () => {
     if (saving.current || composing || !dirty) return;
-    const parsed = displayNameSchema.safeParse(draft.name);
+    const parsed = displayNameSchema
+      .max(nameLimit, `Name must be ${nameLimit} characters or fewer.`)
+      .safeParse(draft.name);
     if (!parsed.success) {
       setError(
         parsed.error.issues[0]?.message ?? "Enter a valid display name.",
@@ -106,6 +110,7 @@ export function useProfileAutosave(
     composing,
     dirty,
     draft,
+    nameLimit,
     rename,
     saved,
     setEmoji,
@@ -137,5 +142,6 @@ export function useProfileAutosave(
     error,
     setComposing,
     status: status === "saved" && dirty ? "idle" : status,
+    nameLimit,
   };
 }

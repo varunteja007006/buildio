@@ -51,31 +51,29 @@ export function WishItemRow({
         layout: { duration: 0.24, ease: "easeOut" },
       }}
       inert={!present}
-      className="flex flex-wrap items-center gap-2 rounded-xl border border-primary/15 bg-background/70 px-3 py-3 aria-busy:opacity-60"
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-xl border border-primary/15 bg-background/70 px-3 py-2 aria-busy:opacity-60 sm:gap-x-3 sm:px-3"
       aria-busy={removing}
     >
-      <span className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-sm text-primary">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-md border border-primary/10 bg-primary/5 text-primary"
-        >
-          {item.item_image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={item.item_image}
-              alt=""
-              loading="lazy"
-              className="size-full rounded-[inherit] object-cover"
-            />
-          ) : (
-            <Gift className="size-5" />
-          )}
-        </span>
-        <span className="min-w-0 whitespace-normal wrap-anywhere">
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-md border border-primary/10 bg-primary/5 text-primary"
+      >
+        {item.item_image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.item_image}
+            alt=""
+            loading="lazy"
+            className="size-full rounded-[inherit] object-cover"
+          />
+        ) : (
+          <Gift className="size-5" />
+        )}
+      </span>
+      <span className="min-w-0 text-sm text-primary">
+        <span className="block min-w-0 whitespace-normal wrap-anywhere font-medium">
           {item.item_text}
         </span>
-      </span>
-      <span className="ml-auto flex shrink-0 items-center gap-1">
         {item.item_link && (
           <Tooltip>
             <TooltipTrigger
@@ -84,11 +82,11 @@ export function WishItemRow({
                   href={item.item_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-primary underline underline-offset-2 hover:opacity-80"
+                  className="inline-flex min-h-10 max-w-full items-center gap-1 text-xs text-primary underline underline-offset-2 hover:opacity-80"
                   aria-label={`${linkLabel}: ${item.item_link}`}
                 >
-                  <ExternalLink className="size-3.5" />
-                  {linkLabel}
+                  <ExternalLink className="size-3.5 shrink-0" />
+                  <span className="truncate">{linkLabel}</span>
                 </a>
               }
             />
@@ -97,6 +95,8 @@ export function WishItemRow({
             </TooltipContent>
           </Tooltip>
         )}
+      </span>
+      <span className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {editAction}
         {onRemove && (
           <Tooltip>
@@ -106,7 +106,7 @@ export function WishItemRow({
                   variant="ghost"
                   size="icon-sm"
                   onClick={(event) => onRemove(item._id, event.currentTarget)}
-                  className="cursor-pointer shrink-0 hover:text-destructive"
+                  className="size-10 shrink-0 cursor-pointer hover:text-destructive"
                   aria-label="Delete item"
                   data-wishlist-delete=""
                   disabled={removing}

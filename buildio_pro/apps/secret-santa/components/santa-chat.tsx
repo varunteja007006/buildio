@@ -180,6 +180,7 @@ export function SantaChat({
                     <ChatHistory
                       {...props}
                       view={value}
+                      active={active}
                       unreadThrough={
                         active && threadUnread?.count
                           ? threadUnread.latest

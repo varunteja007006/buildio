@@ -102,7 +102,7 @@ function UserProfileCard({
         <DialogHeader className="shrink-0 border-b p-4 text-left sm:px-6">
           <DialogTitle>Profile settings</DialogTitle>
           <DialogDescription>
-            Manage your guest profile and preferences.
+            Manage your profile and preferences.
           </DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col sm:flex-row">

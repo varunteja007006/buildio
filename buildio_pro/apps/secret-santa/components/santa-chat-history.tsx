@@ -23,7 +23,7 @@ import {
 } from "@workspace/ui/components/message-scroller";
 import { useMutation, usePaginatedQuery } from "convex/react";
 import { ConvexError } from "convex/values";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { EnvelopeIllustration } from "@/components/atoms/festive-art";
 
@@ -54,12 +54,36 @@ export function ChatHistory({
   assignmentId,
   view,
   unreadThrough,
-}: ChatProps & { view: ChatView; unreadThrough?: number }) {
+  active,
+}: ChatProps & { view: ChatView; unreadThrough?: number; active: boolean }) {
   const { results, status, loadMore } = usePaginatedQuery(
     api.santaChat.listMessages,
     { roomCode, userToken, assignmentId, view },
     { initialNumItems: PAGE_SIZE },
   );
+  const viewport = useRef<HTMLDivElement>(null);
+  const loadTrigger = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (
+      !active ||
+      status !== "CanLoadMore" ||
+      !loadTrigger.current ||
+      !viewport.current
+    )
+      return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          observer.disconnect();
+          loadMore(PAGE_SIZE);
+        }
+      },
+      { root: viewport.current },
+    );
+    observer.observe(loadTrigger.current);
+    return () => observer.disconnect();
+  }, [active, loadMore, status]);
+
   const markRead = useMutation(api.santaChat.markRead);
   const setReaction = useMutation(api.santaChat.setReaction);
   const [reacting, setReacting] = useState(false);
@@ -120,29 +144,36 @@ export function ChatHistory({
 
   return (
     <>
-      {(status === "CanLoadMore" || status === "LoadingMore") && (
-        <div className="shrink-0 px-4 pb-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-full"
-            aria-disabled={status === "LoadingMore"}
-            onClick={() => {
-              if (status === "CanLoadMore") loadMore(PAGE_SIZE);
-            }}
-          >
-            {status === "LoadingMore" ? "Loading…" : "Load older messages"}
-          </Button>
-        </div>
-      )}
       <MessageScrollerProvider
         autoScroll
         defaultScrollPosition="end"
         scrollEdgeThreshold={48}
       >
         <MessageScroller className="min-h-0 flex-1">
-          <MessageScrollerViewport aria-label="Chat history">
+          <MessageScrollerViewport
+            ref={viewport}
+            aria-label="Chat history"
+            preserveScrollOnPrepend
+          >
+            {(status === "CanLoadMore" || status === "LoadingMore") && (
+              <div ref={loadTrigger} className="shrink-0 px-4 pb-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  disabled={status === "LoadingMore"}
+                  onClick={() => {
+                    if (status === "CanLoadMore") loadMore(PAGE_SIZE);
+                  }}
+                >
+                  {status === "LoadingMore"
+                    ? "Loading…"
+                    : "Load older messages"}
+                </Button>
+              </div>
+            )}
+
             <MessageScrollerContent className="gap-4 px-4 pb-4">
               {!loaded && (
                 <p className="text-sm text-muted-foreground" role="status">

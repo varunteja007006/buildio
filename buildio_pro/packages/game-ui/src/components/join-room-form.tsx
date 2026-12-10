@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import { SANTA_ROOM_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
@@ -12,9 +13,15 @@ import { toast } from "sonner";
 import { useJoinRoom } from "../hooks/use-join-room";
 import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
+import { createRoomSchema } from "../lib/validators";
 
 export function JoinRoomForm() {
   const { app, basePath } = useRoomConfig();
+  const roomNameLimit = app === "santa" ? SANTA_ROOM_NAME_LIMIT : 100;
+  const fallbackRoomNameSchema = createRoomSchema.shape.roomName.max(
+    roomNameLimit,
+    `Room name must be ${roomNameLimit} characters or fewer.`,
+  );
   const { userToken } = useUserStore();
   const { joinRoom, isJoining } = useJoinRoom();
   const createRoomMutation = useMutation(api.rooms.createRoom);
@@ -30,7 +37,7 @@ export function JoinRoomForm() {
 
   const handleRoomCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    if (value && value.length > 100) {
+    if (value && value.length > roomNameLimit) {
       return;
     }
     setRoomCode(value);
@@ -38,11 +45,19 @@ export function JoinRoomForm() {
   };
 
   const handleCreateRoom = async (userToken: string) => {
+    const parsedName = fallbackRoomNameSchema.safeParse(roomCode);
+    if (!parsedName.success) {
+      toast.error(
+        parsedName.error.issues[0]?.message ?? "Enter a valid room name.",
+      );
+      return;
+    }
+
     setCreating(true);
     try {
       const result = await createRoomMutation({
         app,
-        roomName: roomCode,
+        roomName: parsedName.data,
         userToken,
       });
 
@@ -89,9 +104,16 @@ export function JoinRoomForm() {
         disabled={isBusy}
         aria-invalid={roomNotFound || undefined}
         aria-describedby={roomNotFound ? roomErrorId : undefined}
+        maxLength={roomNameLimit}
         style={{ animationDelay: "100ms" }}
         className="animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
       />
+      {app === "santa" && (
+        <p className="text-sm text-muted-foreground">
+          If no room matches, this becomes the new room name (up to{" "}
+          {SANTA_ROOM_NAME_LIMIT} characters).
+        </p>
+      )}
       <Button
         type="submit"
         disabled={submitDisabled}

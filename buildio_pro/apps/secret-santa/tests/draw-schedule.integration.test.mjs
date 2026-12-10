@@ -25,7 +25,7 @@ async function setupRoom() {
   const { roomCode } = await client.mutation(api.rooms.createRoom, {
     app: "santa",
     userToken: host.token,
-    roomName: "Secret Santa scheduled draw test",
+    roomName: "Scheduled draw test",
   });
   assert.ok(roomCode);
 

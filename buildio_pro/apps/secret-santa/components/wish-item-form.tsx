@@ -25,15 +25,17 @@ import { toast } from "sonner";
 import { getWishlistLinkError } from "@/lib/form-validation";
 
 const labelClass =
-  "w-24 shrink-0 border-r border-input px-3 text-sm text-muted-foreground";
+  "w-16 shrink-0 border-r border-input px-2 text-sm text-muted-foreground sm:w-24 sm:px-3";
 const inputClass =
   "rounded-none border-0 bg-transparent shadow-none focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent";
 
 export function WishItemForm({
   item,
+  disabled = false,
   onSave,
 }: Readonly<{
   item?: { item_text: string; item_link?: string };
+  disabled?: boolean;
   onSave: (itemText: string, itemLink?: string) => Promise<null>;
 }>) {
   const id = useId();
@@ -44,7 +46,7 @@ export function WishItemForm({
   const [itemText, setItemText] = useState("");
   const [itemLink, setItemLink] = useState("");
   const [isSaving, setIsSaving] = useState(false);
-  const submitDisabled = isSaving || !itemText.trim();
+  const submitDisabled = disabled || isSaving || !itemText.trim();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -102,7 +104,7 @@ export function WishItemForm({
             value={itemText}
             onChange={(event) => setItemText(event.target.value)}
             maxLength={200}
-            readOnly={isSaving}
+            readOnly={disabled || isSaving}
             className={inputClass}
           />
         </div>
@@ -116,26 +118,30 @@ export function WishItemForm({
             aria-invalid={Boolean(linkError)}
             aria-describedby={linkError ? `${id}-link-error` : undefined}
             type="url"
-            placeholder="Optional — eg: https://www.amazon.in/..."
+            placeholder="Optional URL"
             value={itemLink}
             onChange={(event) => {
               setItemLink(event.target.value);
               setLinkError(undefined);
             }}
             maxLength={500}
-            readOnly={isSaving}
+            readOnly={disabled || isSaving}
             className={inputClass}
           />
         </div>
         {!item && (
           <Button
             type="submit"
-            disabled={!itemText.trim()}
+            disabled={disabled || !itemText.trim()}
             aria-disabled={isSaving || undefined}
             className="w-full cursor-pointer rounded-none border-t aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             <ListPlus />
-            {isSaving ? "Adding…" : "Add to wishlist"}
+            {disabled
+              ? "Wishlist limit reached"
+              : isSaving
+                ? "Adding…"
+                : "Add to wishlist"}
           </Button>
         )}
       </div>
@@ -183,7 +189,7 @@ export function WishItemForm({
           render={
             <DialogTrigger
               render={<Button type="button" variant="ghost" size="icon-sm" />}
-              className="shrink-0 cursor-pointer"
+              className="size-10 shrink-0 cursor-pointer"
               aria-label={`Edit ${item.item_text}`}
             />
           }

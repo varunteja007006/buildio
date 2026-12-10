@@ -31,7 +31,7 @@ test(
     const { roomCode } = await client.mutation(api.rooms.createRoom, {
       app: "santa",
       userToken: host.token,
-      roomName: "Secret Santa wishlist test",
+      roomName: "Wishlist test",
     });
     const { roomCode: otherRoomCode } = await client.mutation(
       api.rooms.createRoom,

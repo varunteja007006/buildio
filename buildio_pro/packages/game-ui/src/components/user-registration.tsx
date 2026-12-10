@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import { SANTA_USER_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
 import { Button } from "@workspace/ui/components/button";
 import {
   Form,
@@ -24,7 +25,7 @@ import { z } from "zod";
 
 import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
-import { createUserSchema } from "../lib/validators";
+import { createUserSchema, displayNameSchema } from "../lib/validators";
 import { RoleField } from "./role-field";
 
 type CreateUserSchema = z.infer<typeof createUserSchema>;
@@ -58,6 +59,7 @@ export function UserRegistration({
         ? { className }
         : {};
   const { app, basePath } = useRoomConfig();
+  const nameLimit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
   const { handleSetUserToken, userToken } = useUserStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -75,7 +77,16 @@ export function UserRegistration({
   const createUserMutation = useMutation(api.user.createUser);
 
   const form = useForm<CreateUserSchema>({
-    resolver: zodResolver(createUserSchema),
+    resolver: zodResolver(
+      app === "santa"
+        ? createUserSchema.extend({
+            name: displayNameSchema.max(
+              nameLimit,
+              `Name must be ${nameLimit} characters or fewer.`,
+            ),
+          })
+        : createUserSchema,
+    ),
     defaultValues: {
       name: "",
     },
@@ -140,6 +151,7 @@ export function UserRegistration({
                 >
                   <Input
                     placeholder="Eg: John Doe"
+                    maxLength={nameLimit}
                     className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0"
                     {...field}
                   />
@@ -155,7 +167,9 @@ export function UserRegistration({
                 </div>
               </FormControl>
               <FormDescription {...rise(300, "text-left")}>
-                This is your public display name.
+                {app === "santa"
+                  ? `Your public display name (up to ${SANTA_USER_NAME_LIMIT} characters).`
+                  : "This is your public display name."}
               </FormDescription>
               <FormMessage />
             </FormItem>

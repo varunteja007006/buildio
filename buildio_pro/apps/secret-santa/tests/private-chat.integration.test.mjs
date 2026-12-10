@@ -52,7 +52,7 @@ test(
       client.mutation(api.rooms.createRoom, {
         app: "santa",
         userToken: host.token,
-        roomName: "Private Santa chat integration test",
+        roomName: "Private Santa chat",
       });
     const { roomCode } = await createRoom();
     assert.ok(roomCode);
@@ -137,10 +137,10 @@ test(
       ),
       /unavailable/,
     );
-    await assert.rejects(send(recipientChat, "  "), /1 to 500 characters/);
+    await assert.rejects(send(recipientChat, "  "), /1 to 1000 characters/);
     await assert.rejects(
-      send(recipientChat, "a".repeat(501)),
-      /1 to 500 characters/,
+      send(recipientChat, "a".repeat(1001)),
+      /1 to 1000 characters/,
     );
 
     const inbox = watchThread(live, listArgs(santaChat, "myMatch"));
@@ -148,9 +148,10 @@ test(
     await Promise.all(
       [inbox, outbox].map((thread) => thread.waitFor((page) => !page.length)),
     );
-    await send(recipientChat, "  A small hint  ");
+    const firstHint = "a".repeat(1000);
+    await send(recipientChat, `  ${firstHint}  `);
     const [message] = await inbox.waitFor(
-      (page) => page[0]?.text === "A small hint",
+      (page) => page[0]?.text === firstHint,
     );
     assert.deepEqual(await outbox.waitFor((page) => page.length === 1), [
       message,

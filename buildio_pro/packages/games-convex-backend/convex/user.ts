@@ -10,12 +10,14 @@ import {
   roomTables,
 } from "./lib/roomApp";
 import { guestEmoji, guestProfileFields } from "./lib/guestProfile.schema";
+import { SANTA_USER_NAME_LIMIT } from "./lib/santaLimits";
 import { getUserFromToken } from "./utils";
 
-function validateDisplayName(value: string) {
+function validateDisplayName(value: string, app: typeof roomApp.type) {
   const name = value.trim();
-  if (!name || name.length > 100) {
-    throw new ConvexError("Enter a display name up to 100 characters.");
+  const limit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
+  if (!name || name.length > limit) {
+    throw new ConvexError(`Enter a display name up to ${limit} characters.`);
   }
   return name;
 }
@@ -36,7 +38,7 @@ export const createUser = mutation({
   }),
 
   handler: async (ctx, args) => {
-    const name = validateDisplayName(args.name);
+    const name = validateDisplayName(args.name, args.app);
     const token = globalThis.crypto.randomUUID();
     const now = Date.now();
     const tables = roomTables[args.app];
@@ -139,7 +141,7 @@ export const renameUser = mutation({
       throw new ConvexError("Your guest session has expired.");
     }
 
-    const name = validateDisplayName(args.name);
+    const name = validateDisplayName(args.name, args.app);
     if (name !== user.username) {
       await ctx.db.patch(user.id, { username: name });
     }

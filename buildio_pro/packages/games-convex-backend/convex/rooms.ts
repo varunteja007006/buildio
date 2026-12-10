@@ -13,6 +13,7 @@ import {
   roomId,
   roomTables,
 } from "./lib/roomApp";
+import { SANTA_ROOM_NAME_LIMIT } from "./lib/santaLimits";
 import { getUserFromToken } from "./utils";
 
 const roomArgs = { app: roomApp, roomCode: v.string() };
@@ -66,10 +67,11 @@ export const createRoom = mutation({
     if (!user.success) return { success: false, message: user.message };
 
     const roomName = args.roomName.trim();
-    if (!roomName || roomName.length > 100) {
+    const limit = args.app === "santa" ? SANTA_ROOM_NAME_LIMIT : 100;
+    if (!roomName || roomName.length > limit) {
       return {
         success: false,
-        message: "Enter a room name up to 100 characters.",
+        message: `Enter a room name up to ${limit} characters.`,
       };
     }
 
