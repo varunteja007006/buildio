@@ -14,20 +14,24 @@ import {
   DialogTrigger,
 } from "@workspace/ui/components/dialog";
 import { Input } from "@workspace/ui/components/input";
+import { shareLink } from "@workspace/ui/lib/share";
 import { useMutation } from "convex/react";
 import { Pencil, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "sonner";
 
+import { GroupCurrencyDialog } from "@/components/group-currency-dialog";
 import { forgetGroup } from "@/lib/recent-groups";
 
 export function GroupHeader({
   groupId,
   name,
+  currency,
 }: {
   groupId: string;
   name: string;
+  currency: string;
 }) {
   const router = useRouter();
   const deleteGroup = useMutation(api.bills.deleteGroup);
@@ -40,10 +44,10 @@ export function GroupHeader({
 
   const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success("Link copied to clipboard");
+      const result = await shareLink(window.location.href, name);
+      if (result === "copied") toast.success("Link copied to clipboard");
     } catch {
-      toast.error("Could not copy the link");
+      toast.error("Could not share or copy the link");
     }
   };
 
@@ -91,6 +95,7 @@ export function GroupHeader({
         {name}
       </h1>
       <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <GroupCurrencyDialog groupId={groupId} currency={currency} />
         <Button
           variant="outline"
           size="sm"

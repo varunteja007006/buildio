@@ -2,6 +2,8 @@
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
+import { billMemberSummaries } from "@workspace/games-convex-backend/convex/lib/billSummaryMath";
+import type { BillSummary } from "@workspace/games-convex-backend/convex/lib/billSummaryMath";
 import { Button } from "@workspace/ui/components/button";
 import {
   Card,
@@ -18,7 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@workspace/ui/components/dialog";
-import { cn } from "@workspace/ui/lib/utils";
 import { useMutation } from "convex/react";
 import { Copy, HandCoins } from "lucide-react";
 import { useState } from "react";
@@ -28,14 +29,10 @@ import type {
   PaymentDetailsMember,
   SavePaymentDetails,
 } from "@/components/member-payment-details";
+import { PaymentHistory } from "@/components/payment-history";
 import { SettlementTransferRow } from "@/components/settlement-transfer-row";
-import {
-  computeBalances,
-  computeSettlement,
-  formatMoney,
-  sumCents,
-} from "@/lib/settlement";
-import type { Expense, SettlementTransfer } from "@/lib/settlement";
+import { computeSettlement, formatMoney } from "@/lib/settlement";
+import type { SettlementTransfer } from "@/lib/settlement";
 
 export interface Payment extends SettlementTransfer {
   id: string;
@@ -46,16 +43,14 @@ export function SettlementCard({
   groupId,
   name,
   members,
-  expenses,
-  payments,
+  summary,
   currency,
   onSavePaymentDetails,
 }: {
   groupId: string;
   name: string;
   members: PaymentDetailsMember[];
-  expenses: Expense[];
-  payments: Payment[];
+  summary: BillSummary;
   currency: string;
   onSavePaymentDetails: SavePaymentDetails;
 }) {
@@ -68,7 +63,10 @@ export function SettlementCard({
   const memberById = new Map<string, PaymentDetailsMember>(
     members.map((member) => [member.id, member]),
   );
-  const balances = computeBalances(members, expenses, payments);
+  const balances = billMemberSummaries(
+    summary,
+    members.map((m) => m.id),
+  );
   const transfers = computeSettlement(balances);
   const describe = (t: SettlementTransfer) =>
     `${memberById.get(t.fromId)?.name} → ${memberById.get(t.toId)?.name}: ${formatMoney(t.amountCents, currency)}`;
@@ -76,17 +74,16 @@ export function SettlementCard({
   const copySummary = async () => {
     const lines = [
       name,
-      `Total trip cost: ${formatMoney(sumCents(expenses.map((e) => e.amountCents)), currency)}`,
+      `Total trip cost: ${formatMoney(summary.totalCents, currency)}`,
       "",
       "Remaining transfers:",
       ...transfers.map(describe),
     ];
     if (!transfers.length) lines.push("All settled up.");
-    if (payments.length)
+    if (summary.paymentCount)
       lines.push(
         "",
-        "Manually recorded repayments:",
-        ...payments.map(describe),
+        `Manually recorded repayments: ${summary.paymentCount}. See the group link for the complete history.`,
       );
     lines.push(
       "",
@@ -109,6 +106,7 @@ export function SettlementCard({
     try {
       const paymentId = await recordPayment({
         groupId: groupId as Id<"bill_groups">,
+        expectedCurrency: currency,
         fromId: pending.fromId as Id<"bill_members">,
         toId: pending.toId as Id<"bill_members">,
         amountCents: pending.amountCents,
@@ -160,7 +158,7 @@ export function SettlementCard({
           )}
           {!transfers.length ? (
             <p className="text-sm text-muted-foreground">
-              {!expenses.length && !payments.length
+              {!summary.expenseCount && !summary.paymentCount
                 ? "Add expenses to see who owes whom."
                 : "All settled up — nobody owes anybody anything."}
             </p>
@@ -189,40 +187,14 @@ export function SettlementCard({
           manually entered and unverified. Editing or deleting expenses
           recalculates what’s owed and keeps past repayment records.
         </p>
-        {payments.length > 0 && (
-          <section className="space-y-2" aria-label="Recorded repayments">
-            <h3 className="text-sm font-medium">
-              Manually recorded repayments
-            </h3>
-            <ul className="space-y-2">
-              {payments.map((payment) => (
-                <li
-                  key={payment.id}
-                  className={cn(
-                    "flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm",
-                    payment.id === recordedId &&
-                      "motion-safe:animate-in motion-safe:zoom-in-98 motion-safe:duration-200",
-                  )}
-                >
-                  <span>
-                    {describe(payment)}
-                    <span className="block text-xs text-muted-foreground">
-                      Recorded {new Date(payment.createdAt).toLocaleString()}
-                    </span>
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={undoingId !== null}
-                    onClick={() => undo(payment.id)}
-                    aria-label={`Undo payment ${describe(payment)}`}
-                  >
-                    Undo record
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </section>
+        {summary.paymentCount > 0 && (
+          <PaymentHistory
+            groupId={groupId}
+            recordedId={recordedId}
+            undoingId={undoingId}
+            describe={describe}
+            onUndo={undo}
+          />
         )}
       </CardContent>
       <Dialog
@@ -241,7 +213,9 @@ export function SettlementCard({
           </DialogHeader>
           {pending && <p className="font-medium">{describe(pending)}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" disabled={isSaving} />}>
+            <DialogClose
+              render={<Button variant="outline" disabled={isSaving} />}
+            >
               Cancel
             </DialogClose>
             <Button onClick={savePayment} disabled={isSaving}>

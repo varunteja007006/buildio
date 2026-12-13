@@ -4,8 +4,10 @@ const EURO_REGIONS = new Set(
   ),
 );
 
-/** Browsers expose a locale, not a currency; suggest one of our supported symbols. */
-export function currencyForLocale(locale: string): string {
+/** Suggest a supported currency, using the device timezone as a hint before locale. */
+export function currencyForLocale(locale: string, timeZone?: string): string {
+  if (timeZone === "Asia/Kolkata" || timeZone === "Asia/Calcutta") return "₹";
+
   try {
     const region = new Intl.Locale(locale).maximize().region ?? "";
     if (EURO_REGIONS.has(region)) return "€";

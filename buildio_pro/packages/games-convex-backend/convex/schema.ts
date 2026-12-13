@@ -1,11 +1,14 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+import { billSummaryShape } from "./lib/billSummaryShape";
+import { housieTables } from "./lib/housie.schema";
 import { pokerTables } from "./lib/poker.schema";
 import { santaTables } from "./lib/santa.schema";
 import { scribbleTables } from "./lib/scribble.schema";
 
 export default defineSchema({
+  ...housieTables,
   ...pokerTables,
   ...scribbleTables,
   ...santaTables,
@@ -15,6 +18,10 @@ export default defineSchema({
     name: v.string(),
     currency: v.string(), // currency symbol, e.g. "$" or "€"
     created_at: v.number(),
+    summary: v.optional(billSummaryShape),
+    ledger_version: v.optional(v.number()),
+    summary_building: v.optional(v.boolean()),
+    summary_error: v.optional(v.string()),
   }).index("by_created_at", ["created_at"]),
 
   bill_members: defineTable({
@@ -35,6 +42,11 @@ export default defineSchema({
   })
     .index("by_group", ["groupId"])
     .index("by_group_and_deleted_at", ["groupId", "deleted_at"])
+    .index("by_group_and_payer_id_and_deleted_at", [
+      "groupId",
+      "payer_id",
+      "deleted_at",
+    ])
     .index("by_payer", ["payer_id"]),
 
   bill_payments: defineTable({
@@ -44,5 +56,7 @@ export default defineSchema({
     amount_cents: v.number(),
     created_at: v.number(),
     voided_at: v.optional(v.number()),
-  }).index("by_group", ["groupId"]),
+  })
+    .index("by_group", ["groupId"])
+    .index("by_group_and_voided_at", ["groupId", "voided_at"]),
 });

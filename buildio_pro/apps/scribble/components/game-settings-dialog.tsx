@@ -20,6 +20,8 @@ import { toast } from "sonner";
 
 import { getGameError } from "@/lib/game-error";
 
+import { GameDurationEstimate } from "./game-duration-estimate";
+
 interface GameSettingsDialogProps {
   roomCode: string;
   children: React.ReactNode;
@@ -36,6 +38,7 @@ export function GameSettingsDialog({
   const [rounds, setRounds] = useState(DEFAULT_ROUNDS);
   const [timer, setTimer] = useState(DEFAULT_TIMER);
   const [listOfWords, setListOfWords] = useState("");
+  const [wordLengthHints, setWordLengthHints] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const { userToken } = useUserStore();
@@ -45,6 +48,7 @@ export function GameSettingsDialog({
 
   useEffect(() => {
     if (!open) return;
+    setWordLengthHints(false);
     setRounds(DEFAULT_ROUNDS);
     setTimer(DEFAULT_TIMER);
     setListOfWords("");
@@ -53,6 +57,7 @@ export function GameSettingsDialog({
 
   useEffect(() => {
     if (!open || !existingSettings) return;
+    setWordLengthHints(existingSettings.wordLengthHints ?? false);
     setRounds(String(existingSettings.rounds));
     setTimer(String(existingSettings.timer));
     setListOfWords(existingSettings.list_of_words.join(", "));
@@ -103,6 +108,7 @@ export function GameSettingsDialog({
         rounds: roundCount,
         timer: turnSeconds,
         list_of_words: phrases,
+        wordLengthHints,
       });
       toast.success("Game settings saved!");
       setOpen(false);
@@ -177,6 +183,21 @@ export function GameSettingsDialog({
               </p>
             </div>
 
+            <GameDurationEstimate
+              roomCode={roomCode}
+              userToken={userToken}
+              rounds={Number(rounds)}
+              timer={Number(timer)}
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={wordLengthHints}
+                onChange={(event) => setWordLengthHints(event.target.checked)}
+                disabled={loadingSettings || pending}
+              />
+              Show word-length hints to guessers
+            </label>
             <div className="space-y-2">
               <Label htmlFor="words">Custom Drawing Phrases (Optional)</Label>
               <Textarea

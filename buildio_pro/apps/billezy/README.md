@@ -10,6 +10,14 @@
 - Anyone with the group link can edit expenses, record repayments, and undo payment records. These are manual records, not verified bank transactions.
 - Deleted expenses stay in trash until restored, explicitly deleted permanently, or the group expires. Existing repayments remain when expenses change.
 
+## History and live totals
+
+- The group screen subscribes to `billOverview.getGroup`, which reads group metadata, at most 50 members, and maintained financial totals. It does not download the full expense or repayment ledger.
+- Each person's expense list initially loads 10 active expenses. Repayment history and expanded share explanations load 20 records at a time. The server caps requested history pages at 50 and uses active-record indexes. Loading older history never changes the complete trip totals or settlements.
+- Expense creation, edits, trash/restore, repayment record/undo, and currency conversion update totals in the same transaction as the ledger change. Cent remainders preserve the stored participant order.
+- Existing groups build their initial summary on first visit in background batches of at most 100 records. Partial totals are never displayed. A ledger version invalidates and restarts a backfill if an expense or repayment changes during its scan. Invalid legacy ledgers show a retry/download message.
+- `bills.getGroup` remains a legacy full snapshot for older clients, and HTML export still reads the complete ledger on demand. Those paths retain Convex's single-query size limits; they are not used for the new live screen.
+
 ## Recent bills, retention, and offline copies
 
 - The homepage lists up to 50 recent bills, newest first, in this browser's localStorage. It stores the group id and name only — no visit dates and no expiry dates — not bill backups, and does not sync between devices or survive clearing browser storage. Removing a history entry does not delete its group. Bills still expire server-side six months after creation via the retention cron described below. History is not a backup.
@@ -38,7 +46,7 @@ BILLEZY_TEST_CONVEX_URL=https://your-dev-deployment.convex.cloud pnpm --filter b
 
 ## Deployment
 
-Deploy `packages/games-convex-backend` to the frontend's Convex deployment **before** deploying the updated frontend. The new payment table and deleted-expense index are additive; existing expenses do not need a data migration. `convex codegen` generates bindings but does not publish the application schema/functions.
+Deploy `packages/games-convex-backend` to the frontend's Convex deployment **before** deploying the updated frontend. The summary fields and history indexes are additive. Existing groups build their summary on first visit; no destructive data migration is needed. `convex codegen` generates bindings but does not publish the application schema/functions.
 
 When a release includes backend changes, follow the [production Convex deployment steps](../../AGENTS.md#deploying-convex-changes-manually) first. The backend deployment registers the retention cron. Verify that the frontend's `NEXT_PUBLIC_CONVEX_URL` points to `https://next-condor-138.convex.cloud`.
 

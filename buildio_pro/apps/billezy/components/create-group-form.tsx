@@ -28,12 +28,22 @@ export function CreateGroupForm() {
   const [currency, setCurrency] = useState("$");
   const [memberNames, setMemberNames] = useState<string[]>(["", ""]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const currencyWasSelected = useRef(false);
 
   const memberInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const pendingFocusIndex = useRef<number | null>(null);
 
   useEffect(() => {
-    setCurrency(currencyForLocale(navigator.language));
+    try {
+      if (!currencyWasSelected.current) {
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        setCurrency(currencyForLocale(navigator.language, timeZone));
+      }
+    } catch {
+      if (!currencyWasSelected.current) {
+        setCurrency(currencyForLocale(navigator.language));
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -164,7 +174,13 @@ export function CreateGroupForm() {
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <Select value={currency} onValueChange={setCurrency}>
+        <Select
+          value={currency}
+          onValueChange={(value) => {
+            currencyWasSelected.current = true;
+            setCurrency(value);
+          }}
+        >
           <SelectTrigger className="w-20 sm:w-28" aria-label="Currency">
             <SelectValue />
           </SelectTrigger>

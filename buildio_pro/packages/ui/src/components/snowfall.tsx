@@ -12,6 +12,11 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import { Switch } from "@workspace/ui/components/switch";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
+import {
   isSnowfallSeason,
   millisecondsUntilLocalMidnight,
   type SnowfallStartDay,
@@ -234,22 +239,38 @@ export function SnowfallShortcut({ storageKey, startDay }: SnowfallProps) {
   if (!inSeason) return null;
 
   const active = preference !== "off" && !reducedMotion;
-  return (
+  const button = (
     <Button
       type="button"
       variant={active ? "secondary" : "outline"}
       size="icon"
       aria-label="Snowfall"
       aria-pressed={active}
-      title={
-        reducedMotion
-          ? "Snowfall is off because reduced motion is enabled"
-          : "Snowfall"
-      }
       disabled={reducedMotion}
       onClick={() => writePreference(storageKey, active ? "off" : "seasonal")}
     >
       <Snowflake aria-hidden="true" />
     </Button>
+  );
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          reducedMotion ? (
+            <span className="inline-flex" tabIndex={0} aria-label="Snowfall">
+              {button}
+            </span>
+          ) : (
+            button
+          )
+        }
+      />
+      <TooltipContent>
+        {reducedMotion
+          ? "Snowfall is off because reduced motion is enabled"
+          : "Snowfall"}
+      </TooltipContent>
+    </Tooltip>
   );
 }

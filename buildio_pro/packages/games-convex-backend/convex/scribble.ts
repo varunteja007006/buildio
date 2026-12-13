@@ -164,6 +164,7 @@ export const getGameSettings = query({
       rounds: v.number(),
       timer: v.number(),
       list_of_words: v.array(v.string()),
+      wordLengthHints: v.optional(v.boolean()),
     }),
   ),
   handler: async (ctx, args) => {
@@ -175,6 +176,7 @@ export const getGameSettings = query({
           rounds: Math.min(20, Math.max(1, Math.trunc(settings.rounds) || 1)),
           timer: Math.min(300, Math.max(30, Math.trunc(settings.timer) || 120)),
           list_of_words: settings.list_of_words,
+          wordLengthHints: settings.wordLengthHints ?? false,
         }
       : null;
   },
@@ -186,6 +188,7 @@ export const updateGameSettings = mutation({
     rounds: v.number(),
     timer: v.number(),
     list_of_words: v.array(v.string()),
+    wordLengthHints: v.optional(v.boolean()),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -219,6 +222,7 @@ export const updateGameSettings = mutation({
       rounds: args.rounds,
       timer: args.timer,
       list_of_words: [...words.values()],
+      wordLengthHints: args.wordLengthHints ?? false,
     };
     const settings = await getScribbleSettings(ctx, room._id);
     if (settings) {

@@ -3,7 +3,10 @@ export function formatMoney(cents: number, currency: string): string {
   const abs = Math.abs(cents);
   const major = Math.floor(abs / 100);
   const minor = String(abs % 100).padStart(2, "0");
-  return `${negative ? "-" : ""}${currency}${major}.${minor}`;
+  const locale = currency === "₹" ? "en-IN" : "en-US";
+  // Group the integer part separately to preserve every stored cent, including ¥.
+  const groupedMajor = new Intl.NumberFormat(locale).format(major);
+  return `${negative ? "-" : ""}${currency}${groupedMajor}.${minor}`;
 }
 
 /** Decimal strings only; do not round user input or accept unsafe integer cents. */

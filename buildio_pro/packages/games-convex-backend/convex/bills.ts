@@ -10,6 +10,8 @@ import {
   paymentView,
   validateExpense,
 } from "./billHelpers";
+import { updateBillSummary } from "./billSummary";
+import { applyExpenseTotal, emptyBillSummary } from "./lib/billSummaryMath";
 import { billExpiresAt, purgeBillRecordsBatch } from "./lib/billRetention";
 
 const MAX_MEMBERS = 50;
@@ -45,6 +47,7 @@ export const createGroup = mutation({
       name,
       currency: args.currency.trim() || "$",
       created_at: now,
+      summary: emptyBillSummary(),
     });
 
     const memberIds: Array<Id<"bill_members">> = [];
@@ -71,7 +74,7 @@ const memberShape = v.object({
   paymentDetails: v.optional(v.string()),
 });
 
-/** Loads a group with all members and expenses, or null if it does not exist. */
+/** Legacy full snapshot for older clients. New screens use billOverview and billHistory. */
 export const getGroup = query({
   args: { groupId: v.id("bill_groups") },
   returns: v.union(
@@ -99,11 +102,15 @@ export const getGroup = query({
         .collect(),
       ctx.db
         .query("bill_expenses")
-        .withIndex("by_group", (q) => q.eq("groupId", args.groupId))
+        .withIndex("by_group_and_deleted_at", (q) =>
+          q.eq("groupId", args.groupId).eq("deleted_at", undefined),
+        )
         .collect(),
       ctx.db
         .query("bill_payments")
-        .withIndex("by_group", (q) => q.eq("groupId", args.groupId))
+        .withIndex("by_group_and_voided_at", (q) =>
+          q.eq("groupId", args.groupId).eq("voided_at", undefined),
+        )
         .collect(),
     ]);
 
@@ -168,20 +175,25 @@ export const addExpense = mutation({
     groupId: v.id("bill_groups"),
     description: v.string(),
     amountCents: v.number(),
+    expectedCurrency: v.optional(v.string()),
     payerId: v.id("bill_members"),
     participantIds: v.array(v.id("bill_members")),
   },
   returns: v.id("bill_expenses"),
   handler: async (ctx, args) => {
     await validateExpense(ctx, args);
-    return await ctx.db.insert("bill_expenses", {
+    const expense = {
       groupId: args.groupId,
       description: args.description.trim(),
       amount_cents: args.amountCents,
       payer_id: args.payerId,
       participant_ids: args.participantIds,
       created_at: Date.now(),
-    });
+    };
+    await updateBillSummary(ctx, args.groupId, (summary) =>
+      applyExpenseTotal(summary, expense, 1),
+    );
+    return await ctx.db.insert("bill_expenses", expense);
   },
 });
 
@@ -194,8 +206,12 @@ export const deleteExpense = mutation({
     if (!expense || expense.groupId !== args.groupId) {
       throw new Error("Expense not found");
     }
-    if (!expense.deleted_at)
+    if (!expense.deleted_at) {
+      await updateBillSummary(ctx, args.groupId, (summary) =>
+        applyExpenseTotal(summary, expense, -1),
+      );
       await ctx.db.patch(args.expenseId, { deleted_at: Date.now() });
+    }
     return null;
   },
 });

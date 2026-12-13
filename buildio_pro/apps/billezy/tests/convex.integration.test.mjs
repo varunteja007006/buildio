@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import process from "node:process";
 import test from "node:test";
 
-import { computeBalances } from "../../../packages/games-convex-backend/convex/lib/billMath.ts";
+import { computeBalances, computeMemberSummary } from "../../../packages/games-convex-backend/convex/lib/billMath.ts";
+import { billMemberSummaries } from "../../../packages/games-convex-backend/convex/lib/billSummaryMath.ts";
+import { checkCurrencyChanges } from "./currency-integration.mjs";
 
 const url = process.env.BILLEZY_TEST_CONVEX_URL;
 
@@ -46,7 +48,14 @@ test(
         payerId: a,
         participantIds: [a, b, c],
       };
-      const read = () => call("query", "bills:getGroup", { groupId });
+      const read = async () => {
+        const group = await call("query", "bills:getGroup", { groupId });
+        const overview = await call("query", "billOverview:getGroup", { groupId });
+        assert.deepEqual(billMemberSummaries(overview.summary, group.members.map((m) => m.id)), computeMemberSummary(group.members, group.expenses, group.payments));
+        assert.equal(overview.summary.expenseCount, group.expenses.length);
+        assert.equal(overview.summary.paymentCount, group.payments.length);
+        return group;
+      };
       const memberDetails = async () =>
         (await read()).members.find((member) => member.id === a).paymentDetails;
       const saveDetails = (paymentDetails, memberId = a) =>
@@ -72,6 +81,18 @@ test(
       assert.equal(await memberDetails(), undefined);
 
       const expenseId = await mutate("bills:addExpense", args);
+      await assert.rejects(
+        () =>
+          mutate("billEdits:updateExpense", {
+            groupId,
+            expenseId,
+            expectedCurrency: "€",
+            description: "Stale form",
+            amountCents: 100,
+            participantIds: [a, b],
+          }),
+        /currency changed/,
+      );
       for (const invalid of [
         { participantIds: [a, b, b] },
         { participantIds: [] },
@@ -148,7 +169,9 @@ test(
       assert.equal(archived.expenses[0]._id, expenseId);
       assert.ok(archived.expenses[0].deleted_at);
       assert.equal(archived.payments[0]._id, paymentId);
-      assert.ok(archived.expenses.every((expense) => expense.groupId === groupId));
+      assert.ok(
+        archived.expenses.every((expense) => expense.groupId === groupId),
+      );
       await assert.rejects(() =>
         mutate("billTrash:restoreExpense", {
           groupId: other.groupId,
@@ -160,7 +183,9 @@ test(
       assert.equal((await listTrash()).page.length, 0);
       await mutate("billPayments:undoPayment", { groupId, paymentId });
       assert.equal((await read()).payments.length, 0);
-      const afterUndo = await call("query", "billArchive:getGroup", { groupId });
+      const afterUndo = await call("query", "billArchive:getGroup", {
+        groupId,
+      });
       assert.ok(afterUndo.payments[0].voided_at);
       await mutate("billEdits:updateExpense", {
         groupId,
@@ -180,6 +205,14 @@ test(
           expenseId,
         }),
       );
+      await checkCurrencyChanges({
+        call,
+        mutate,
+        groupId,
+        otherGroupId: other.groupId,
+        expenseArgs: args,
+        repayment,
+      });
       await mutate("billTrash:permanentlyDeleteExpense", {
         groupId,
         expenseId,

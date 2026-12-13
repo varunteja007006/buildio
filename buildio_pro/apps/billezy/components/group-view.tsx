@@ -20,9 +20,17 @@ import { TripSummary } from "@/components/trip-summary";
 import { forgetGroup, rememberGroup } from "@/lib/recent-groups";
 
 export function GroupView({ groupId }: { groupId: string }) {
-  const group = useQuery(api.bills.getGroup, {
+  const group = useQuery(api.billOverview.getGroup, {
     groupId: groupId as Id<"bill_groups">,
   });
+  const ensureSummary = useMutation(api.billSummary.ensure);
+  useEffect(() => {
+    if (group && !group.summary && !group.summaryError) {
+      ensureSummary({ groupId: groupId as Id<"bill_groups"> }).catch(() =>
+        toast.error("Could not prepare trip totals. Reload to try again."),
+      );
+    }
+  }, [group, groupId, ensureSummary]);
   const deleteExpense = useMutation(api.bills.deleteExpense);
   const restoreExpense = useMutation(api.billTrash.restoreExpense);
   const setMemberPaymentDetails = useMutation(
@@ -37,8 +45,7 @@ export function GroupView({ groupId }: { groupId: string }) {
 
   useEffect(() => {
     if (group === null) forgetGroup(groupId);
-    else if (group)
-      rememberGroup({ groupId, name: group.name });
+    else if (group) rememberGroup({ groupId, name: group.name });
   }, [group, groupId]);
 
   if (group === undefined) {
@@ -58,7 +65,10 @@ export function GroupView({ groupId }: { groupId: string }) {
         <p className="text-muted-foreground">
           This calculation does not exist (anymore).
         </p>
-        <Button nativeButton={false} render={<Link href="/">Start a new calculation</Link>} />
+        <Button
+          nativeButton={false}
+          render={<Link href="/">Start a new calculation</Link>}
+        />
       </div>
     );
   }
@@ -91,7 +101,11 @@ export function GroupView({ groupId }: { groupId: string }) {
 
   return (
     <div className="space-y-3">
-      <GroupHeader groupId={groupId} name={group.name} />
+      <GroupHeader
+        groupId={groupId}
+        name={group.name}
+        currency={group.currency}
+      />
 
       <GroupArchive groupId={groupId} expiresAt={group.expiresAt} />
 
@@ -101,22 +115,41 @@ export function GroupView({ groupId }: { groupId: string }) {
         onSavePaymentDetails={savePaymentDetails}
       />
 
-      <TripSummary
-        members={group.members}
-        expenses={group.expenses}
-        payments={group.payments}
-        currency={group.currency}
-      />
+      {group.summary ? (
+        <TripSummary
+          groupId={groupId}
+          members={group.members}
+          summary={group.summary}
+          currency={group.currency}
+        />
+      ) : group.summaryError ? (
+        <div role="alert" className="space-y-2">
+          <p>{group.summaryError}</p>
+          <Button
+            variant="outline"
+            onClick={() =>
+              ensureSummary({ groupId: groupId as Id<"bill_groups"> }).catch(
+                () => toast.error("Could not retry trip totals."),
+              )
+            }
+          >
+            Retry trip totals
+          </Button>
+        </div>
+      ) : (
+        <p role="status">Preparing complete trip totals…</p>
+      )}
 
-      <SettlementCard
-        groupId={groupId}
-        name={group.name}
-        members={group.members}
-        expenses={group.expenses}
-        payments={group.payments}
-        currency={group.currency}
-        onSavePaymentDetails={savePaymentDetails}
-      />
+      {group.summary && (
+        <SettlementCard
+          groupId={groupId}
+          name={group.name}
+          members={group.members}
+          summary={group.summary}
+          currency={group.currency}
+          onSavePaymentDetails={savePaymentDetails}
+        />
+      )}
 
       <div className="space-y-3">
         <h2 className="sr-only">Expenses per person</h2>
@@ -126,9 +159,13 @@ export function GroupView({ groupId }: { groupId: string }) {
             groupId={groupId}
             member={member}
             members={group.members}
-            expenses={group.expenses.filter(
-              (expense) => expense.payerId === member.id,
-            )}
+            totalCents={
+              group.summary
+                ? (group.summary.members.find(
+                    (total) => total.memberId === member.id,
+                  )?.paidCents ?? 0)
+                : undefined
+            }
             currency={group.currency}
             onDeleteExpense={handleDeleteExpense}
           />

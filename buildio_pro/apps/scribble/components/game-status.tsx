@@ -69,6 +69,11 @@ export function GameStatus({
         >
           {word}
         </p>
+        {!revealing && !isDrawer && match.wordLengths && (
+          <p className="text-xs text-muted-foreground">
+            Word lengths: {match.wordLengths.join(" · ")}
+          </p>
+        )}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-3">
         <p className="text-right text-[10px] text-muted-foreground sm:text-xs">

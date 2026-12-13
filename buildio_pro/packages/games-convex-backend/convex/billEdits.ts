@@ -2,6 +2,28 @@ import { v } from "convex/values";
 
 import { mutation } from "./_generated/server";
 import { validateExpense } from "./billHelpers";
+import { updateBillSummary } from "./billSummary";
+import { applyExpenseTotal } from "./lib/billSummaryMath";
+import { applyBillCurrencyChange } from "./lib/billCurrency";
+
+/** Updates the group currency and optionally converts its complete ledger atomically. */
+export const updateGroupCurrency = mutation({
+  args: {
+    groupId: v.id("bill_groups"),
+    expectedCurrency: v.string(),
+    currency: v.union(
+      v.literal("$"),
+      v.literal("€"),
+      v.literal("£"),
+      v.literal("₹"),
+      v.literal("¥"),
+    ),
+    mode: v.union(v.literal("keep"), v.literal("convert")),
+    exchangeRate: v.optional(v.string()),
+  },
+  returns: v.null(),
+  handler: (ctx, args) => applyBillCurrencyChange(ctx, args),
+});
 
 /** Renames a bill group. */
 export const renameGroup = mutation({
@@ -132,6 +154,7 @@ export const updateExpense = mutation({
     expenseId: v.id("bill_expenses"),
     description: v.string(),
     amountCents: v.number(),
+    expectedCurrency: v.optional(v.string()),
     participantIds: v.array(v.id("bill_members")),
   },
   returns: v.null(),
@@ -145,6 +168,18 @@ export const updateExpense = mutation({
       { ...args, payerId: expense.payer_id },
       expense._id,
     );
+    await updateBillSummary(ctx, args.groupId, (summary) => {
+      applyExpenseTotal(summary, expense, -1);
+      applyExpenseTotal(
+        summary,
+        {
+          ...expense,
+          amount_cents: args.amountCents,
+          participant_ids: args.participantIds,
+        },
+        1,
+      );
+    });
     await ctx.db.patch(args.expenseId, {
       description: args.description.trim(),
       amount_cents: args.amountCents,

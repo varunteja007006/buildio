@@ -6,6 +6,7 @@
       "cache": false,
       "env": [
         "BILLEZY_TEST_CONVEX_URL",
+        "HOUSIE_TEST_CONVEX_URL",
         "SCRIBBLE_TEST_CONVEX_URL",
         "SECRET_SANTA_TEST_CONVEX_URL"
       ]

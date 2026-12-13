@@ -9,8 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
-import { useMutation } from "convex/react";
-import { Pencil, Plus, Tag, Trash2, UserRound } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
+import { useMutation, usePaginatedQuery } from "convex/react";
+import { Ellipsis, Pencil, Plus, Tag, Trash2, UserRound } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -35,28 +41,40 @@ export function MemberExpenseCard({
   groupId,
   member,
   members,
-  expenses,
+  totalCents,
   currency,
   onDeleteExpense,
 }: {
   groupId: string;
   member: Member;
   members: Member[];
-  expenses: Expense[];
+  totalCents?: number;
   currency: string;
   onDeleteExpense: (expenseId: string) => void;
 }) {
+  const {
+    results: expenses,
+    status,
+    loadMore,
+  } = usePaginatedQuery(
+    api.billHistory.expenses,
+    {
+      groupId: groupId as Id<"bill_groups">,
+      payerId: member.id as Id<"bill_members">,
+    },
+    { initialNumItems: 10 },
+  );
   const addExpense = useMutation(api.bills.addExpense);
   const updateExpense = useMutation(api.billEdits.updateExpense);
   const addButtonRef = useRef<HTMLButtonElement>(null);
 
   const [isAdding, setIsAdding] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+  const [formCurrency, setFormCurrency] = useState(currency);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const totalCents = expenses.reduce((sum, e) => sum + e.amountCents, 0);
-
   const openForm = (expense?: Expense) => {
+    setFormCurrency(currency);
     setEditingExpense(expense ?? null);
     setIsAdding(true);
   };
@@ -78,6 +96,7 @@ export function MemberExpenseCard({
         await updateExpense({
           groupId: groupId as Id<"bill_groups">,
           expenseId: editingExpense.id as Id<"bill_expenses">,
+          expectedCurrency: formCurrency,
           description: values.description,
           amountCents: values.amountCents,
           participantIds: [...values.participantIds] as Id<"bill_members">[],
@@ -86,6 +105,7 @@ export function MemberExpenseCard({
       } else {
         await addExpense({
           groupId: groupId as Id<"bill_groups">,
+          expectedCurrency: formCurrency,
           description: values.description,
           amountCents: values.amountCents,
           payerId: member.id as Id<"bill_members">,
@@ -115,83 +135,124 @@ export function MemberExpenseCard({
           </span>
           <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-muted-foreground">
             <Tag className="size-4" />
-            {formatMoney(totalCents, currency)}
+            {totalCents === undefined ? "…" : formatMoney(totalCents, currency)}
           </span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-1 px-4">
-        {expenses.map((expense) => (
-          <div
-            key={expense.id}
-            className="group flex flex-wrap items-center gap-1 rounded-md px-1 py-1 hover:bg-muted/50"
+        {status === "LoadingFirstPage" && (
+          <p role="status">Loading expenses…</p>
+        )}
+        <ul className="divide-y">
+          {expenses.map((expense) => (
+            <li key={expense.id} className="flex items-center gap-3 py-4">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="[overflow-wrap:anywhere] text-sm font-medium">
+                  {expense.description}
+                </p>
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="flex shrink-0 items-center gap-1 font-mono text-sm">
+                    <Tag
+                      className="size-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    {formatMoney(expense.amountCents, currency)}
+                  </span>
+                  <ParticipantShare
+                    count={expense.participantIds.length}
+                    total={members.length}
+                    names={expense.participantIds
+                      .map((id) => memberNameById.get(id))
+                      .filter(Boolean)
+                      .join(", ")}
+                  />
+                </div>
+              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`More options for ${expense.description}`}
+                      className="size-11 shrink-0 cursor-pointer text-muted-foreground"
+                    >
+                      <Ellipsis />
+                    </Button>
+                  }
+                />
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    className="min-h-11"
+                    onClick={() => openForm(expense)}
+                  >
+                    <Pencil aria-hidden="true" /> Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    className="min-h-11"
+                    onClick={() => onDeleteExpense(expense.id)}
+                  >
+                    <Trash2 aria-hidden="true" /> Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </li>
+          ))}
+        </ul>
+
+        {(status === "CanLoadMore" || status === "LoadingMore") && (
+          <Button
+            variant="outline"
+            disabled={status === "LoadingMore"}
+            onClick={() => loadMore(10)}
           >
-            <p className="min-w-0 flex-1 truncate text-sm">
-              {expense.description}
-            </p>
-            <p className="shrink-0 font-mono text-sm">
-              {formatMoney(expense.amountCents, currency)}
-            </p>
-            <ParticipantShare
-              count={expense.participantIds.length}
-              total={members.length}
-              names={expense.participantIds
-                .map((id) => memberNameById.get(id))
-                .filter(Boolean)
-                .join(", ")}
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Edit ${expense.description}`}
-              onClick={() => openForm(expense)}
-              className="size-8 shrink-0 cursor-pointer text-muted-foreground opacity-60 hover:text-foreground group-hover:opacity-100"
-            >
-              <Pencil />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Delete ${expense.description}`}
-              onClick={() => onDeleteExpense(expense.id)}
-              className="size-8 shrink-0 cursor-pointer text-muted-foreground opacity-60 hover:text-destructive group-hover:opacity-100"
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        ))}
+            Load older expenses
+          </Button>
+        )}
 
         {isAdding ? (
-          <ExpenseForm
-            key={editingExpense?.id ?? "new"}
-            members={members}
-            currency={currency}
-            initialValues={
-              editingExpense
-                ? {
-                    description: editingExpense.description,
-                    amount: String(editingExpense.amountCents / 100),
-                    participantIds: new Set(editingExpense.participantIds),
-                  }
-                : {
-                    description: "",
-                    amount: "",
-                    participantIds: new Set(members.map((m) => m.id)),
-                  }
-            }
-            submitLabel={editingExpense ? "Save" : "Add"}
-            isSubmitting={isSubmitting}
-            onSubmit={handleSubmit}
-            onCancel={closeForm}
-          />
+          <>
+            {formCurrency !== currency && (
+              <p className="text-sm text-destructive" role="alert">
+                Group currency changed. Cancel and reopen this form before
+                saving.
+              </p>
+            )}
+            <ExpenseForm
+              key={editingExpense?.id ?? "new"}
+              members={members}
+              currency={formCurrency}
+              initialValues={
+                editingExpense
+                  ? {
+                      description: editingExpense.description,
+                      amount: String(editingExpense.amountCents / 100),
+                      participantIds: new Set(editingExpense.participantIds),
+                    }
+                  : {
+                      description: "",
+                      amount: "",
+                      participantIds: new Set(members.map((m) => m.id)),
+                    }
+              }
+              submitLabel={editingExpense ? "Save expense" : "Add expense"}
+              isSubmitting={isSubmitting}
+              onSubmit={handleSubmit}
+              onCancel={closeForm}
+            />
+          </>
         ) : (
-          <button
+          <Button
             ref={addButtonRef}
             type="button"
             onClick={() => openForm()}
-            className="flex w-full items-center justify-center gap-2 rounded-md py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground"
+            aria-label={`Add expense paid by ${member.name}`}
+            className="mt-3 min-h-11 w-full cursor-pointer border border-primary-foreground/20 shadow-xs"
           >
-            <Plus className="size-4" /> add expense
-          </button>
+            <Plus className="size-4" aria-hidden="true" /> Add expense
+          </Button>
         )}
       </CardContent>
     </Card>

@@ -4,20 +4,12 @@ import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { KonvaEventObject } from "konva/lib/Node";
 import React, { useEffect, useRef, useState } from "react";
-import { Layer, Line, Stage } from "react-konva";
 import { toast } from "sonner";
 
 import { getGameError } from "@/lib/game-error";
 
+import { CanvasDrawingStage, LineData } from "./canvas-stage";
 import { CanvasToolbar } from "./canvas-toolbar";
-
-interface LineData {
-  id: string;
-  tool: "pen" | "eraser";
-  points: number[];
-  strokeWidth: number;
-  strokeColor: string;
-}
 
 // How often the in-progress stroke is streamed to the server while drawing.
 // Final points are always sent on mouseup regardless of this throttle.
@@ -29,28 +21,6 @@ const MAX_COORDINATES = 512;
 // different devices) zoom the canvas instead of cropping it.
 const LOGICAL_WIDTH = 800;
 const LOGICAL_HEIGHT = 600;
-
-function DrawingLine({
-  line,
-}: {
-  line: Pick<LineData, "points" | "strokeWidth" | "strokeColor"> & {
-    tool: string;
-  };
-}) {
-  return (
-    <Line
-      points={line.points}
-      stroke={line.strokeColor}
-      strokeWidth={line.strokeWidth}
-      tension={0.5}
-      lineCap="round"
-      lineJoin="round"
-      globalCompositeOperation={
-        line.tool === "eraser" ? "destination-out" : "source-over"
-      }
-    />
-  );
-}
 
 export function Canvas({
   roomCode,
@@ -111,6 +81,7 @@ export function Canvas({
   const [tool, setTool] = useState<LineData["tool"]>("pen");
   const [currentStroke, setCurrentStroke] = useState<LineData | null>(null);
   const currentStrokeRef = useRef<LineData | null>(null);
+  const previewFrame = useRef<number | null>(null);
   const activePointer = useRef<number | null>(null);
   const lastStreamedAt = useRef(0);
   const lastErrorAt = useRef(0);
@@ -119,6 +90,32 @@ export function Canvas({
   const [strokeWidth, setStrokeWidth] = useState(5);
   const [eraserWidth, setEraserWidth] = useState(14);
   const [strokeColor, setStrokeColor] = useState("#000000");
+
+  useEffect(() => {
+    return () => {
+      if (previewFrame.current !== null) {
+        cancelAnimationFrame(previewFrame.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    activePointer.current = null;
+    currentStrokeRef.current = null;
+    if (previewFrame.current !== null) {
+      cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = null;
+    }
+    setCurrentStroke(null);
+  }, [roomCode, userToken, canvasId, canDraw]);
+
+  function schedulePreview() {
+    if (previewFrame.current !== null) return;
+    previewFrame.current = requestAnimationFrame(() => {
+      previewFrame.current = null;
+      setCurrentStroke(currentStrokeRef.current);
+    });
+  }
 
   function reportError(cause: unknown) {
     const now = Date.now();
@@ -180,7 +177,7 @@ export function Canvas({
       points: [...(split ? stroke.points.slice(-2) : stroke.points), ...point],
     };
     currentStrokeRef.current = updated;
-    setCurrentStroke(updated);
+    schedulePreview();
 
     const now = Date.now();
     if (split || now - lastStreamedAt.current >= STREAM_INTERVAL_MS) {
@@ -191,10 +188,33 @@ export function Canvas({
 
   function handlePointerEnd(event: KonvaEventObject<PointerEvent>) {
     if (activePointer.current !== event.evt.pointerId) return;
-    const stroke = currentStrokeRef.current;
+    let stroke = currentStrokeRef.current;
+    const finalPoint = pointFromEvent(event);
+    if (
+      stroke &&
+      finalPoint &&
+      (stroke.points.at(-2) !== finalPoint[0] ||
+        stroke.points.at(-1) !== finalPoint[1])
+    ) {
+      const split = stroke.points.length >= MAX_COORDINATES;
+      if (split && canDraw) persistStroke(stroke, true);
+      stroke = {
+        ...stroke,
+        id: split ? crypto.randomUUID() : stroke.id,
+        points: [
+          ...(split ? stroke.points.slice(-2) : stroke.points),
+          ...finalPoint,
+        ],
+      };
+      currentStrokeRef.current = stroke;
+    }
     activePointer.current = null;
     if (stroke && canDraw) persistStroke(stroke, true);
     currentStrokeRef.current = null;
+    if (previewFrame.current !== null) {
+      cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = null;
+    }
     setCurrentStroke(null);
   }
 
@@ -202,6 +222,10 @@ export function Canvas({
     if (!canDraw || clearing) return;
     activePointer.current = null;
     currentStrokeRef.current = null;
+    if (previewFrame.current !== null) {
+      cancelAnimationFrame(previewFrame.current);
+      previewFrame.current = null;
+    }
     setCurrentStroke(null);
     setClearing(true);
     try {
@@ -236,49 +260,15 @@ export function Canvas({
         aria-label="Drawing canvas"
         data-click-effect-ignore
       >
-        {scale > 0 && (
-          <div
-            className="shrink-0 bg-white shadow-md ring-1 ring-black/10"
-            style={{
-              width: LOGICAL_WIDTH * scale,
-              height: LOGICAL_HEIGHT * scale,
-            }}
-          >
-            <div
-              style={{
-                width: LOGICAL_WIDTH,
-                height: LOGICAL_HEIGHT,
-                transform: `scale(${scale})`,
-                transformOrigin: "top left",
-              }}
-            >
-              <Stage
-                width={LOGICAL_WIDTH}
-                height={LOGICAL_HEIGHT}
-                style={{
-                  touchAction: canDraw ? "none" : "auto",
-                  cursor: canDraw ? "crosshair" : "default",
-                }}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerEnd}
-                onPointerLeave={handlePointerEnd}
-                onPointerCancel={handlePointerEnd}
-              >
-                <Layer listening={false}>
-                  {strokesFromQuery
-                    ?.filter((s) => s.strokeId !== currentStroke?.id)
-                    .map((line) => (
-                      <DrawingLine key={line.strokeId} line={line} />
-                    ))}
-                  {canDraw && currentStroke && (
-                    <DrawingLine line={currentStroke} />
-                  )}
-                </Layer>
-              </Stage>
-            </div>
-          </div>
-        )}
+        <CanvasDrawingStage
+          scale={scale}
+          canDraw={canDraw}
+          strokes={strokesFromQuery}
+          currentStroke={currentStroke}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerEnd={handlePointerEnd}
+        />
       </div>
     </div>
   );

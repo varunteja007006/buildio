@@ -3,6 +3,8 @@ import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
 import { expenseShape, expenseView, validateExpense } from "./billHelpers";
+import { updateBillSummary } from "./billSummary";
+import { applyExpenseTotal } from "./lib/billSummaryMath";
 
 export const listExpenses = query({
   args: {
@@ -52,6 +54,9 @@ export const restoreExpense = mutation({
         participantIds: expense.participant_ids,
       },
       expense._id,
+    );
+    await updateBillSummary(ctx, args.groupId, (summary) =>
+      applyExpenseTotal(summary, expense, 1),
     );
     await ctx.db.patch(expense._id, { deleted_at: undefined });
     return null;

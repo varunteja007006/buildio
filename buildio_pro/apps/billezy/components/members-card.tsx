@@ -9,9 +9,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@workspace/ui/components/dropdown-menu";
 import { Input } from "@workspace/ui/components/input";
 import { useMutation } from "convex/react";
-import { Check, Pencil, UserRound, X } from "lucide-react";
+import { Check, Ellipsis, X } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -40,6 +46,7 @@ export function MembersCard({
   const [editingName, setEditingName] = useState("");
   const [isBusy, setIsBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   const handleAdd = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -67,6 +74,7 @@ export function MembersCard({
   const startEdit = (member: PaymentDetailsMember) => {
     setEditingId(member.id);
     setEditingName(member.name);
+    requestAnimationFrame(() => editInputRef.current?.focus());
   };
 
   const saveEdit = async () => {
@@ -116,18 +124,25 @@ export function MembersCard({
         <CardTitle className="text-base">Members ({members.length})</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 px-4">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="divide-y rounded-md border">
           {members.map((member) =>
             editingId === member.id ? (
               <li
                 key={member.id}
-                className="flex items-center gap-1 rounded-full border bg-muted/40 py-1 pl-3 pr-1"
+                className="flex min-h-16 items-center gap-2 px-3 py-2"
               >
                 <Input
-                  autoFocus
+                  ref={editInputRef}
                   value={editingName}
                   onChange={(e) => setEditingName(e.target.value)}
-                  onBlur={saveEdit}
+                  onBlur={(event) => {
+                    if (
+                      !event.currentTarget.parentElement?.contains(
+                        event.relatedTarget,
+                      )
+                    )
+                      void saveEdit();
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -139,17 +154,17 @@ export function MembersCard({
                   }}
                   disabled={isBusy}
                   aria-label="Member name"
-                  className="h-6 w-28 rounded-full border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0"
+                  className="h-11 min-w-0 flex-1"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   aria-label="Save name"
-                  onMouseDown={(e) => e.preventDefault()}
+                  onPointerDown={(e) => e.preventDefault()}
                   onClick={saveEdit}
                   disabled={isBusy}
-                  className="size-6 cursor-pointer text-muted-foreground"
+                  className="size-11 shrink-0 cursor-pointer text-muted-foreground"
                 >
                   <Check />
                 </Button>
@@ -158,9 +173,9 @@ export function MembersCard({
                   variant="ghost"
                   size="icon"
                   aria-label="Cancel renaming"
-                  onMouseDown={(e) => e.preventDefault()}
+                  onPointerDown={(e) => e.preventDefault()}
                   onClick={() => setEditingId(null)}
-                  className="size-6 cursor-pointer text-muted-foreground"
+                  className="size-11 shrink-0 cursor-pointer text-muted-foreground"
                 >
                   <X />
                 </Button>
@@ -168,54 +183,71 @@ export function MembersCard({
             ) : (
               <li
                 key={member.id}
-                className="group flex items-center gap-1 rounded-full border bg-muted/40 py-1.5 pl-3 pr-1.5 text-sm"
+                className="flex min-h-16 items-center gap-2 px-3 py-2 text-sm"
               >
-                <UserRound className="size-4 text-muted-foreground" />
-                {member.name}
+                <span
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium text-muted-foreground"
+                  aria-hidden="true"
+                >
+                  {member.name.trim().charAt(0).toUpperCase() || "?"}
+                </span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  {member.name}
+                </span>
                 <MemberPaymentDetails
                   member={member}
                   onSave={onSavePaymentDetails}
+                  className="size-11 shrink-0"
                 />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Rename ${member.name}`}
-                  onClick={() => startEdit(member)}
-                  disabled={isBusy}
-                  className="size-6 cursor-pointer text-muted-foreground opacity-60 hover:text-foreground group-hover:opacity-100"
-                >
-                  <Pencil />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Remove ${member.name}`}
-                  onClick={() => handleRemove(member)}
-                  disabled={isBusy}
-                  className="size-6 cursor-pointer text-muted-foreground opacity-60 hover:text-destructive group-hover:opacity-100"
-                >
-                  <X />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`More options for ${member.name}`}
+                        disabled={isBusy}
+                        className="size-11 shrink-0 cursor-pointer text-muted-foreground"
+                      >
+                        <Ellipsis />
+                      </Button>
+                    }
+                  />
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      className="min-h-11"
+                      onClick={() => startEdit(member)}
+                    >
+                      Rename
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      className="min-h-11"
+                      onClick={() => handleRemove(member)}
+                    >
+                      Remove
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </li>
             ),
           )}
         </ul>
-        <form onSubmit={handleAdd} className="flex items-center gap-2">
+        <form onSubmit={handleAdd} className="flex min-w-0 items-center gap-2">
           <Input
             ref={inputRef}
             placeholder="Add a person…"
+            aria-label="New member name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isSubmitting}
-            className="flex-1"
+            className="h-11 min-w-0 flex-1"
           />
           <Button
             type="submit"
-            size="sm"
             disabled={isSubmitting || !name.trim()}
-            className="cursor-pointer"
+            className="min-h-11 cursor-pointer"
           >
             Add
           </Button>

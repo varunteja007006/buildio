@@ -15,6 +15,7 @@ fi
 app=$1
 mode=${2:-}
 static_site=false
+static_export=false
 case "$app" in
   web)              site_id=f43090ea-5809-4e7d-8e04-dcc6921b55ec ;;
   portfolio)        site_id=4ecd8710-8f17-478c-b611-3a13232f3760 ;;
@@ -25,6 +26,7 @@ case "$app" in
   billezy)          site_id=1b4bbf6d-017f-419f-82ff-2d77d3fcae8d ;;
   e2e-pms)          site_id=aaf3cec0-7629-49c1-9f0e-0aa4c10d2754 ;;
   meal-card-finder) site_id=655eb8f7-d9af-4ae3-bf61-4c72e8d134a5 ;;
+  truth-or-dare)    site_id=5c348fbf-0075-460b-81d0-cebfb9115f85; static_site=true; static_export=true ;;
   jumpscare)        site_id=a73f3571-676c-44cc-8292-93dc8c47bea8; static_site=true ;;
   *) printf 'No Netlify site configured for %s.\n' "$app" >&2; exit 2 ;;
 esac
@@ -56,6 +58,14 @@ deploy_args=()
 if [[ "$static_site" == true ]]; then
   publish_dir="$PWD/apps/$app"
   netlify_args=(--cwd "$publish_dir")
+  if [[ "$static_export" == true ]]; then
+    publish_dir="$publish_dir/out"
+    if [[ "$mode" == --dry-run ]]; then
+      printf 'Would build %s with pnpm --filter=%s build, then upload %s to Netlify production (%s).\n' "$app" "$app" "$publish_dir" "$site_id"
+      exit 0
+    fi
+    pnpm --filter="$app" build
+  fi
   deploy_args=(--no-build --dir "$publish_dir")
   if [[ ! -f "$publish_dir/index.html" ]]; then
     printf 'Missing %s/index.html.\n' "$publish_dir" >&2

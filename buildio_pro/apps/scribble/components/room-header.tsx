@@ -162,7 +162,7 @@ function RoomActions({
         <ShareBtn
           size="sm"
           variant="outline"
-          aria-label="Invite players by copying the room link"
+          aria-label="Invite players by sharing the room link"
         >
           Invite
         </ShareBtn>

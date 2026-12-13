@@ -45,8 +45,14 @@ const POKER_CARDS = [
 
 export function PokerCards({
   storyId,
+  animate = false,
+  unlockAudio,
+  playBeep,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
+  animate?: boolean;
+  unlockAudio: () => void;
+  playBeep: () => void;
 }>) {
   const [selectedCard, setSelectedCard] = React.useState<number | null>(null);
   const [isVoting, setIsVoting] = React.useState(false);
@@ -57,6 +63,7 @@ export function PokerCards({
   const onCardClick = async (value: number) => {
     if (!userToken || !storyId || isVoting || selectedCard === value) return;
 
+    unlockAudio();
     setIsVoting(true);
     try {
       const result = await captureStoryPoint({
@@ -66,6 +73,7 @@ export function PokerCards({
       });
       if (result.success) {
         setSelectedCard(value);
+        playBeep();
       } else {
         toast.error(result.message);
       }
@@ -78,15 +86,25 @@ export function PokerCards({
 
   return (
     <div className="flex flex-row flex-wrap items-center justify-center gap-5">
-      {POKER_CARDS.map((card) => (
+      {POKER_CARDS.map((card, index) => (
         <button
           key={card.value}
           className={cn(
             "bg-white shadow dark:bg-secondary text-primary font-semibold border-primary/80 flex h-[80px] w-[60px] scale-[0.9] cursor-pointer flex-col items-center justify-center rounded-lg border-2 motion-safe:transition-all motion-safe:hover:scale-[1] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50",
+            animate &&
+              "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-[100vh] motion-safe:zoom-in-90 motion-safe:duration-300",
             selectedCard === card.value &&
               "bg-primary dark:bg-primary text-primary-foreground motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200",
           )}
           aria-pressed={selectedCard === card.value}
+          style={
+            animate
+              ? {
+                  animationDelay: `${index * 90}ms`,
+                  animationFillMode: "backwards",
+                }
+              : undefined
+          }
           onClick={() => onCardClick(card.value)}
           disabled={!userToken || !storyId || isVoting}
         >

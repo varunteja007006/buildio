@@ -43,7 +43,15 @@ check 0 "$convex"$'\n'"$deploy" poker-planner --with-convex
 CONVEX_TEST_EXIT=42 check 42 "$convex" poker-planner --with-convex
 check 0 "netlify $site_id build --dry --context production --filter poker-planner" poker-planner --dry-run
 check 2 "" web --with-convex
+mkdir -p apps/truth-or-dare/out
+if [[ ! -f apps/truth-or-dare/out/index.html ]]; then
+  touch apps/truth-or-dare/out/index.html
+  trap 'rm -rf -- "$scratch"; rm -f apps/truth-or-dare/out/index.html' EXIT
+fi
+check 0 "pnpm --filter=truth-or-dare build"$'\n'"netlify  deploy --site 5c348fbf-0075-460b-81d0-cebfb9115f85 --prod --cwd $PWD/apps/truth-or-dare --no-build --dir $PWD/apps/truth-or-dare/out" truth-or-dare
+check 0 "" truth-or-dare --dry-run
+check 2 "" truth-or-dare --with-convex
 check 0 "" jumpscare --dry-run
-check 0 "netlify  deploy --site a73f3571-676c-44cc-8292-93dc8c47bea8 --prod --context production --cwd $PWD/apps/jumpscare --no-build --dir $PWD/apps/jumpscare" jumpscare
+check 0 "netlify  deploy --site a73f3571-676c-44cc-8292-93dc8c47bea8 --prod --cwd $PWD/apps/jumpscare --no-build --dir $PWD/apps/jumpscare" jumpscare
 
 printf '%s\n' 'Netlify deploy command checks passed.'

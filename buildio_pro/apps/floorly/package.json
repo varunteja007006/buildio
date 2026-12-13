@@ -1,0 +1,36 @@
+{
+  "name": "floorly",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3031 --turbopack",
+    "build": "next build",
+    "start": "next start -p 3031",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@convex-dev/auth": "catalog:",
+    "@workspace/floorly-convex-backend": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "convex": "catalog:",
+    "livekit-client": "2.26.3",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "phaser": "3.90.0",
+    "react": "catalog:react19",
+    "react-dom": "catalog:react19"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:react19",
+    "@types/react-dom": "catalog:react19",
+    "@workspace/eslint-config": "workspace:*",
+    "@workspace/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}

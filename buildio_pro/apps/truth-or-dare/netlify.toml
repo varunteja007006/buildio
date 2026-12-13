@@ -1,0 +1,7 @@
+[build]
+base = "buildio_pro"
+command = "pnpm --filter=truth-or-dare build"
+publish = "apps/truth-or-dare/out"
+
+[build.environment]
+NODE_VERSION = "24"

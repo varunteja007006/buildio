@@ -13,6 +13,11 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@workspace/ui/components/radio-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip";
 
 const modes = [
   { value: "light", label: "Light", Icon: Sun },
@@ -73,27 +78,33 @@ export function ThemeToggle({
     mounted && next && !disabled ? `${label}. Switch to ${next.label}` : label;
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size={size}
-      className={className}
-      aria-label={actionLabel}
-      title={actionLabel}
-      disabled={disabled || !next}
-      onClick={() => {
-        if (!next) return;
-        const update = () => setTheme(next.value);
-        if (transition) transition(update);
-        else update();
-      }}
-    >
-      {renderIcon ? (
-        renderIcon(Icon, (mounted && current?.value) || "system")
-      ) : (
-        <Icon aria-hidden="true" />
-      )}
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            size={size}
+            className={className}
+            aria-label={actionLabel}
+            disabled={disabled || !next}
+            onClick={() => {
+              if (!next) return;
+              const update = () => setTheme(next.value);
+              if (transition) transition(update);
+              else update();
+            }}
+          >
+            {renderIcon ? (
+              renderIcon(Icon, (mounted && current?.value) || "system")
+            ) : (
+              <Icon aria-hidden="true" />
+            )}
+          </Button>
+        }
+      />
+      <TooltipContent>{actionLabel}</TooltipContent>
+    </Tooltip>
   );
 }
 

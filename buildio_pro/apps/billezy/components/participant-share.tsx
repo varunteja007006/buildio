@@ -15,10 +15,10 @@ export function ParticipantShare({
   return (
     <span
       title={`Shared by ${names}`}
-      className="order-last flex w-full items-start gap-1 text-xs text-muted-foreground sm:order-none sm:w-auto sm:max-w-48"
+      className="flex min-w-0 items-start gap-1 text-xs text-muted-foreground"
     >
       <UserRound className="mt-0.5 size-3.5 shrink-0" />
-      <span className="break-words">
+      <span className="[overflow-wrap:anywhere]">
         {count === total ? "Everyone" : names}
       </span>
     </span>

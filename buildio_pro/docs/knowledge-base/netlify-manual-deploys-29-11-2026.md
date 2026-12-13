@@ -1,12 +1,14 @@
 ---
 model: gpt-6.1-sol
-last-updated: 10-12-2026
-user: varunteja
+last-updated: 11-12-2026
+user: varun
 ---
 
 # Manual Netlify deploys
 
 Keep hosted builds stopped for Git-linked sites. The Netlify CLI builds Next.js apps locally and uploads their output and server functions. Dead Signal uploads its static directory directly. [Netlify build settings](https://docs.netlify.com/build/configure-builds/stop-or-activate-builds/)
+
+Truth or Dare is a Next.js static export. Its deployment shortcut builds locally, then uploads only `apps/truth-or-dare/out` with `--no-build`. It needs no Next.js runtime plugin, server functions, backend, or environment secrets. The dry-run prints the build command, output directory, and target project ID without building or uploading.
 
 ## Release an existing app
 
@@ -35,6 +37,7 @@ The Next.js plugin sets `NEXT_PRIVATE_STANDALONE=true` during local builds. Turb
 | `pnpm deploy:meal-card-finder` | `buildio-meal-card-finder` | Stopped       |
 | `pnpm deploy:e2e-pms`          | `buildio-e2e-pms`          | No Git link   |
 | `pnpm deploy:jumpscare`        | `buildio-dead-signal`      | No Git link   |
+| `pnpm deploy:truth-or-dare`    | `buildio-truth-or-dare`    | No Git link   |
 
 To run a full build without uploading, set `NETLIFY_SITE_ID` to the app's project ID and run `netlify build --context production --filter <package-name>` for a Next.js app. To upload a draft, run `netlify deploy --context production --site <site-name-or-id> --filter <package-name>`. The draft uses production build variables, including the production Convex URL for the shared-backend apps.
 

@@ -7,12 +7,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
-import { Copy, Menu } from "lucide-react";
+import { shareLink } from "@workspace/ui/lib/share";
+import { Copy, Menu, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
-export function PokerBoardHeader({ roomName }: { roomName?: string }) {
+export function PokerBoardHeader({
+  roomName,
+  muted,
+  onToggleMuted,
+}: {
+  roomName?: string;
+  muted: boolean;
+  onToggleMuted: () => void;
+}) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "";
 
@@ -26,6 +35,16 @@ export function PokerBoardHeader({ roomName }: { roomName?: string }) {
           {roomName}
         </p>
       </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon-sm"
+        aria-label={muted ? "Unmute sounds" : "Mute sounds"}
+        aria-pressed={!muted}
+        onClick={onToggleMuted}
+      >
+        {muted ? <VolumeX /> : <Volume2 />}
+      </Button>
       <div
         className="hidden flex-row items-center justify-end gap-2 sm:flex animate-in fade-in slide-in-from-right-8 duration-500 ease-out"
         style={{ animationDelay: "70ms", animationFillMode: "backwards" }}
@@ -48,7 +67,11 @@ export function PokerBoardHeader({ roomName }: { roomName?: string }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button variant="outline" size="icon-sm" aria-label="Room actions">
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label="Room actions"
+              >
                 <Menu />
               </Button>
             }
@@ -71,11 +94,14 @@ export function PokerBoardHeader({ roomName }: { roomName?: string }) {
             <DropdownMenuItem
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(window.location.href);
-                  toast.success("Share link copied");
+                  const result = await shareLink(
+                    window.location.href,
+                    roomName,
+                  );
+                  if (result === "copied") toast.success("Share link copied");
                 } catch (error) {
-                  toast.error("Failed to copy");
-                  console.error("Failed to copy: ", error);
+                  toast.error("Could not share or copy the link");
+                  console.error("Failed to share: ", error);
                 }
               }}
             >

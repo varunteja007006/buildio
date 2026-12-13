@@ -1,5 +1,13 @@
 "use client";
 
+import { billMemberSummaries } from "@workspace/games-convex-backend/convex/lib/billSummaryMath";
+import type { BillSummary } from "@workspace/games-convex-backend/convex/lib/billSummaryMath";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion";
 import {
   Card,
   CardContent,
@@ -7,41 +15,37 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 
-import {
-  computeMemberSummary,
-  formatMoney,
-  splitExpense,
-  sumCents,
-} from "@/lib/settlement";
-import type { Expense, SettlementTransfer } from "@/lib/settlement";
+
+import { MemberShareHistory } from "@/components/member-share-history";
+import { formatMoney } from "@/lib/settlement";
 
 export function TripSummary({
+  groupId,
   members,
-  expenses,
-  payments,
+  summary,
   currency,
 }: {
+  groupId: string;
   members: { id: string; name: string }[];
-  expenses: (Expense & { id: string; description: string })[];
-  payments: SettlementTransfer[];
+  summary: BillSummary;
   currency: string;
 }) {
-  const summaries = computeMemberSummary(members, expenses, payments);
+  const summaries = billMemberSummaries(
+    summary,
+    members.map((m) => m.id),
+  );
   const money = (cents: number) => formatMoney(cents, currency);
-  const shares = expenses.map((expense) => ({
-    expense,
-    shares: splitExpense(members, expense),
-  }));
 
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="gap-1 px-4">
         <CardTitle>Trip summary</CardTitle>
         <p className="text-2xl font-bold font-mono">
-          {money(sumCents(expenses.map((e) => e.amountCents)))}
+          {money(summary.totalCents)}
         </p>
         <p className="text-sm text-muted-foreground">
-          Total spent · {members.length} people · {expenses.length} expenses
+          Total spent · {members.length} people · {summary.expenseCount}{" "}
+          expenses
         </p>
       </CardHeader>
       <CardContent className="space-y-3 px-4">
@@ -100,48 +104,32 @@ export function TripSummary({
                   </>
                 )}
               </dl>
-              <details className="text-sm">
-                <summary className="cursor-pointer font-medium">
-                  Why is this my share?
-                </summary>
-                <ul className="mt-2 space-y-2">
-                  {shares.flatMap(({ expense, shares: expenseShares }) => {
-                    const share = expenseShares.find(
-                      (s) => s.memberId === summary.memberId,
-                    );
-                    return share
-                      ? [
-                          <li
-                            key={expense.id}
-                            className="flex justify-between gap-2"
-                          >
-                            <span className="min-w-0 break-words">
-                              {expense.description}
-                              <span className="block text-xs text-muted-foreground">
-                                Shared by {expenseShares.length} · paid by{" "}
-                                {
-                                  members.find((m) => m.id === expense.payerId)
-                                    ?.name
-                                }
-                              </span>
-                            </span>
-                            <span className="shrink-0 font-mono">
-                              {money(share.amountCents)}
-                            </span>
-                          </li>,
-                        ]
-                      : [];
-                  })}
-                </ul>
-                {summary.shareCents === 0 && (
-                  <p className="mt-2 text-muted-foreground">
-                    No cost allocated yet.
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Leftover cents go to the first selected participants.
-                </p>
-              </details>
+              <Accordion className="text-sm">
+                <AccordionItem
+                  value={`share-${summary.memberId}`}
+                  className="border-0"
+                >
+                  <AccordionTrigger className="cursor-pointer py-2 hover:no-underline">
+                    Why is this my share?
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-0">
+                    <MemberShareHistory
+                      groupId={groupId}
+                      memberId={summary.memberId}
+                      members={members}
+                      currency={currency}
+                    />
+                    {summary.shareCents === 0 && (
+                      <p className="mt-2 text-muted-foreground">
+                        No cost allocated yet.
+                      </p>
+                    )}
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Leftover cents go to the first selected participants.
+                    </p>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             </section>
           ))}
         </div>

@@ -8,6 +8,7 @@ import { useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import React from "react";
 
+import { completedByNewVote } from "./all-voted-transition";
 import { FireworksNotifier } from "./fireworks";
 import { ReactionsMenu } from "./participant-card";
 import { ConfettiSideCanonsNotifier } from "./reaction-collection";
@@ -15,9 +16,11 @@ import { ConfettiSideCanonsNotifier } from "./reaction-collection";
 export function Participants({
   storyId,
   ownerId,
+  onAllVoted,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
   ownerId?: string;
+  onAllVoted: () => void;
 }>) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "unknown-room";
@@ -41,6 +44,41 @@ export function Participants({
       new Set<string>(roomStoryPoints?.storyPoints?.map((vote) => vote.userId)),
     [roomStoryPoints],
   );
+
+  const voteSnapshot = React.useRef<{
+    storyId: string;
+    complete: boolean;
+    voters: Set<string>;
+  } | null>(null);
+  const soundedStories = React.useRef(new Set<string>());
+  React.useEffect(() => {
+    if (!storyId) {
+      voteSnapshot.current = null;
+      return;
+    }
+    if (!presenceState || !roomStoryPoints?.success) {
+      voteSnapshot.current = null;
+      return;
+    }
+
+    const onlineVoters = presenceState.filter(
+      (participant) => participant.online,
+    );
+    const complete =
+      onlineVoters.length > 0 &&
+      onlineVoters.every(({ userId: id }) => voters.has(id));
+    const current = { storyId, complete, voters };
+    const previous = voteSnapshot.current;
+    if (
+      previous?.storyId === storyId &&
+      !soundedStories.current.has(storyId) &&
+      completedByNewVote(previous, current)
+    ) {
+      soundedStories.current.add(storyId);
+      onAllVoted();
+    }
+    voteSnapshot.current = current;
+  }, [onAllVoted, presenceState, roomStoryPoints, storyId, voters]);
 
   type Participant = NonNullable<typeof presenceState>[number] & {
     emoji?: string;

@@ -58,7 +58,7 @@ export function GroupArchive({
   };
 
   return (
-    <aside className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 p-3">
+    <aside className="flex flex-col gap-3 rounded-lg border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
       <p className="min-w-0 flex-1 text-xs text-muted-foreground">
         {hasExpiry ? (
           <>
@@ -78,6 +78,7 @@ export function GroupArchive({
         size="sm"
         onClick={download}
         disabled={isExporting}
+        className="min-h-11 w-full cursor-pointer sm:w-auto"
       >
         <Download aria-hidden="true" />{" "}
         {isExporting ? "Preparing…" : "Download HTML"}

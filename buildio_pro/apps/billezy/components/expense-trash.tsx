@@ -2,6 +2,12 @@
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@workspace/ui/components/accordion";
 import { Button } from "@workspace/ui/components/button";
 import { useMutation, usePaginatedQuery } from "convex/react";
 import { useState } from "react";
@@ -119,14 +125,16 @@ export function ExpenseTrash(props: {
   members: { id: string; name: string }[];
   currency: string;
 }) {
-  const [open, setOpen] = useState(false);
   return (
-    <details
-      className="rounded-xl border p-4"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary className="cursor-pointer font-medium">Deleted expenses</summary>
-      {open && <DeletedExpenses {...props} />}
-    </details>
+    <Accordion className="rounded-xl border">
+      <AccordionItem value="deleted-expenses" className="border-0">
+        <AccordionTrigger className="w-full cursor-pointer px-4 text-base hover:no-underline">
+          Deleted expenses
+        </AccordionTrigger>
+        <AccordionContent className="px-4">
+          <DeletedExpenses {...props} />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }

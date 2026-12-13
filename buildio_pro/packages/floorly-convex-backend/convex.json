@@ -1,0 +1,4 @@
+{
+  "$schema": "https://schema.convex.dev/config.json",
+  "functions": "convex/"
+}

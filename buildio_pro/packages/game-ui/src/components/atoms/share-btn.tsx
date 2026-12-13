@@ -6,19 +6,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
+import { shareLink } from "@workspace/ui/lib/share";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 
 type ShareBtnProps = React.ComponentProps<typeof Button>;
 
 export function ShareBtn({ children, ...props }: Readonly<ShareBtnProps>) {
-  const handleCopyLink = async () => {
+  const handleShare = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success("Share link copied");
+      const result = await shareLink(window.location.href, document.title);
+      if (result === "copied") toast.success("Share link copied");
     } catch (error) {
-      toast.error("Failed to copy");
-      console.error("Failed to copy: ", error);
+      toast.error("Could not share or copy the link");
+      console.error("Failed to share: ", error);
     }
   };
 
@@ -26,7 +27,12 @@ export function ShareBtn({ children, ...props }: Readonly<ShareBtnProps>) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <Button onClick={handleCopyLink} className="cursor-pointer" {...props}>
+          <Button
+            onClick={handleShare}
+            aria-label="Share link"
+            className="cursor-pointer"
+            {...props}
+          >
             <Share2 />
             {children}
           </Button>

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -100,7 +100,7 @@ async function requireHost(
 ) {
   const { room, userId } = await requireRoomMember(ctx, roomCode, userToken);
   if ((room.santaHostId ?? room.ownerId) !== userId) {
-    throw new Error("Only the host can do that");
+    throw new ConvexError("Only the host can do that");
   }
   return { room, hostId: userId };
 }
@@ -710,21 +710,21 @@ export const kickParticipant = mutation({
   handler: async (ctx, args) => {
     const { room, hostId } = await requireHost(ctx, args);
     if (args.targetUserId === hostId) {
-      throw new Error("The host can't be kicked");
+      throw new ConvexError("The host can't be kicked");
     }
     if (args.targetUserId === room.ownerId) {
-      throw new Error("The room owner can't be kicked");
+      throw new ConvexError("The room owner can't be kicked");
     }
 
     const membership = await getMembership(ctx, room._id, args.targetUserId);
-    if (!membership) throw new Error("That user is not a participant");
+    if (!membership) throw new ConvexError("That user is not a participant");
 
     const teams = await ctx.db
       .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
       .take(MAX_PARTICIPANTS);
     if (teams.length - 1 < MIN_PARTICIPANTS) {
-      throw new Error(
+      throw new ConvexError(
         `Kicking would drop the room below the ${MIN_PARTICIPANTS}-participant minimum`,
       );
     }

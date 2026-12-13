@@ -63,7 +63,9 @@ export function ChatBox({
       });
       setInputValue((draft) => (draft.trim() === message ? "" : draft));
       follow.current = true;
-      if (result === "hidden") {
+      if (result === "correct") {
+        setFeedback({ turnKey, message: "Correct! You earned 1 point." });
+      } else if (result === "hidden") {
         setFeedback({ turnKey, message: "The answer was kept out of chat." });
       }
     } catch (cause) {

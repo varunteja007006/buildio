@@ -103,7 +103,7 @@ test(
     );
     assert.deepEqual(
       await client.query(api.scribble.getGameSettings, args(host)),
-      settings,
+      { ...settings, wordLengthHints: false },
     );
     const id = await start();
     await assert.rejects(start(), /already in progress/);
@@ -127,6 +127,7 @@ test(
     assert.equal(first.totalTurns, 4);
     assert.equal(first.prompt, "Tree House");
     assert.equal((await match(guesser)).prompt, null);
+    assert.equal((await match(guesser)).wordLengths, undefined);
     assert.equal(emojiOf(first.scores), "🦊");
     await setEmoji("🐸");
     assert.equal(emojiOf((await match(host)).scores), "🐸");
@@ -230,10 +231,11 @@ test(
       ...args(host),
       ...settings,
       rounds: 1,
+      wordLengthHints: true,
     });
     const nextId = await start(id);
     const next = await match(lateGuest);
-    assert.equal(next.isPlaying, true);
+    assert.deepEqual([next.isPlaying, next.wordLengths], [true, [4, 5]]);
     assert.equal(next.totalTurns, 3);
     await client.mutation(api.scribbleMatch.stop, { ...args(host), id });
     assert.equal((await match(host)).phase, "drawing");

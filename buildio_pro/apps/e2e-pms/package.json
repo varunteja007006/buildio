@@ -10,11 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@netlify/blobs": "11.1.12",
+    "@netlify/blobs": "11.1.13",
     "@workspace/ui": "workspace:*",
     "ai": "catalog:",
     "axios": "catalog:",
-    "better-auth": "1.7.22",
+    "better-auth": "1.7.30",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:react19",

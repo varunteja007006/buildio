@@ -66,6 +66,7 @@ export const getState = query({
         round: v.number(),
         rounds: v.number(),
         prompt: v.union(v.string(), v.null()),
+        wordLengths: v.optional(v.array(v.number())),
         isPlaying: v.boolean(),
         guessed: v.boolean(),
         scores: v.array(
@@ -139,6 +140,11 @@ export const getState = query({
                 match.phase !== "drawing" || drawer.id === user.id
                   ? match.prompts[match.turnIndex]!
                   : null,
+              wordLengths: match.wordLengthHints
+                ? match.prompts[match.turnIndex]!.trim()
+                    .split(/\s+/u)
+                    .map((word) => Array.from(word).length)
+                : undefined,
               isPlaying: match.players.some((player) => player.id === user.id),
               guessed: match.guessed.includes(user.id),
               scores: match.players
@@ -209,6 +215,7 @@ export const start = mutation({
       turnIndex: 0,
       guessed: [],
       scores: {},
+      wordLengthHints: settings?.wordLengthHints ?? false,
       turnTimeMs,
       endsAt,
       canvasId: globalThis.crypto.randomUUID(),

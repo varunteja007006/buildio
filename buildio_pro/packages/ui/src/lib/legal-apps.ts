@@ -65,13 +65,13 @@ export const LEGAL_APPS = {
       "Housie is a Housie / Tambola number caller that displays randomly called numbers and game progress.",
     data: "The app handles the current number sequence, called numbers, game settings, and appearance preferences to run and resume a game.",
     storage:
-      "Game state and preferences are saved in browser local storage. There is no account or Google sign-in flow in the current number caller.",
+      "Solo game state, preferences, and private host controls are saved in browser local storage. Sharing a room or starting autopilot stores its called numbers and draw schedule in Convex. There is no account or Google sign-in flow.",
     sharing:
-      "People looking at your screen can see the game board. Cross-app and external links open separate services with their own privacy practices.",
+      "Anyone with a room link can watch its called numbers and autopilot status live and forward the link. Only the host browser can draw, reset, or change autopilot. Keep room links private if needed. Cross-app and external links have their own privacy practices.",
     retention:
-      "Local game data remains until you reset it, clear site storage, or the browser removes it. Clearing site storage can prevent resuming your game.",
+      "Reset clears called numbers and pauses autopilot while preserving the room link. Shared rooms have no automatic expiry. Autopilot continues if you close the tab and stops after all 100 numbers. Clearing site storage removes host controls but does not delete the shared room or pause autopilot.",
     services:
-      "The website hosting provider delivers the app and may process technical request logs. The number caller does not require a personal profile.",
+      "Netlify hosts the app and Convex stores shared rooms, streams live updates, and schedules autopilot draws. These providers may process technical connection logs. The number caller does not require a personal profile.",
     terms:
       "This is an entertainment tool. Organizers are responsible for game rules, prizes, and compliance with rules that apply to their activity; the app does not take bets or process prize payments.",
   },

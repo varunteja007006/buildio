@@ -71,6 +71,7 @@ export const scribbleTables = {
     rounds: v.number(),
     timer: v.number(), // seconds per turn
     list_of_words: v.array(v.string()),
+    wordLengthHints: v.optional(v.boolean()),
     word_filters: v.optional(v.array(v.string())),
     score: v.record(v.string(), v.number()), // userId -> score
     created_at: v.number(),
@@ -91,6 +92,7 @@ export const scribbleTables = {
     prompts: v.array(v.string()),
     rounds: v.number(),
     turnIndex: v.number(),
+    wordLengthHints: v.optional(v.boolean()),
     turnTimeMs: v.number(),
     endsAt: v.number(),
     canvasId: v.string(),

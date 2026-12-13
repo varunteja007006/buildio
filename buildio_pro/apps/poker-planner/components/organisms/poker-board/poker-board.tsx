@@ -13,6 +13,7 @@ import { Participants } from "./participants";
 import { PokerBoardHeader } from "./poker-board-header";
 import { PokerCards } from "./poker-card";
 import { PokerResults } from "./poker-results";
+import { usePokerSounds } from "./use-poker-sounds";
 
 export function PokerBoard() {
   const params = useParams();
@@ -24,6 +25,10 @@ export function PokerBoard() {
     null,
   );
   const [cooldownRemainingMs, setCooldownRemainingMs] = React.useState(0);
+  const [animatedStoryId, setAnimatedStoryId] =
+    React.useState<Id<"poker_stories"> | null>(null);
+  const sounds = usePokerSounds();
+  const { playDrumroll, playRoundPops } = sounds;
 
   const startedStory = useQuery(api.stories.getStartedStory, {
     userToken,
@@ -37,34 +42,51 @@ export function PokerBoard() {
   const isHost = user?.success === true && user.id === room?.ownerId;
 
   const prevStartedStoryRef = React.useRef<typeof startedStory>(undefined);
+  const initializedStoryRef = React.useRef(false);
+  const animationTimerRef = React.useRef<number | null>(null);
 
   const createMutation = useMutation(api.stories.createStory);
   const completeMutation = useMutation(api.stories.completeStory);
 
   React.useEffect(() => {
-    if (
-      startedStory !== undefined &&
-      prevStartedStoryRef.current !== undefined
-    ) {
-      const prevActive =
-        prevStartedStoryRef.current?.success &&
-        !!prevStartedStoryRef.current?.story;
-      const currentActive = startedStory.success && !!startedStory.story;
-      if (prevActive !== currentActive) {
-        if (currentActive) {
-          toast.success("Game started!");
-        } else {
-          toast.success("Game completed!");
+    if (startedStory !== undefined) {
+      if (initializedStoryRef.current) {
+        const prevActive =
+          prevStartedStoryRef.current?.success &&
+          !!prevStartedStoryRef.current?.story;
+        const currentActive = startedStory.success && !!startedStory.story;
+        if (prevActive !== currentActive) {
+          if (currentActive) {
+            toast.success("Game started!");
+            const id = startedStory.story!._id;
+            setAnimatedStoryId(id);
+            if (animationTimerRef.current)
+              window.clearTimeout(animationTimerRef.current);
+            animationTimerRef.current = window.setTimeout(
+              () => setAnimatedStoryId(null),
+              1400,
+            );
+            playRoundPops();
+          } else {
+            toast.success("Game completed!");
+            playDrumroll();
+          }
         }
-      }
+      } else initializedStoryRef.current = true;
+      prevStartedStoryRef.current = startedStory;
+      if (startedStory.success && startedStory.story)
+        setStoryId(startedStory.story._id);
+      else setStoryId(null);
     }
-    if (startedStory?.success && startedStory.story) {
-      setStoryId(startedStory.story._id);
-    } else {
-      setStoryId(null);
-    }
-    prevStartedStoryRef.current = startedStory;
-  }, [startedStory]);
+  }, [startedStory, playDrumroll, playRoundPops]);
+
+  React.useEffect(
+    () => () => {
+      if (animationTimerRef.current)
+        window.clearTimeout(animationTimerRef.current);
+    },
+    [],
+  );
 
   React.useEffect(() => {
     const endsAt = startedStory?.cooldownEndsAt ?? 0;
@@ -95,6 +117,7 @@ export function PokerBoard() {
 
   const handleClick = async () => {
     if (!userToken || !room || startedStory === undefined) return;
+    sounds.unlock();
 
     if (startedStory?.success && startedStory.story) {
       if (!isHost) return;
@@ -141,7 +164,11 @@ export function PokerBoard() {
   return (
     <div className="w-full flex flex-col gap-4 md:flex-row px-4 py-2">
       <div className="flex flex-col w-full gap-4">
-        <PokerBoardHeader roomName={room?.room_name} />
+        <PokerBoardHeader
+          roomName={room?.room_name}
+          muted={sounds.muted}
+          onToggleMuted={sounds.toggleMuted}
+        />
 
         <div
           className="flex-1 flex flex-col items-center py-4 justify-center min-h-[40rem] gap-10 bg-card rounded-md shadow-lg border-gray-300 border animate-in fade-in slide-in-from-bottom duration-700 ease-out"
@@ -172,7 +199,13 @@ export function PokerBoard() {
             className="animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
             style={{ animationDelay: "1070ms", animationFillMode: "backwards" }}
           >
-            <PokerCards key={storyId ?? "idle"} storyId={storyId} />
+            <PokerCards
+              key={storyId ?? "idle"}
+              storyId={storyId}
+              animate={!!storyId && animatedStoryId === storyId}
+              unlockAudio={sounds.unlock}
+              playBeep={sounds.playBeep}
+            />
           </div>
 
           <div
@@ -193,7 +226,11 @@ export function PokerBoard() {
       </div>
 
       <div className="sm:w-xs">
-        <Participants storyId={storyId} ownerId={room?.ownerId} />
+        <Participants
+          storyId={storyId}
+          ownerId={room?.ownerId}
+          onAllVoted={sounds.playAllVoted}
+        />
       </div>
     </div>
   );

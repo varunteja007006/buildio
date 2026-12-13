@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@workspace/ui/components/popover";
 import { Textarea } from "@workspace/ui/components/textarea";
+import { cn } from "@workspace/ui/lib/utils";
 import { Copy, QrCode } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -27,9 +28,11 @@ export type SavePaymentDetails = (
 export function MemberPaymentDetails({
   member,
   onSave,
+  className,
 }: {
   member: PaymentDetailsMember;
   onSave: SavePaymentDetails;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -86,7 +89,10 @@ export function MemberPaymentDetails({
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="cursor-pointer text-muted-foreground hover:text-foreground"
+            className={cn(
+              "cursor-pointer text-muted-foreground hover:text-foreground",
+              className,
+            )}
             aria-label={label}
             title={label}
           >

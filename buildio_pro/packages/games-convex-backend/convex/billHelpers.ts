@@ -2,6 +2,7 @@ import { v } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { requireBillSummary } from "./billSummary";
 import { sumCents } from "./lib/billMath";
 
 export const expenseShape = v.object({
@@ -49,6 +50,7 @@ export async function validateExpense(
     groupId: Id<"bill_groups">;
     description: string;
     amountCents: number;
+    expectedCurrency?: string;
     payerId: Id<"bill_members">;
     participantIds: Id<"bill_members">[];
   },
@@ -64,7 +66,15 @@ export async function validateExpense(
   ) {
     throw new Error("Pick at least one participant, without duplicates");
   }
-  const { members, expenses } = await loadBillGroup(ctx, args.groupId);
+  const { group, members } = await loadBillGroup(ctx, args.groupId);
+  if (
+    args.expectedCurrency !== undefined &&
+    group.currency !== args.expectedCurrency
+  ) {
+    throw new Error(
+      "Group currency changed. Cancel and reopen the expense form before saving.",
+    );
+  }
   const memberIds = new Set(members.map((m) => m._id));
   if (
     !memberIds.has(args.payerId) ||
@@ -72,11 +82,11 @@ export async function validateExpense(
   ) {
     throw new Error("Payer and participants must belong to this group");
   }
+  const previous = excludeId ? await ctx.db.get(excludeId) : null;
   sumCents([
+    requireBillSummary(group).totalCents,
+    previous && !previous.deleted_at ? -previous.amount_cents : 0,
     args.amountCents,
-    ...expenses
-      .filter((e) => !e.deleted_at && e._id !== excludeId)
-      .map((e) => e.amount_cents),
   ]);
 }
 
@@ -84,16 +94,11 @@ export async function loadBillGroup(
   ctx: QueryCtx | MutationCtx,
   groupId: Id<"bill_groups">,
 ) {
-  if (!(await ctx.db.get(groupId))) throw new Error("Group not found");
-  const [members, expenses] = await Promise.all([
-    ctx.db
-      .query("bill_members")
-      .withIndex("by_group", (q) => q.eq("groupId", groupId))
-      .collect(),
-    ctx.db
-      .query("bill_expenses")
-      .withIndex("by_group", (q) => q.eq("groupId", groupId))
-      .collect(),
-  ]);
-  return { members, expenses };
+  const group = await ctx.db.get(groupId);
+  if (!group) throw new Error("Group not found");
+  const members = await ctx.db
+    .query("bill_members")
+    .withIndex("by_group", (q) => q.eq("groupId", groupId))
+    .take(50);
+  return { group, members };
 }
