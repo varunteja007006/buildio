@@ -46,13 +46,13 @@ const POKER_CARDS = [
 export function PokerCards({
   storyId,
   animate = false,
-  unlockAudio,
-  playBeep,
+  // unlockAudio,
+  // playBeep,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
   animate?: boolean;
-  unlockAudio: () => void;
-  playBeep: () => void;
+  // unlockAudio: () => void;
+  // playBeep: () => void;
 }>) {
   const [selectedCard, setSelectedCard] = React.useState<number | null>(null);
   const [isVoting, setIsVoting] = React.useState(false);
@@ -63,7 +63,7 @@ export function PokerCards({
   const onCardClick = async (value: number) => {
     if (!userToken || !storyId || isVoting || selectedCard === value) return;
 
-    unlockAudio();
+    // unlockAudio();
     setIsVoting(true);
     try {
       const result = await captureStoryPoint({
@@ -73,7 +73,7 @@ export function PokerCards({
       });
       if (result.success) {
         setSelectedCard(value);
-        playBeep();
+        // playBeep();
       } else {
         toast.error(result.message);
       }

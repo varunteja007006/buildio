@@ -8,19 +8,19 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { shareLink } from "@workspace/ui/lib/share";
-import { Copy, Menu, Volume2, VolumeX } from "lucide-react";
+import { Copy, Menu /*, Volume2, VolumeX */ } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
 export function PokerBoardHeader({
   roomName,
-  muted,
-  onToggleMuted,
+  // muted,
+  // onToggleMuted,
 }: {
   roomName?: string;
-  muted: boolean;
-  onToggleMuted: () => void;
+  // muted: boolean;
+  // onToggleMuted: () => void;
 }) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "";
@@ -35,6 +35,7 @@ export function PokerBoardHeader({
           {roomName}
         </p>
       </div>
+      {/* Sound toggle temporarily disabled.
       <Button
         type="button"
         variant="outline"
@@ -45,6 +46,7 @@ export function PokerBoardHeader({
       >
         {muted ? <VolumeX /> : <Volume2 />}
       </Button>
+      */}
       <div
         className="hidden flex-row items-center justify-end gap-2 sm:flex animate-in fade-in slide-in-from-right-8 duration-500 ease-out"
         style={{ animationDelay: "70ms", animationFillMode: "backwards" }}

@@ -8,7 +8,7 @@ import { useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import React from "react";
 
-import { completedByNewVote } from "./all-voted-transition";
+// import { completedByNewVote } from "./all-voted-transition";
 import { FireworksNotifier } from "./fireworks";
 import { ReactionsMenu } from "./participant-card";
 import { ConfettiSideCanonsNotifier } from "./reaction-collection";
@@ -16,11 +16,11 @@ import { ConfettiSideCanonsNotifier } from "./reaction-collection";
 export function Participants({
   storyId,
   ownerId,
-  onAllVoted,
+  // onAllVoted,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
   ownerId?: string;
-  onAllVoted: () => void;
+  // onAllVoted: () => void;
 }>) {
   const params = useParams();
   const roomCode = params?.roomCode ?? "unknown-room";
@@ -45,6 +45,7 @@ export function Participants({
     [roomStoryPoints],
   );
 
+  /* All-voted sound temporarily disabled.
   const voteSnapshot = React.useRef<{
     storyId: string;
     complete: boolean;
@@ -79,6 +80,7 @@ export function Participants({
     }
     voteSnapshot.current = current;
   }, [onAllVoted, presenceState, roomStoryPoints, storyId, voters]);
+  */
 
   type Participant = NonNullable<typeof presenceState>[number] & {
     emoji?: string;

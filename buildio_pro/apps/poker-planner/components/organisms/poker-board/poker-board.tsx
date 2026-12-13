@@ -13,7 +13,7 @@ import { Participants } from "./participants";
 import { PokerBoardHeader } from "./poker-board-header";
 import { PokerCards } from "./poker-card";
 import { PokerResults } from "./poker-results";
-import { usePokerSounds } from "./use-poker-sounds";
+// import { usePokerSounds } from "./use-poker-sounds";
 
 export function PokerBoard() {
   const params = useParams();
@@ -27,8 +27,8 @@ export function PokerBoard() {
   const [cooldownRemainingMs, setCooldownRemainingMs] = React.useState(0);
   const [animatedStoryId, setAnimatedStoryId] =
     React.useState<Id<"poker_stories"> | null>(null);
-  const sounds = usePokerSounds();
-  const { playDrumroll, playRoundPops } = sounds;
+  // const sounds = usePokerSounds();
+  // const { playDrumroll, playRoundPops } = sounds;
 
   const startedStory = useQuery(api.stories.getStartedStory, {
     userToken,
@@ -66,10 +66,10 @@ export function PokerBoard() {
               () => setAnimatedStoryId(null),
               1400,
             );
-            playRoundPops();
+            // playRoundPops();
           } else {
             toast.success("Game completed!");
-            playDrumroll();
+            // playDrumroll();
           }
         }
       } else initializedStoryRef.current = true;
@@ -78,7 +78,7 @@ export function PokerBoard() {
         setStoryId(startedStory.story._id);
       else setStoryId(null);
     }
-  }, [startedStory, playDrumroll, playRoundPops]);
+  }, [startedStory /*, playDrumroll, playRoundPops */]);
 
   React.useEffect(
     () => () => {
@@ -117,7 +117,7 @@ export function PokerBoard() {
 
   const handleClick = async () => {
     if (!userToken || !room || startedStory === undefined) return;
-    sounds.unlock();
+    // sounds.unlock();
 
     if (startedStory?.success && startedStory.story) {
       if (!isHost) return;
@@ -166,8 +166,8 @@ export function PokerBoard() {
       <div className="flex flex-col w-full gap-4">
         <PokerBoardHeader
           roomName={room?.room_name}
-          muted={sounds.muted}
-          onToggleMuted={sounds.toggleMuted}
+          // muted={sounds.muted}
+          // onToggleMuted={sounds.toggleMuted}
         />
 
         <div
@@ -203,8 +203,8 @@ export function PokerBoard() {
               key={storyId ?? "idle"}
               storyId={storyId}
               animate={!!storyId && animatedStoryId === storyId}
-              unlockAudio={sounds.unlock}
-              playBeep={sounds.playBeep}
+              // unlockAudio={sounds.unlock}
+              // playBeep={sounds.playBeep}
             />
           </div>
 
@@ -229,7 +229,7 @@ export function PokerBoard() {
         <Participants
           storyId={storyId}
           ownerId={room?.ownerId}
-          onAllVoted={sounds.playAllVoted}
+          // onAllVoted={sounds.playAllVoted}
         />
       </div>
     </div>
