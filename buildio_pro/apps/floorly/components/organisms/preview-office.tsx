@@ -73,23 +73,23 @@ export function PreviewOffice({
       ? "Sign in"
       : "Explore freely";
   return (
-    <main className="grid bg-white text-slate-900 md:grid-cols-[320px_minmax(0,1fr)]">
+    <main className="grid bg-background text-foreground md:grid-cols-[320px_minmax(0,1fr)]">
       <section className="flex flex-col justify-between gap-4 p-5 md:p-7">
         <div>
           <div className="flex items-center justify-between">
             <span className="text-xl font-bold tracking-tight">
-              <span className="text-violet-700">◈</span> floorly
+              <span className="text-primary">◈</span> floorly
             </span>
             {current && (
-              <span className="text-xs font-semibold text-slate-600">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {step + 1} / {steps.length}
               </span>
             )}
           </div>
           {current && (
-            <div className="mt-3 h-1 rounded-full bg-violet-100">
+            <div className="mt-3 h-1 rounded-full bg-secondary">
               <div
-                className="h-full rounded-full bg-violet-600"
+                className="h-full rounded-full bg-primary"
                 style={{ width: `${(100 * (step + 1)) / steps.length}%` }}
               />
             </div>
@@ -97,10 +97,10 @@ export function PreviewOffice({
         </div>
         {current ? (
           <div aria-live="polite">
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            <h1 className="font-serif text-2xl font-semibold tracking-tight md:text-3xl">
               {current[0]}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 md:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">
               {current[1]}
             </p>
             <div className="mt-4 flex gap-2">
@@ -114,7 +114,7 @@ export function PreviewOffice({
                 </Button>
               )}
               <Button
-                className="h-11 flex-1 bg-violet-700 text-white hover:bg-violet-800"
+                className="h-11 flex-1"
                 onClick={() =>
                   step === 2 && onLeave ? onLeave() : setStep(step + 1)
                 }
@@ -126,7 +126,9 @@ export function PreviewOffice({
         ) : configured ? (
           <AccountPanel />
         ) : (
-          <h1 className="text-xl font-semibold">Explore at your own pace</h1>
+          <h1 className="font-serif text-xl font-semibold">
+            Explore at your own pace
+          </h1>
         )}
         {current && step < 2 ? (
           <Button
@@ -144,7 +146,7 @@ export function PreviewOffice({
       </section>
       <div className="relative min-w-0">
         <OfficeCanvas colleagues={samples} self={self} onMove={() => {}} demo />
-        <span className="pointer-events-none absolute top-4 left-4 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">
+        <span className="pointer-events-none absolute top-4 left-4 rounded-full bg-foreground px-4 py-2 text-xs font-semibold text-background">
           Demo office · Sample people
         </span>
       </div>

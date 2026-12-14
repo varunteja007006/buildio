@@ -155,7 +155,7 @@ export function OfficeCanvas({
             wrapperRef.current?.focus({ preventScroll: true });
           }
         }}
-        className={`relative overflow-hidden focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-violet-600 ${demo ? "h-full min-h-[max(420px,56svh)] md:min-h-[100svh]" : "h-[60svh] min-h-[400px] rounded-2xl"}`}
+        className={`relative overflow-hidden focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-ring ${demo ? "h-full min-h-[max(420px,56svh)] md:min-h-[100svh]" : "h-[60svh] min-h-[400px] rounded-2xl"}`}
       >
         <div
           ref={mountRef}
@@ -165,14 +165,14 @@ export function OfficeCanvas({
         {status !== "ready" && (
           <div
             role="status"
-            className="pointer-events-none absolute inset-0 grid place-items-center bg-[#f5f1e7]/95 px-6 text-center text-sm text-[#65765f]"
+            className="pointer-events-none absolute inset-0 grid place-items-center bg-background/95 px-6 text-center text-sm text-muted-foreground"
           >
             {status === "loading"
               ? "Opening the office…"
               : "The office floor couldn’t load. Refresh to try again."}
           </div>
         )}
-        <div className="absolute bottom-3 right-3 grid grid-cols-3 grid-rows-2 gap-1 rounded-2xl bg-white/60 p-2 backdrop-blur-sm sm:bottom-4 sm:right-4">
+        <div className="absolute bottom-3 right-3 grid grid-cols-3 grid-rows-2 gap-1 rounded-2xl bg-card/75 p-2 backdrop-blur-sm sm:bottom-4 sm:right-4">
           {CONTROLS.map(({ direction, symbol, label, className }) => (
             <button
               key={direction}
@@ -196,7 +196,7 @@ export function OfficeCanvas({
               onLostPointerCapture={() =>
                 bridgeRef.current?.directions.delete(direction)
               }
-              className={`${className} flex size-11 touch-none select-none items-center justify-center rounded-lg border border-[#d7dfd0] bg-white/90 text-lg text-[#53694e] shadow-sm transition-colors hover:bg-[#eaf0e6] active:bg-[#dbe7d5] disabled:opacity-40`}
+              className={`${className} flex size-11 touch-none select-none items-center justify-center rounded-lg border border-border bg-card/90 text-lg text-secondary-foreground shadow-sm transition-colors hover:bg-secondary active:bg-accent disabled:opacity-40`}
             >
               {symbol}
             </button>
@@ -208,7 +208,7 @@ export function OfficeCanvas({
         className={
           demo
             ? "sr-only"
-            : "text-center text-xs leading-relaxed text-stone-600"
+            : "text-center text-xs leading-relaxed text-muted-foreground"
         }
       >
         Click the floor, then use <span className="font-semibold">W A S D</span>{" "}

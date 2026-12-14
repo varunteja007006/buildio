@@ -1,6 +1,7 @@
 "use client";
 
 import { JoinRoomForm } from "@workspace/game-ui/components/join-room-form";
+import { RoomCreationProvider } from "@workspace/game-ui/components/room-creation-provider";
 import { RoomLineItem } from "@workspace/game-ui/components/room-list-item";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
@@ -12,6 +13,14 @@ import {
 } from "@/components/atoms/festive-art";
 
 export function Room() {
+  return (
+    <RoomCreationProvider>
+      <RoomLobby />
+    </RoomCreationProvider>
+  );
+}
+
+function RoomLobby() {
   return (
     <div className="min-h-[calc(100vh-10rem)] space-y-10 p-2 md:p-8">
       <div className="grid items-center gap-6 rounded-2xl border bg-card p-5 sm:p-8 md:grid-cols-[1fr_auto]">
@@ -71,7 +80,7 @@ function RoomList() {
 
   if (rooms.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-2xl border border-dashed p-8 text-center">
+      <div className="flex flex-col items-center px-6 pt-5 pb-8 text-center">
         <GiftIllustration className="mb-3 size-20" />
         <p className="font-semibold">Your next tradition starts here.</p>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
@@ -83,7 +92,7 @@ function RoomList() {
   }
 
   return (
-    <div className="flex flex-row flex-wrap gap-4 [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:rounded-2xl [&>div]:border-primary/25 [&>div]:bg-card [&>div>p]:min-w-0 [&>div>p]:wrap-anywhere [&>div>p]:font-[family-name:var(--santa-display)] [&>div>div]:shrink-0 sm:[&>div]:flex-row sm:[&>div>p]:flex-1">
+    <ul className="divide-y divide-border border-y border-border [&>li>p]:font-[family-name:var(--santa-display)]">
       {rooms.map((room, index) => (
         <RoomLineItem
           key={room._id}
@@ -92,6 +101,6 @@ function RoomList() {
           style={{ animationDelay: `${index * 75}ms` }}
         />
       ))}
-    </div>
+    </ul>
   );
 }

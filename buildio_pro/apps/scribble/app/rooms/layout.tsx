@@ -14,7 +14,7 @@ export default function RoomLayout({ children }: { children: ReactNode }) {
   if (userToken && user === undefined) {
     return (
       <p className="p-4 text-sm" role="status">
-        Restoring guest session…
+        Restoring session…
       </p>
     );
   }
@@ -23,9 +23,9 @@ export default function RoomLayout({ children }: { children: ReactNode }) {
       <div className={isRoom ? "p-3" : undefined}>
         {isRoom && <Navbar />}
         <section className="mx-auto max-w-sm space-y-4 px-4 py-12">
-          <h2 className="text-2xl font-semibold">Play as a guest</h2>
+          <h2 className="text-2xl font-semibold">Join the game</h2>
           <p className="text-sm text-muted-foreground">
-            Choose a display name to join. No account is needed.
+            Sign in with Google or choose a guest display name.
           </p>
           <UserRegistration className="w-full" joinOnRegister={false} />
         </section>

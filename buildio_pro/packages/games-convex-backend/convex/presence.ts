@@ -79,7 +79,7 @@ export const list = query({
           ctx.db.normalizeId("scribble_guests", p.userId) ??
           ctx.db.normalizeId("santa_guests", p.userId);
         const user = guestId && (await ctx.db.get(guestId));
-        if (!user) {
+        if (!user || "mergedInto" in user) {
           return null;
         }
 

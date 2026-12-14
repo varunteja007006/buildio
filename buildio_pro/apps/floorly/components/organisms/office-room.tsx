@@ -60,20 +60,22 @@ export function OfficeRoom({
         onInvite={onInvite}
       />
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <section className="min-w-0 rounded-3xl border border-emerald-950/10 bg-white p-3 shadow-sm md:p-5">
+        <section className="min-w-0 rounded-3xl border bg-card p-3 text-card-foreground shadow-sm md:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-2">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-stone-500">
+              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 Current area · {self.zone}
               </p>
-              <h1 className="mt-1 text-xl font-semibold">{office.name}</h1>
+              <h1 className="mt-1 font-serif text-xl font-semibold">
+                {office.name}
+              </h1>
             </div>
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800">
+            <span className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
               {preview ? "Local preview" : "Live office"}
             </span>
           </div>
           <OfficeCanvas colleagues={colleagues} self={self} onMove={onMove} />
-          <div className="mt-5 border-t border-stone-100 pt-4">
+          <div className="mt-5 border-t pt-4">
             <VoiceControls
               connected={voice.connected}
               connecting={voice.connecting}
@@ -93,7 +95,7 @@ export function OfficeRoom({
                 Resume audio
               </Button>
             )}
-            <p className="mt-3 text-xs leading-relaxed text-stone-500">
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
               {preview
                 ? "You're exploring locally. Team presence, chat and voice become available in a connected office."
                 : "Voice is opt-in. You'll hear nearby colleagues in the same area. These are shared spaces, not private meeting rooms."}

@@ -16,6 +16,7 @@ const app = defineApp({
   },
 });
 app.use(auth);
+// Keep existing credential storage mounted. There are no public password methods.
 app.use(authPassword);
 app.use(authUsername);
 app.use(authGoogle, {

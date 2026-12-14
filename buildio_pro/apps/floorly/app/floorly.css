@@ -1,24 +1,17 @@
-:root {
-  --floorly-cream: #f5f3eb;
-  --floorly-ink: #24372d;
-  --floorly-green: #315b45;
-  --floorly-muted: #788078;
-}
-
 .floorly-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.15rem clamp(1.25rem, 5vw, 5rem);
-  border-bottom: 1px solid #e7e5dc;
-  background: #fbfaf6;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
 }
 .floorly-brand {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: var(--floorly-ink);
+  color: var(--foreground);
   font-size: 1.2rem;
   font-weight: 700;
   letter-spacing: -0.05em;
@@ -30,9 +23,9 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.7rem;
-  background: var(--floorly-green);
-  color: white;
-  font-family: "DM Serif Display", serif;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-serif);
   font-size: 1.35rem;
 }
 .floorly-office-meta,
@@ -45,14 +38,14 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: #54745c;
+  color: var(--secondary-foreground);
   font-size: 0.8rem;
 }
 .floorly-live svg {
-  color: #6c986d;
+  color: var(--primary);
 }
 .floorly-office-name {
-  color: var(--floorly-ink);
+  color: var(--foreground);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -75,20 +68,20 @@
 }
 .floorly-lobby-copy h2 {
   margin: 0;
-  color: var(--floorly-ink);
-  font-family: "DM Serif Display", Georgia, serif;
+  color: var(--foreground);
+  font-family: var(--font-serif);
   font-size: 1.65rem;
   font-weight: 400;
   line-height: 1.2;
 }
 .floorly-lobby-copy > div > p:not(.floorly-eyebrow) {
   margin: 0.35rem 0 0;
-  color: #70796f;
+  color: var(--muted-foreground);
   font-size: 0.9rem;
 }
 .floorly-eyebrow {
   margin: 0 0 0.7rem;
-  color: #788773;
+  color: var(--muted-foreground);
   font-size: 0.69rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -96,7 +89,7 @@
 }
 .floorly-preview-button {
   padding-left: 0;
-  color: var(--floorly-green);
+  color: var(--primary);
 }
 .floorly-lobby-forms {
   display: grid;
@@ -106,10 +99,10 @@
 }
 .floorly-form-card,
 .floorly-card {
-  border: 1px solid #e9e7de;
+  border: 1px solid var(--border);
   border-radius: 1.2rem;
-  background: #fffefa;
-  box-shadow: 0 16px 40px #3143330b;
+  background: var(--card);
+  box-shadow: var(--shadow-md);
 }
 .floorly-form-card {
   min-width: 0;
@@ -121,33 +114,33 @@
   width: 2rem;
   height: 2rem;
   border-radius: 0.7rem;
-  background: #edf1e8;
-  color: #557056;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
   font-size: 0.75rem;
   font-weight: 700;
 }
 .floorly-form-card h2 {
   margin: 0.85rem 0 0.25rem;
-  color: var(--floorly-ink);
-  font-family: "DM Serif Display", Georgia, serif;
+  color: var(--foreground);
+  font-family: var(--font-serif);
   font-size: 1.55rem;
   font-weight: 400;
 }
 .floorly-form-card p {
   margin: 0 0 1rem;
-  color: var(--floorly-muted);
+  color: var(--muted-foreground);
   font-size: 0.86rem;
 }
 .floorly-form-card label {
   display: block;
   margin: 0 0 0.4rem;
-  color: #596359;
+  color: var(--foreground);
   font-size: 0.75rem;
   font-weight: 600;
 }
 .floorly-form-card input {
   margin-bottom: 0.8rem;
-  background: white;
+  background: var(--card);
 }
 .floorly-form-card button {
   border-radius: 0.7rem;
@@ -155,7 +148,7 @@
 .floorly-form-error,
 .floorly-inline-error {
   margin: 0.25rem 0 0;
-  color: #a13e34;
+  color: var(--destructive);
   font-size: 0.82rem;
 }
 .floorly-form-error {
@@ -173,8 +166,8 @@
 }
 .floorly-card-heading h2 {
   margin: 0;
-  color: var(--floorly-ink);
-  font-family: "DM Serif Display", Georgia, serif;
+  color: var(--foreground);
+  font-family: var(--font-serif);
   font-size: 1.35rem;
   font-weight: 400;
 }
@@ -185,7 +178,7 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  color: #768073;
+  color: var(--muted-foreground);
   font-size: 0.8rem;
 }
 .floorly-team-list {
@@ -207,7 +200,7 @@
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 50%;
-  color: #304139;
+  color: var(--foreground);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -231,25 +224,25 @@
 }
 .floorly-teammate-info strong {
   overflow: hidden;
-  color: #39453a;
+  color: var(--foreground);
   font-size: 0.84rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .floorly-teammate-info small {
-  color: #858b81;
+  color: var(--muted-foreground);
   font-size: 0.73rem;
 }
 .floorly-presence {
   width: 0.48rem;
   height: 0.48rem;
   border-radius: 50%;
-  background: #76a579;
-  box-shadow: 0 0 0 3px #eaf1e7;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--secondary);
 }
 .floorly-empty,
 .floorly-chat-empty {
-  color: #858b81;
+  color: var(--muted-foreground);
   font-size: 0.83rem;
 }
 .floorly-chat-log {
@@ -259,7 +252,7 @@
   height: 14rem;
   overflow-y: auto;
   padding: 0.1rem 0.15rem 0.5rem;
-  scrollbar-color: #d5ddcf transparent;
+  scrollbar-color: var(--border) transparent;
   scrollbar-width: thin;
 }
 .floorly-chat-message > div {
@@ -268,16 +261,16 @@
   gap: 0.5rem;
 }
 .floorly-chat-message strong {
-  color: #3b4c3c;
+  color: var(--foreground);
   font-size: 0.78rem;
 }
 .floorly-chat-message time {
-  color: #9a9e96;
+  color: var(--muted-foreground);
   font-size: 0.68rem;
 }
 .floorly-chat-message p {
   margin: 0.2rem 0 0;
-  color: #515a51;
+  color: var(--card-foreground);
   font-size: 0.83rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -289,11 +282,10 @@
 }
 .floorly-chat-form input {
   border-radius: 0.7rem;
-  background: white;
+  background: var(--card);
 }
 .floorly-chat-form button {
   border-radius: 0.7rem;
-  background: var(--floorly-green);
 }
 .floorly-voice {
   display: flex;
@@ -302,9 +294,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.85rem 1rem;
-  border: 1px solid #e9e7de;
+  border: 1px solid var(--border);
   border-radius: 1rem;
-  background: #fbfaf6;
+  background: var(--card);
 }
 .floorly-voice-indicator,
 .floorly-voice-actions {
@@ -313,11 +305,11 @@
   gap: 0.55rem;
 }
 .floorly-voice-indicator {
-  color: #777f75;
+  color: var(--muted-foreground);
   font-size: 0.82rem;
 }
 .floorly-voice-indicator.is-connected {
-  color: #46724e;
+  color: var(--primary);
 }
 .floorly-voice-actions button {
   border-radius: 999px;

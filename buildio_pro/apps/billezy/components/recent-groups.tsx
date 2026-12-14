@@ -1,15 +1,22 @@
 "use client";
 
+import { api } from "@workspace/games-convex-backend/convex/_generated/api";
+import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
 import { Button } from "@workspace/ui/components/button";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { forgetGroup, readRecentGroups } from "@/lib/recent-groups";
 import type { RecentGroup } from "@/lib/recent-groups";
 
 export function RecentGroups() {
-  const [groups, setGroups] = useState<RecentGroup[]>([]);
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const synced = useQuery(api.billRecents.list, isAuthenticated ? {} : "skip");
+  const forget = useMutation(api.billRecents.forget);
+  const [local, setGroups] = useState<RecentGroup[]>([]);
 
   useEffect(() => {
     const refresh = () => setGroups(readRecentGroups());
@@ -18,7 +25,19 @@ export function RecentGroups() {
     return () => window.removeEventListener("storage", refresh);
   }, []);
 
-  if (!groups.length) return null;
+  const groups = isAuthenticated ? synced : local;
+  if (isLoading || !groups?.length) return null;
+
+  function remove(groupId: string) {
+    if (isAuthenticated) {
+      void forget({ groupId: groupId as Id<"bill_groups"> }).catch(() =>
+        toast.error("Could not remove the link. Please try again."),
+      );
+    } else {
+      forgetGroup(groupId);
+      setGroups(readRecentGroups());
+    }
+  }
 
   return (
     <section className="w-full space-y-2" aria-labelledby="recent-groups-title">
@@ -26,7 +45,10 @@ export function RecentGroups() {
         Recent bills
       </h2>
       <p className="text-xs text-muted-foreground">
-        Saved only in this browser. Removing a link does not delete the bill.
+        {isAuthenticated
+          ? "Synced with your Google account."
+          : "Saved only in this browser."}{" "}
+        Removing a link does not delete the bill.
       </p>
       <ul className="divide-y rounded-lg border">
         {groups.map((group) => (
@@ -44,10 +66,7 @@ export function RecentGroups() {
               variant="ghost"
               size="icon-sm"
               aria-label={`Remove ${group.name} from recent bills`}
-              onClick={() => {
-                forgetGroup(group.groupId);
-                setGroups(readRecentGroups());
-              }}
+              onClick={() => remove(group.groupId)}
             >
               <X aria-hidden="true" />
             </Button>

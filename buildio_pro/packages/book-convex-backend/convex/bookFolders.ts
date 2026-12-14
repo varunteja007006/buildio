@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { requireGoogleUser } from "./auth";
 
 /** Upper bound for the list scan; folders are bounded by the count rules. */
 const MAX_FOLDERS = 1000;
@@ -98,6 +99,7 @@ export const list = query({
     }),
   ),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const folders = await ctx.db
       .query("book_folders")
       .withIndex("by_topic_created", (q) => q.eq("topic_id", args.topicId))
@@ -122,6 +124,7 @@ export const create = mutation({
   },
   returns: v.id("book_folders"),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const name = args.name.trim();
     if (name.length === 0) {
       throw new ConvexError("Folder name cannot be empty");
@@ -152,8 +155,9 @@ export const create = mutation({
         .withIndex("by_topic_created", (q) => q.eq("topic_id", args.topicId))
         .order("asc")
         .take(MAX_MAIN_FOLDERS + 1);
-      const topLevelCount = recent.filter((folder) => folder.parent_id === undefined)
-        .length;
+      const topLevelCount = recent.filter(
+        (folder) => folder.parent_id === undefined,
+      ).length;
       if (topLevelCount >= MAX_MAIN_FOLDERS) {
         throw new ConvexError("Maximum of 10 main folders reached");
       }
@@ -177,6 +181,7 @@ export const rename = mutation({
   args: { id: v.id("book_folders"), name: v.string() },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const folder = await ctx.db.get(args.id);
     if (folder === null) {
       throw new Error("Folder not found");
@@ -211,6 +216,7 @@ export const remove = mutation({
   args: { id: v.id("book_folders") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const target = await ctx.db.get(args.id);
     if (target === null) {
       // Already gone; deleting is idempotent.
@@ -267,6 +273,7 @@ export const setFavorite = mutation({
   args: { id: v.id("book_folders"), favorite: v.boolean() },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const folder = await ctx.db.get(args.id);
     if (folder === null) {
       throw new ConvexError("Folder not found");

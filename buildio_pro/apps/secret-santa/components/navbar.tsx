@@ -10,15 +10,19 @@ import {
   SnowfallShortcut,
 } from "@workspace/ui/components/snowfall";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { GiftIllustration } from "@/components/atoms/festive-art";
+import { SaveGuestAccount } from "@/components/save-guest-account";
 import { SignOut } from "@/components/sign-out";
+import { guestUpgradePath } from "@/lib/guest-upgrade";
 import { snowfallOptions } from "@/lib/snowfall";
 
 import { MusicControl } from "./music-control";
 
 export function Navbar() {
   const { user, userToken } = useUserStore();
+  const upgrading = usePathname() === guestUpgradePath;
   const snowfallPreference = <SnowfallPreference {...snowfallOptions} />;
 
   return (
@@ -29,12 +33,15 @@ export function Navbar() {
           {userToken && user?.success ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2 [&>button]:mr-0 [&>button]:bg-background">
               <span className="rounded-full border border-[var(--santa-ivory)]/35 px-2.5 py-1 text-xs font-semibold text-[var(--santa-ivory)]">
-                {userToken === "convex-auth" ? "Google account" : "Guest profile"}
+                {userToken === "convex-auth"
+                  ? "Google account"
+                  : "Guest profile"}
               </span>
               <UserCard
                 appearance={snowfallPreference}
                 avatarVariant="primary"
               />
+              {!upgrading && <SaveGuestAccount />}
             </div>
           ) : (
             <AppearanceDialog>{snowfallPreference}</AppearanceDialog>
@@ -43,7 +50,7 @@ export function Navbar() {
             <MusicControl />
             <SnowfallShortcut {...snowfallOptions} />
             <ModeToggle />
-            <SignOut />
+            {!upgrading && <SignOut />}
           </div>
         </>
       }

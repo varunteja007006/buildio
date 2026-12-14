@@ -3,3 +3,5 @@
 
 /* Import the theme styles — swap this file to change the app palette */
 @import "../node_modules/@workspace/theme/citrus.css";
+
+@source "../../../packages/game-ui/src/components/google-access.tsx";

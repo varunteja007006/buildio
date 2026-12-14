@@ -5,8 +5,8 @@ import { TooltipProvider } from "@workspace/ui/components/tooltip";
 import * as React from "react";
 
 import { RoomConfigProvider } from "../lib/room-config";
-import { UserStoreProvider } from "../lib/store/user.store";
 import { ConvexClientProvider } from "./convex-provider";
+import { GameSession } from "./game-session";
 
 /**
  * Shared room-game provider stack: Convex client → room config → user store
@@ -24,11 +24,11 @@ export function Providers({
   basePath?: string;
 }>) {
   return (
-    <ConvexClientProvider>
+    <ConvexClientProvider app={app}>
       <RoomConfigProvider app={app} basePath={basePath}>
-        <UserStoreProvider>
+        <GameSession>
           <TooltipProvider>{children}</TooltipProvider>
-        </UserStoreProvider>
+        </GameSession>
       </RoomConfigProvider>
     </ConvexClientProvider>
   );

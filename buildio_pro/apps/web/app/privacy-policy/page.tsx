@@ -36,37 +36,31 @@ export default function PrivacyPolicyPage() {
           requests.
         </p>
         <p className="mt-3">
-          These five apps currently use guest access or app-specific browser
-          sessions. Google basic profile authentication is currently enabled in
-          Secret Santa among these five. Expense Tracker and Cortex also
-          implement Google sign-in in their separate account systems; their own
-          policies describe it. Check each app for its current choices. The
-          suite does not provide a single shared account, and signing in to one
-          app does not sign you in to another.
+          Secret Santa, Poker Planner, Scribble and Billezy offer optional
+          Google sign-in. You can also use them without a Google account. Housie
+          does not require sign-in. Each app has its own browser session.
         </p>
       </section>
       <section>
-        <h2>Google sign-in in Secret Santa</h2>
+        <h2>Google sign-in</h2>
         <p>
-          In the five-app overview above, Google authentication is available in
-          Secret Santa. When you choose it, the app requests the openid, email,
-          and profile permissions. Google may provide an account identifier,
-          email address and verification status, and, when available, your name,
+          When you choose Google, the app requests the openid, email, and
+          profile permissions. Google may provide an account identifier, email
+          address and verification status, and, when available, your name,
           profile picture URL, and Google Workspace domain. This information is
-          used to verify your identity and recognize your Secret Santa account.
-          The app does not request access to Gmail, Google Drive, contacts, or
-          calendars.
+          used to verify your identity and recognize your account. The app does
+          not request access to Gmail, Google Drive, contacts, or calendars.
         </p>
         <p className="mt-3">
-          Convex stores the link between your Google account identifier and
-          Secret Santa profile, together with authentication session data. Your
-          Google name may be used as the initial room display name; the app does
-          not copy your Google email address or picture into your room profile.
-          Google account data is used for authentication and account access, not
-          for advertising, sale to data brokers, or training AI models.
+          The four apps share a Convex authentication service that stores the
+          Google account link, name and session data. Games may use your account
+          name as a starting display name. Each game has separate room
+          memberships. Billezy uses the account to sync recent bills. Google
+          account data is used for authentication and account access, not for
+          advertising, sale to data brokers, or training AI models.
         </p>
         <p className="mt-3">
-          You can remove Secret Santa&apos;s access through your{" "}
+          You can revoke access through your{" "}
           <a href="https://myaccount.google.com/connections">
             Google Account connections
           </a>
@@ -97,8 +91,8 @@ export default function PrivacyPolicyPage() {
             Billezy stores bill groups, participant names and optional payment
             details, expenses, and repayment records. Anyone with a group link
             can view its information and edit expenses or repayment records. Its
-            recent-bill list stores group identifiers and names in this
-            browser&apos;s local storage; this is not a backup. Groups are
+            guest history is saved in this browser. Google sign-in syncs a
+            separate list of recent group links across devices. Groups are
             subject to the app&apos;s six-month expiry policy, and deleted
             expenses have app-specific trash controls.
           </li>

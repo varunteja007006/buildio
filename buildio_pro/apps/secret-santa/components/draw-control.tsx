@@ -165,7 +165,7 @@ export function DrawControl({
             <AlertDialogDescription>
               {confirmAction === "redraw"
                 ? "Redrawing replaces all assignments. Anyone who already bought a gift may get a different recipient."
-                : "Resetting clears all assignments and returns everyone to the lobby."}
+                : "Resetting clears all assignments, ends access to their private chats, and returns everyone to the lobby."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

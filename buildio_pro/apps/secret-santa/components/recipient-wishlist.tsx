@@ -3,7 +3,7 @@
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { Button } from "@workspace/ui/components/button";
-import { useQuery } from "convex/react";
+import { usePaginatedQuery } from "convex/react";
 import { Gift } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -18,10 +18,12 @@ export function RecipientWishlist({
   const roomCode = params?.roomCode ?? "";
   const { userToken } = useUserStore();
   const [open, setOpen] = useState(false);
-  const items = useQuery(
-    api.secretSanta.getWishlistOfRecipient,
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.santaWishlists.recipient,
     open && userToken ? { roomCode, userToken } : "skip",
+    { initialNumItems: 20 },
   );
+  const items = status === "LoadingFirstPage" ? undefined : results;
 
   useLinkPreviews(roomCode, userToken, items);
 
@@ -46,6 +48,12 @@ export function RecipientWishlist({
         title="Their letter to Santa"
         description="Gift ideas for your match. Their name stays hidden here."
         items={items}
+        loadingMore={status === "LoadingMore"}
+        loadMore={
+          status === "CanLoadMore" || status === "LoadingMore"
+            ? () => loadMore(20)
+            : undefined
+        }
       />
     </>
   );

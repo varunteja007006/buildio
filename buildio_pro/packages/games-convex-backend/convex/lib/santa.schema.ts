@@ -11,6 +11,9 @@ export const santaTables = {
     username: v.string(),
     user_token: v.string(),
     authProvider: v.optional(v.literal("google")),
+    mergedInto: v.optional(v.id("santa_guests")),
+    mergedAt: v.optional(v.number()),
+    lastGuestMergeAt: v.optional(v.number()),
     created_at: v.number(),
     last_active: v.optional(v.number()),
     ...guestProfileFields,
@@ -26,6 +29,7 @@ export const santaTables = {
     exchangeDate: v.optional(v.string()),
   })
     .index("by_room_code", ["room_code"])
+    .index("by_host", ["santaHostId"])
     .index("by_owner_and_created_at", ["ownerId", "created_at"]),
 
   santa_room_members: defineTable({
@@ -71,6 +75,8 @@ export const santaTables = {
     .index("by_room", ["room_id"])
     .index("by_room_and_santa", ["room_id", "santa_user_id"])
     .index("by_room_and_recipient", ["room_id", "recipient_user_id"])
+    .index("by_santa", ["santa_user_id"])
+    .index("by_recipient", ["recipient_user_id"])
     .index("by_created_at", ["created_at"]),
 
   santa_room_messages: defineTable({
@@ -92,5 +98,6 @@ export const santaTables = {
   })
     .index("by_room", ["room_id"])
     .index("by_room_and_owner", ["room_id", "owner_user_id"])
+    .index("by_owner", ["owner_user_id"])
     .index("by_created_at", ["created_at"]),
 };

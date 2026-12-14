@@ -24,6 +24,7 @@ export async function purgeBillRecordsBatch(
     "bill_expenses",
     "bill_payments",
     "bill_members",
+    "bill_recents",
   ] as const) {
     const records = await ctx.db
       .query(table)

@@ -1,3 +1,4 @@
+import { GoogleAccess } from "@workspace/game-ui/components/google-access";
 import type { Metadata } from "next";
 
 import { CreateGroupForm } from "@/components/create-group-form";
@@ -21,6 +22,7 @@ export default function Page() {
           </p>
         </div>
 
+        <GoogleAccess hint="Sign in to sync recent bills across devices, or start a split without an account." />
         <CreateGroupForm />
 
         <RecentGroups />

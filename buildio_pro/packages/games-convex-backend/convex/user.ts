@@ -2,6 +2,11 @@ import { ConvexError, v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
 import {
+  displayNameLimits,
+  guestEmoji,
+  guestProfileFields,
+} from "./lib/guestProfile.schema";
+import {
   findRoom,
   guestId,
   insertMembership,
@@ -9,13 +14,11 @@ import {
   roomApp,
   roomTables,
 } from "./lib/roomApp";
-import { guestEmoji, guestProfileFields } from "./lib/guestProfile.schema";
-import { SANTA_USER_NAME_LIMIT } from "./lib/santaLimits";
-import { getUserFromToken } from "./utils";
+import { gameProfile, getUserFromToken, googleAccount } from "./utils";
 
 function validateDisplayName(value: string, app: typeof roomApp.type) {
   const name = value.trim();
-  const limit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
+  const limit = displayNameLimits[app];
   if (!name || name.length > limit) {
     throw new ConvexError(`Enter a display name up to ${limit} characters.`);
   }
@@ -141,9 +144,10 @@ export const renameUser = mutation({
       throw new ConvexError("Your guest session has expired.");
     }
 
-    const name = validateDisplayName(args.name, args.app);
-    if (name !== user.username) {
-      await ctx.db.patch(user.id, { username: name });
+    if (args.name.trim() !== user.username) {
+      await ctx.db.patch(user.id, {
+        username: validateDisplayName(args.name, args.app),
+      });
     }
     return null;
   },
@@ -168,6 +172,27 @@ export const setUserRole = mutation({
     }
 
     await ctx.db.patch(user.id, { role: args.role });
+    return null;
+  },
+});
+
+export const ensureGoogleProfile = mutation({
+  args: { app: v.union(v.literal("poker"), v.literal("scribble")) },
+  returns: v.null(),
+  handler: async (ctx, { app }) => {
+    const account = await googleAccount(ctx);
+    if (!account) throw new ConvexError("Sign in with Google to continue.");
+    const table = roomTables[app].guests;
+    if (!(await gameProfile(ctx, table, account._id))) {
+      const now = Date.now();
+      await ctx.db.insert(table, {
+        accountId: account._id,
+        username: account.username,
+        user_token: crypto.randomUUID(),
+        created_at: now,
+        last_active: now,
+      });
+    }
     return null;
   },
 });

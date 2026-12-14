@@ -2,11 +2,12 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { SANTA_ROOM_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
+import { roomNameLimits } from "@workspace/games-convex-backend/convex/lib/roomApp";
 import { Button } from "@workspace/ui/components/button";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -31,7 +32,7 @@ export function CreateRoomForm({
   onSuccess?: () => void;
 }>) {
   const { app, basePath } = useRoomConfig();
-  const roomNameLimit = app === "santa" ? SANTA_ROOM_NAME_LIMIT : 100;
+  const roomNameLimit = roomNameLimits[app];
   const roomSchema = createRoomSchema.extend({
     roomName: createRoomSchema.shape.roomName.max(
       roomNameLimit,
@@ -97,10 +98,10 @@ export function CreateRoomForm({
                   {...field}
                 />
               </FormControl>
-              {app === "santa" && (
-                <p className="text-sm text-muted-foreground">
-                  Room names can be up to {SANTA_ROOM_NAME_LIMIT} characters.
-                </p>
+              {(app === "poker" || app === "santa") && (
+                <FormDescription>
+                  Room names can be up to {roomNameLimit} characters.
+                </FormDescription>
               )}
               <FormMessage />
             </FormItem>

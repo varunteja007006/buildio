@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { SANTA_USER_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
+import { displayNameLimits } from "@workspace/games-convex-backend/convex/lib/guestProfile.schema";
 import { Button } from "@workspace/ui/components/button";
 import {
   Form,
@@ -26,6 +26,7 @@ import { z } from "zod";
 import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 import { createUserSchema, displayNameSchema } from "../lib/validators";
+import { GoogleAccess } from "./google-access";
 import { RoleField } from "./role-field";
 
 type CreateUserSchema = z.infer<typeof createUserSchema>;
@@ -37,6 +38,7 @@ export function UserRegistration({
   delayMs = 0,
   askRole = false,
   joinOnRegister = true,
+  showGoogle = true,
 }: Readonly<{
   onSuccess?: () => void;
   className?: string;
@@ -48,6 +50,8 @@ export function UserRegistration({
   askRole?: boolean;
   /** Let an app handle room entry after creating the guest session. */
   joinOnRegister?: boolean;
+  /** Disable the inline Google option when the page renders it separately. */
+  showGoogle?: boolean;
 }>) {
   const rise = (delay: number, className?: string) =>
     animated
@@ -59,7 +63,7 @@ export function UserRegistration({
         ? { className }
         : {};
   const { app, basePath } = useRoomConfig();
-  const nameLimit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
+  const nameLimit = displayNameLimits[app];
   const { handleSetUserToken, userToken } = useUserStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -78,14 +82,12 @@ export function UserRegistration({
 
   const form = useForm<CreateUserSchema>({
     resolver: zodResolver(
-      app === "santa"
-        ? createUserSchema.extend({
-            name: displayNameSchema.max(
-              nameLimit,
-              `Name must be ${nameLimit} characters or fewer.`,
-            ),
-          })
-        : createUserSchema,
+      createUserSchema.extend({
+        name: displayNameSchema.max(
+          nameLimit,
+          `Display name must be ${nameLimit} characters or fewer.`,
+        ),
+      }),
     ),
     defaultValues: {
       name: "",
@@ -130,45 +132,53 @@ export function UserRegistration({
           "w-[calc(var(--container-sm)+2rem)] lg:w-[calc(var(--container-md)+2rem)]"
         }
       >
+        {showGoogle && app !== "santa" && !userToken && (
+          <div className="mb-4 grid gap-3">
+            <GoogleAccess hint="Use the same profile across devices." />
+            <p className="text-center text-sm text-muted-foreground">
+              Or continue as a guest
+            </p>
+          </div>
+        )}
         <FormField
           control={form.control}
           name="name"
           render={({ field }) => (
             <FormItem>
               <FormLabel {...rise(100, "text-primary")}>Username</FormLabel>
-              <FormControl>
-                <div
-                  {...rise(
-                    200,
-                    cn(
-                      "flex items-center gap-2 rounded-xl border p-1.5 shadow-xs transition-[color,box-shadow]",
-                      "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30",
-                      form.formState.errors.name
-                        ? "border-destructive ring-[3px] ring-destructive/20"
-                        : "border-input",
-                    ),
-                  )}
-                >
+              <div
+                {...rise(
+                  200,
+                  cn(
+                    "flex items-center gap-2 rounded-xl border p-1.5 shadow-xs transition-[color,box-shadow]",
+                    "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/30",
+                    form.formState.errors.name
+                      ? "border-destructive ring-[3px] ring-destructive/20"
+                      : "border-input",
+                  ),
+                )}
+              >
+                <FormControl>
                   <Input
                     placeholder="Eg: John Doe"
                     maxLength={nameLimit}
                     className="h-10 flex-1 border-0 bg-transparent shadow-none focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0"
                     {...field}
                   />
-                  <Button
-                    type="submit"
-                    aria-label="Continue as guest"
-                    size={"icon"}
-                    disabled={form.formState.isSubmitting}
-                    className="size-10 shrink-0 cursor-pointer rounded-lg"
-                  >
-                    <SendHorizontal />
-                  </Button>
-                </div>
-              </FormControl>
+                </FormControl>
+                <Button
+                  type="submit"
+                  aria-label="Continue as guest"
+                  size={"icon"}
+                  disabled={form.formState.isSubmitting}
+                  className="size-10 shrink-0 cursor-pointer rounded-lg"
+                >
+                  <SendHorizontal />
+                </Button>
+              </div>
               <FormDescription {...rise(300, "text-left")}>
-                {app === "santa"
-                  ? `Your public display name (up to ${SANTA_USER_NAME_LIMIT} characters).`
+                {nameLimit < 100
+                  ? `Your public display name (up to ${nameLimit} characters).`
                   : "This is your public display name."}
               </FormDescription>
               <FormMessage />

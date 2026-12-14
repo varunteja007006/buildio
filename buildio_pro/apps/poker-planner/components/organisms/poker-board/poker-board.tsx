@@ -163,7 +163,7 @@ export function PokerBoard() {
 
   return (
     <div className="w-full flex flex-col gap-4 md:flex-row px-4 py-2">
-      <div className="flex flex-col w-full gap-4">
+      <div className="flex min-w-0 flex-1 flex-col">
         <PokerBoardHeader
           roomName={room?.room_name}
           // muted={sounds.muted}
@@ -171,11 +171,11 @@ export function PokerBoard() {
         />
 
         <div
-          className="flex-1 flex flex-col items-center py-4 justify-center min-h-[40rem] gap-10 bg-card rounded-md shadow-lg border-gray-300 border animate-in fade-in slide-in-from-bottom duration-700 ease-out"
+          className="mt-4 flex flex-col items-center gap-4 rounded-md border border-border bg-card px-4 py-8 shadow-lg animate-in fade-in slide-in-from-bottom duration-700 ease-out sm:gap-6 sm:py-12"
           style={{ animationDelay: "250ms", animationFillMode: "backwards" }}
         >
           <div
-            className="animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
+            className="flex flex-col items-center animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
             style={{ animationDelay: "950ms", animationFillMode: "backwards" }}
           >
             <StartStopButton
@@ -188,15 +188,15 @@ export function PokerBoard() {
               }
               onClick={handleClick}
             />
-            {hasActiveStory && !isHost && (
-              <p className="mt-2 text-center text-sm text-muted-foreground">
-                The host reveals the votes.
-              </p>
-            )}
+            <p
+              className={`mt-2 text-center text-sm text-muted-foreground ${hasActiveStory && !isHost ? "" : "invisible"}`}
+            >
+              The host reveals the votes.
+            </p>
           </div>
 
           <div
-            className="animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
+            className="w-full animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
             style={{ animationDelay: "1070ms", animationFillMode: "backwards" }}
           >
             <PokerCards
@@ -207,25 +207,12 @@ export function PokerBoard() {
               // playBeep={sounds.playBeep}
             />
           </div>
+        </div>
 
-          <div
-            className="w-full min-w-0 max-w-4xl px-4 animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out motion-reduce:animate-none"
-            style={{ animationDelay: "1190ms", animationFillMode: "backwards" }}
-          >
-            <PokerResults key={storyId ?? roomCode} storyId={storyId} />
-          </div>
-        </div>
-        <div className="flex justify-center gap-4 text-xs text-muted-foreground">
-          <span>
-            <span aria-hidden="true">👑</span> Host
-          </span>
-          <span>
-            <span aria-hidden="true">👍</span> Voted
-          </span>
-        </div>
+        <PokerResults key={storyId ?? roomCode} storyId={storyId} />
       </div>
 
-      <div className="sm:w-xs">
+      <div className="w-full shrink-0 md:w-64 lg:w-72">
         <Participants
           storyId={storyId}
           ownerId={room?.ownerId}

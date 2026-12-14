@@ -1,12 +1,11 @@
 "use client";
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { SANTA_ROOM_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
+import { roomNameLimits } from "@workspace/games-convex-backend/convex/lib/roomApp";
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
 import { useMutation } from "convex/react";
-import { useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 
@@ -14,10 +13,12 @@ import { useJoinRoom } from "../hooks/use-join-room";
 import { useRoomConfig } from "../lib/room-config";
 import { useUserStore } from "../lib/store/user.store";
 import { createRoomSchema } from "../lib/validators";
+import { useRoomCreation } from "./room-creation-provider";
 
 export function JoinRoomForm() {
   const { app, basePath } = useRoomConfig();
-  const roomNameLimit = app === "santa" ? SANTA_ROOM_NAME_LIMIT : 100;
+  const roomNameLimit = roomNameLimits[app];
+  const showRoomNameHint = app === "poker" || app === "santa";
   const fallbackRoomNameSchema = createRoomSchema.shape.roomName.max(
     roomNameLimit,
     `Room name must be ${roomNameLimit} characters or fewer.`,
@@ -25,14 +26,21 @@ export function JoinRoomForm() {
   const { userToken } = useUserStore();
   const { joinRoom, isJoining } = useJoinRoom();
   const createRoomMutation = useMutation(api.rooms.createRoom);
-  const router = useRouter();
+  const creation = useRoomCreation();
+  const submitting = React.useRef(false);
 
   const roomCodeId = React.useId();
+  const roomHintId = `${roomCodeId}-hint`;
   const roomErrorId = `${roomCodeId}-error`;
   const [roomCode, setRoomCode] = React.useState("");
   const [roomNotFound, setRoomNotFound] = React.useState(false);
-  const [creating, setCreating] = React.useState(false);
-  const isBusy = isJoining || creating;
+  const roomDescription = [
+    showRoomNameHint ? roomHintId : null,
+    roomNotFound ? roomErrorId : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const isBusy = isJoining || creation?.isCreating || creation?.isOpening;
   const submitDisabled = !userToken || isBusy || !roomCode.trim();
 
   const handleRoomCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +61,7 @@ export function JoinRoomForm() {
       return;
     }
 
-    setCreating(true);
+    if (!creation?.beginCreation()) return;
     try {
       const result = await createRoomMutation({
         app,
@@ -62,8 +70,7 @@ export function JoinRoomForm() {
       });
 
       if (result.success) {
-        toast.success(result.message);
-        router.push(`/${basePath}/${result.roomCode}`);
+        creation.openCreatedRoom(`/${basePath}/${result.roomCode}`);
       } else {
         toast.error(result.message);
       }
@@ -71,21 +78,32 @@ export function JoinRoomForm() {
       toast.error("Failed to create room. Please try again.");
       console.error(error);
     } finally {
-      setCreating(false);
+      creation.finishCreation();
     }
   };
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitDisabled) return;
-
-    if (roomNotFound) {
-      await handleCreateRoom(userToken);
+    if (
+      !userToken ||
+      submitDisabled ||
+      submitting.current ||
+      creation?.isBlocked()
+    )
       return;
-    }
 
-    const result = await joinRoom(roomCode);
-    setRoomNotFound(result === "not-found");
+    submitting.current = true;
+    try {
+      if (roomNotFound) {
+        await handleCreateRoom(userToken);
+        return;
+      }
+
+      const result = await joinRoom(roomCode);
+      setRoomNotFound(result === "not-found");
+    } finally {
+      submitting.current = false;
+    }
   };
 
   return (
@@ -101,32 +119,34 @@ export function JoinRoomForm() {
         placeholder="Enter room code"
         value={roomCode}
         onChange={handleRoomCodeChange}
-        disabled={isBusy}
+        readOnly={Boolean(isBusy)}
         aria-invalid={roomNotFound || undefined}
-        aria-describedby={roomNotFound ? roomErrorId : undefined}
+        aria-describedby={roomDescription || undefined}
         maxLength={roomNameLimit}
         style={{ animationDelay: "100ms" }}
         className="animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
       />
-      {app === "santa" && (
-        <p className="text-sm text-muted-foreground">
+      {showRoomNameHint && (
+        <p id={roomHintId} className="text-sm text-muted-foreground">
           If no room matches, this becomes the new room name (up to{" "}
-          {SANTA_ROOM_NAME_LIMIT} characters).
+          {roomNameLimit} characters).
         </p>
       )}
       <Button
         type="submit"
-        disabled={submitDisabled}
+        disabled={Boolean(submitDisabled)}
         className="w-full cursor-pointer animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
         style={{ animationDelay: "200ms" }}
       >
-        {creating
-          ? "Creating..."
-          : isJoining
-            ? "Joining..."
-            : roomNotFound
-              ? "Create room"
-              : "Join"}
+        {creation?.isOpening
+          ? "Opening…"
+          : creation?.isCreating
+            ? "Creating..."
+            : isJoining
+              ? "Joining..."
+              : roomNotFound
+                ? "Create room"
+                : "Join"}
       </Button>
       {roomNotFound && (
         <p id={roomErrorId} role="alert" className="text-sm text-destructive">

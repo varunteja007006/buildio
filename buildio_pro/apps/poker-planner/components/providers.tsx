@@ -11,7 +11,8 @@ export function Providers({
   return (
     <NextThemesProvider
       attribute="class"
-      forcedTheme="light"
+      defaultTheme="system"
+      enableSystem
       storageKey="poker-planner-appearance"
       disableTransitionOnChange
       enableColorScheme

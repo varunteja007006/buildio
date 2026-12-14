@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { SANTA_USER_NAME_LIMIT } from "@workspace/games-convex-backend/convex/lib/santaLimits";
+import { displayNameLimits } from "@workspace/games-convex-backend/convex/lib/guestProfile.schema";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,7 +22,7 @@ export function useProfileAutosave(
   showRole: boolean,
 ) {
   const { app } = useRoomConfig();
-  const nameLimit = app === "santa" ? SANTA_USER_NAME_LIMIT : 100;
+  const nameLimit = displayNameLimits[app];
   const rename = useMutation(api.user.renameUser);
   const setEmoji = useMutation(api.user.setProfileEmoji);
   const setRole = useMutation(api.user.setUserRole);
@@ -68,16 +68,19 @@ export function useProfileAutosave(
 
   const save = useCallback(async () => {
     if (saving.current || composing || !dirty) return;
-    const parsed = displayNameSchema
-      .max(nameLimit, `Name must be ${nameLimit} characters or fewer.`)
-      .safeParse(draft.name);
-    if (!parsed.success) {
-      setError(
-        parsed.error.issues[0]?.message ?? "Enter a valid display name.",
-      );
-      return;
+    const name = draft.name.trim();
+    if (name !== saved.name) {
+      const parsed = displayNameSchema
+        .max(nameLimit, `Name must be ${nameLimit} characters or fewer.`)
+        .safeParse(name);
+      if (!parsed.success) {
+        setError(
+          parsed.error.issues[0]?.message ?? "Enter a valid display name.",
+        );
+        return;
+      }
     }
-    const snapshot = { ...draft, name: parsed.data };
+    const snapshot = { ...draft, name };
     saving.current = true;
     setStatus("saving");
     setError("");

@@ -152,7 +152,7 @@ export default function Home() {
               Create or join a room <ArrowRight className="size-4" />
             </Button>
             <p className="mt-3 text-sm text-muted-foreground">
-              Play as a guest. Just choose a display name to get started.
+              Play as a guest or sign in with Google.
             </p>
           </div>
           <div className="relative mx-auto w-full max-w-[34rem] lg:pr-2">

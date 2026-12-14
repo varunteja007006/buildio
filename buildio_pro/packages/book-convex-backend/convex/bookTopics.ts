@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
+import { requireGoogleUser } from "./auth";
 
 /** Name of the auto-created, non-deletable default topic. */
 const DEFAULT_TOPIC_NAME = "Second Brain";
@@ -21,6 +22,7 @@ export const list = query({
     }),
   ),
   handler: async (ctx) => {
+    await requireGoogleUser(ctx);
     const topics = await ctx.db
       .query("book_topics")
       .withIndex("by_created_at")
@@ -29,12 +31,10 @@ export const list = query({
     const sorted = [
       ...topics.filter((topic) => topic.is_default === true),
       ...topics.filter(
-        (topic) =>
-          topic.is_default !== true && topic.is_favorite === true,
+        (topic) => topic.is_default !== true && topic.is_favorite === true,
       ),
       ...topics.filter(
-        (topic) =>
-          topic.is_default !== true && topic.is_favorite !== true,
+        (topic) => topic.is_default !== true && topic.is_favorite !== true,
       ),
     ];
     return sorted.map((topic) => ({
@@ -52,6 +52,7 @@ export const create = mutation({
   args: { name: v.string() },
   returns: v.id("book_topics"),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const name = args.name.trim();
     if (name.length === 0) {
       throw new Error("Topic name cannot be empty");
@@ -78,6 +79,7 @@ export const ensureDefault = mutation({
   args: {},
   returns: v.id("book_topics"),
   handler: async (ctx) => {
+    await requireGoogleUser(ctx);
     const candidates = await ctx.db
       .query("book_topics")
       .withIndex("by_name", (q) => q.eq("name", DEFAULT_TOPIC_NAME))
@@ -111,6 +113,7 @@ export const remove = mutation({
   args: { id: v.id("book_topics") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const topic = await ctx.db.get(args.id);
     if (topic === null) {
       // Already gone; deleting is idempotent.
@@ -146,6 +149,7 @@ export const setFavorite = mutation({
   args: { id: v.id("book_topics"), favorite: v.boolean() },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const topic = await ctx.db.get(args.id);
     if (topic === null) {
       throw new Error("Topic not found");

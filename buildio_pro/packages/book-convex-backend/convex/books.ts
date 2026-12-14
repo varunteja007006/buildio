@@ -4,43 +4,13 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { mutation, query } from "./_generated/server";
+import { requireGoogleUser } from "./auth";
+import { pickChangedFields, validatedTitle } from "./bookFields";
 
-// Books are scoped to a topic; per-user scoping returns once the app
-// has sign-in set up.
-
-/** Longest allowed book title (after trimming). */
-const MAX_TITLE_LENGTH = 200;
+// All signed-in readers use the same topic collections.
 
 /** Upper bound of the scan for the case-insensitive duplicate-title check. */
 const MAX_BOOKS = 500;
-
-/** Validates and patches only the fields that actually changed. */
-function pickChangedFields(
-  book: Doc<"books">,
-  patch: Partial<Pick<Doc<"books">, "title" | "doc">>,
-): Partial<Pick<Doc<"books">, "title" | "doc">> {
-  const changed: Partial<Pick<Doc<"books">, "title" | "doc">> = {};
-  if (patch.title !== undefined && patch.title !== book.title) {
-    changed.title = patch.title;
-  }
-  if (patch.doc !== undefined && patch.doc !== book.doc) {
-    changed.doc = patch.doc;
-  }
-  return changed;
-}
-
-/** Validates a trimmed title, returning it or throwing a clean error. */
-function validatedTitle(title: string): string {
-  if (title.length === 0) {
-    throw new ConvexError("Book title cannot be empty");
-  }
-  if (title.length > MAX_TITLE_LENGTH) {
-    throw new ConvexError(
-      `Book title must be at most ${MAX_TITLE_LENGTH} characters`,
-    );
-  }
-  return title;
-}
 
 /** Page item shape shared by every book list query. */
 const bookItem = v.object({
@@ -85,6 +55,7 @@ export const list = query({
   },
   returns: paginatedBooks,
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const result = await ctx.db
       .query("books")
       .withIndex("by_topic_created", (q) => q.eq("topic_id", args.topicId))
@@ -109,6 +80,7 @@ export const get = query({
     isFavorite: v.boolean(),
   }),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const book = await requireBook(ctx, args.id);
     return {
       id: book._id,
@@ -129,6 +101,7 @@ export const create = mutation({
   },
   returns: v.id("books"),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const title = validatedTitle(args.title.trim());
 
     // A folder membership is optional; when present the folder must exist
@@ -175,6 +148,7 @@ export const listByFolder = query({
   },
   returns: paginatedBooks,
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const result = await ctx.db
       .query("books")
       .withIndex("by_folder_created", (q) => q.eq("folder_id", args.folderId))
@@ -193,6 +167,7 @@ export const listInFolder = query({
   args: { folderId: v.id("book_folders") },
   returns: v.array(bookItem),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const books = await ctx.db
       .query("books")
       .withIndex("by_folder_created", (q) => q.eq("folder_id", args.folderId))
@@ -211,6 +186,7 @@ export const update = mutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const book = await requireBook(ctx, args.id);
     const patch = pickChangedFields(book, {
       title:
@@ -231,6 +207,7 @@ export const remove = mutation({
   args: { id: v.id("books") },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const book = await ctx.db.get(args.id);
     if (book === null) {
       // Already gone; deleting is idempotent.
@@ -246,6 +223,7 @@ export const setFavorite = mutation({
   args: { id: v.id("books"), favorite: v.boolean() },
   returns: v.null(),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const book = await requireBook(ctx, args.id);
     if (book.is_favorite !== args.favorite) {
       await ctx.db.patch(book._id, { is_favorite: args.favorite });
@@ -262,6 +240,7 @@ export const counts = query({
     favorites: v.number(),
   }),
   handler: async (ctx, args) => {
+    await requireGoogleUser(ctx);
     const books = await ctx.db
       .query("books")
       .withIndex("by_topic_created", (q) => q.eq("topic_id", args.topicId))
@@ -282,6 +261,7 @@ export const listFavorites = query({
   args: {},
   returns: v.array(bookItem),
   handler: async (ctx) => {
+    await requireGoogleUser(ctx);
     const books = await ctx.db
       .query("books")
       .withIndex("by_created")

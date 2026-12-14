@@ -4,7 +4,7 @@ import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
 import { Button } from "@workspace/ui/components/button";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import React, { useEffect } from "react";
 import { toast } from "sonner";
@@ -43,10 +43,22 @@ export function GroupView({ groupId }: { groupId: string }) {
       paymentDetails,
     });
 
+  const { isAuthenticated, isLoading } = useConvexAuth();
+  const remember = useMutation(api.billRecents.remember);
+  const groupName = group?.name;
+  const missing = group === null;
   useEffect(() => {
-    if (group === null) forgetGroup(groupId);
-    else if (group) rememberGroup({ groupId, name: group.name });
-  }, [group, groupId]);
+    if (isLoading) return;
+    if (missing) {
+      if (!isAuthenticated) forgetGroup(groupId);
+    } else if (groupName !== undefined) {
+      if (isAuthenticated) {
+        void remember({ groupId: groupId as Id<"bill_groups"> }).catch(() =>
+          toast.error("Could not sync this bill to your recent bills."),
+        );
+      } else rememberGroup({ groupId, name: groupName });
+    }
+  }, [groupName, missing, groupId, isAuthenticated, isLoading, remember]);
 
   if (group === undefined) {
     return (

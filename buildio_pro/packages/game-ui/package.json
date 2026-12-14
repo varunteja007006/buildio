@@ -8,6 +8,7 @@
     "clean": "git clean -xdf .cache .turbo dist node_modules"
   },
   "dependencies": {
+    "@convex-dev/auth": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@workspace/games-convex-backend": "workspace:*",
     "@workspace/ui": "workspace:*",

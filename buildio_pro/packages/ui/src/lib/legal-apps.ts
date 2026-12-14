@@ -7,17 +7,18 @@ export type LegalApp = {
   retention: string;
   services: string;
   terms: string;
-  google?: boolean;
+  google?: boolean | "games";
 };
 
 export const LEGAL_APPS = {
   "poker-planner": {
     name: "Poker Planner",
+    google: "games",
     purpose:
       "Poker Planner helps teams estimate work together using planning poker rooms and votes.",
-    data: "We process guest display names, room identifiers, participants, stories, estimation votes, and room activity to run shared planning sessions.",
+    data: "We process display names, room identifiers, participants, stories, estimation votes, and room activity to run shared planning sessions.",
     storage:
-      "Guest identity and display preferences are saved in your browser. Room and voting data are stored in Convex. No Google sign-in is currently implemented in this app.",
+      "Guest identity and display preferences are saved in your browser. Room and voting data are stored in Convex. Optional Google sign-in creates a separate profile so you can reopen your rooms on other devices. Guest rooms stay with the guest profile.",
     sharing:
       "Other participants can see the room information and revealed estimates. Keep room links private and avoid putting confidential work details in a room.",
     retention:
@@ -29,11 +30,12 @@ export const LEGAL_APPS = {
   },
   scribble: {
     name: "Scribble",
+    google: "games",
     purpose:
       "Scribble is a multiplayer drawing and guessing game with shared rooms, rounds, and chat.",
-    data: "We process guest display names, room membership, drawings, guesses, chat messages, scores, and game activity to run the game.",
+    data: "We process display names, room membership, drawings, guesses, chat messages, scores, and game activity to run the game.",
     storage:
-      "Guest identity and appearance preferences are stored in your browser. Room and game data are stored in Convex. No Google sign-in is currently implemented in this app.",
+      "Guest identity and appearance preferences are stored in your browser. Room and game data are stored in Convex. Optional Google sign-in creates a separate profile so you can reopen your rooms on other devices. Guest rooms stay with the guest profile.",
     sharing:
       "Drawings, guesses, display names, scores, and messages are visible to other people in the room according to the game rules. Room links can be forwarded by participants.",
     retention:
@@ -45,15 +47,16 @@ export const LEGAL_APPS = {
   },
   billezy: {
     name: "Billezy",
+    google: "games",
     purpose:
       "Billezy helps groups record shared expenses, calculate balances, and track repayments.",
     data: "We process bill groups, participant names, optional payment details, expenses, amounts, splits, and repayment records to calculate group balances.",
     storage:
-      "Group records are stored in Convex. Your recent group identifiers and names are saved in browser local storage. No Google sign-in is currently implemented in this app.",
+      "Group records are stored in Convex. Guest history saves group identifiers and names in this browser. Google sign-in saves a separate list of recently opened group links and viewing times in Convex for access across devices.",
     sharing:
       "Anyone with a group link can view group information and edit expenses or repayment records. Only enter payment details that you are comfortable sharing with everyone who may receive the link.",
     retention:
-      "Groups are subject to the app's six-month expiry policy. Deleted expenses have app-specific trash controls. The recent-group list is local to your browser and is not a backup; clearing it does not delete the group.",
+      "Groups are subject to the app's six-month expiry policy. Deleted expenses have app-specific trash controls. Removing a link from either recent list leaves the group intact. Synced links are removed when the group is deleted.",
     services:
       "Convex stores group and expense records; the website hosting provider delivers the app and may process technical request logs.",
     terms:
@@ -77,11 +80,12 @@ export const LEGAL_APPS = {
   },
   book: {
     name: "Book",
+    google: true,
     purpose:
       "Book is a reading and note workspace for organizing books, topics, folders, favourites, and rich-text notes.",
-    data: "We process book information, note content, topics, folders, favourites, and any account details submitted through the email/password authentication service.",
+    data: "We process book information, note content, topics, folders, favourites, and Google account details needed to sign in.",
     storage:
-      "Workspace data and the email/password authentication service use Convex. Browser storage remembers selections and appearance. Google sign-in is not currently configured.",
+      "Google sign-in is required to open the shared library. Convex stores workspace and authentication data. Browser storage remembers selections and appearance.",
     sharing:
       "The current workspace includes shared backend collections and must not be treated as a private per-user vault. Do not store sensitive or confidential notes. Other users of the deployment may access shared workspace content.",
     retention:

@@ -9,7 +9,7 @@ import { api } from "../../../packages/games-convex-backend/convex/_generated/ap
 const url = process.env.SECRET_SANTA_TEST_CONVEX_URL;
 
 test(
-  "Santa names and wishlists enforce limits without changing other apps",
+  "Santa names and wishlists enforce limits",
   {
     skip:
       !url && "Set SECRET_SANTA_TEST_CONVEX_URL to a local Convex deployment",
@@ -70,17 +70,55 @@ test(
       (await client.query(api.secretSanta.getMyWishlist, args)).length,
       15,
     );
+  },
+);
 
-    const poker = await client.mutation(api.user.createUser, {
+test(
+  "Poker room names use the same 20-character limit as Santa",
+  {
+    skip:
+      !url && "Set SECRET_SANTA_TEST_CONVEX_URL to a local Convex deployment",
+  },
+  async () => {
+    const target = new URL(url);
+    assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(target.hostname));
+    const client = new ConvexHttpClient(target.origin);
+    const owner = await client.mutation(api.user.createUser, {
       app: "poker",
-      name: "a".repeat(100),
+      name: "Room owner",
     });
-    assert.equal(poker.success, true);
-    const pokerRoom = await client.mutation(api.rooms.createRoom, {
+    const createRoom = (roomName) =>
+      client.mutation(api.rooms.createRoom, {
+        app: "poker",
+        userToken: owner.token,
+        roomName,
+      });
+
+    assert.deepEqual(await createRoom("a".repeat(21)), {
+      success: false,
+      message: "Enter a room name up to 20 characters.",
+    });
+    const roomName = "a".repeat(20);
+    const { roomCode } = await createRoom(` ${roomName} `);
+    assert.match(roomCode, /^[A-Z0-9]{6}$/);
+    const { rooms } = await client.query(api.rooms.getUserRooms, {
       app: "poker",
-      userToken: poker.token,
-      roomName: "a".repeat(100),
+      userToken: owner.token,
     });
-    assert.equal(pokerRoom.success, true);
+    assert.deepEqual(
+      rooms.map((room) => room.room_name),
+      [roomName],
+    );
+
+    const teammate = await client.mutation(api.user.createUser, {
+      app: "poker",
+      name: "Teammate",
+    });
+    const joined = await client.mutation(api.rooms.joinRoom, {
+      app: "poker",
+      userToken: teammate.token,
+      roomCode,
+    });
+    assert.equal(joined.success, true);
   },
 );

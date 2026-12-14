@@ -17,8 +17,10 @@ import { Check, LoaderCircle, Save } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 
 import { useProfileAutosave } from "../hooks/use-profile-autosave";
+import { useRoomConfig } from "../lib/room-config";
 import { useUserStore, type User } from "../lib/store/user.store";
 import { useClickEffect } from "./click-effect-provider";
+import { GoogleAccess } from "./google-access";
 import { ProfileForm } from "./profile-form";
 import { ClickEffectPreference } from "./profile-preferences";
 
@@ -49,6 +51,7 @@ function UserProfileCard({
   appearance,
   avatarVariant = "default",
 }: UserCardProps & { user: Extract<User, { success: true }>; token: string }) {
+  const { app } = useRoomConfig();
   const { enabled: clickEffectsAvailable } = useClickEffect();
   const [section, setSection] = useState<(typeof SECTIONS)[number]>("Profile");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -133,6 +136,17 @@ function UserProfileCard({
             className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
           >
             <section hidden={activeSection !== "Profile"}>
+              {app !== "santa" && (
+                <div className="mb-4">
+                  {token === "convex-auth" ? (
+                    <p className="text-sm text-muted-foreground">
+                      Signed in with Google
+                    </p>
+                  ) : (
+                    <GoogleAccess hint="Google uses a separate profile. Sign out to return to your guest rooms." />
+                  )}
+                </div>
+              )}
               <ProfileForm
                 id={formId}
                 profile={profile}

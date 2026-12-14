@@ -96,7 +96,7 @@ test("retention uses six calendar months with UTC month-end and leap-year clampi
 
 test("cleanup batches include trash and undone payments, leave other groups alone, and are retry-safe", async () => {
   const tables = Object.fromEntries([
-    ["bill_expenses", 205], ["bill_payments", 110], ["bill_members", 50],
+    ["bill_expenses", 205], ["bill_payments", 110], ["bill_members", 50], ["bill_recents", 5],
   ].map(([table, count]) => [table, [
     ...Array.from({ length: count }, (_, i) => ({
       _id: `${table}${i}`, groupId: "target", deleted_at: i, voided_at: i,
@@ -130,13 +130,13 @@ test("cleanup batches include trash and undone payments, leave other groups alon
     assert.ok(deleted - before <= 100);
     assert.ok(++rounds < 10);
   }
-  assert.equal(deleted, 365);
+  assert.equal(deleted, 370);
   for (const rows of Object.values(tables)) {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].groupId, "other");
   }
   assert.equal(await purgeBillRecordsBatch(ctx, "target"), true);
-  assert.equal(deleted, 365);
+  assert.equal(deleted, 370);
 });
 
 test("offline HTML escapes user content and preserves every record and exact cent value", () => {

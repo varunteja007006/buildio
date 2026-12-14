@@ -1,12 +1,20 @@
-import { PageTransition } from "@workspace/ui/components/animate-ui/components/page-transition";
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
+import { Ubuntu } from "next/font/google";
+import Image from "next/image";
 
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
+
+const ubuntu = Ubuntu({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
+  variable: "--font-ubuntu",
+});
 
 const title = "Poker Planner";
 const description =
@@ -50,19 +58,31 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`font-sans antialiased`}>
+    <html lang="en" className={ubuntu.variable} suppressHydrationWarning>
+      <body className="font-sans antialiased">
         <Providers>
-          <main className="min-h-screen bg-secondary">
+          <main className="poker-page-frame min-h-screen">
             <div className="p-2 md:p-4">
-              <section className="sm:min-h-[calc(100svh-5rem)] min-h-[calc(100svh-3rem)] rounded-lg border border-border bg-background p-2 md:py-6 md:px-4">
+              <section className="poker-page-surface relative isolate min-h-[calc(100svh-3rem)] rounded-2xl border p-2 pb-[max(6rem,37vw)] shadow-sm sm:min-h-[calc(100svh-5rem)] md:rounded-3xl md:px-4 md:pt-5">
                 <Navbar />
-                <PageTransition effect="stack">{children}</PageTransition>
+                {children}
+                <div
+                  aria-hidden="true"
+                  className="poker-table-bottom pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[inherit]"
+                >
+                  <Image
+                    src="/images/poker-table-border.webp"
+                    alt=""
+                    width={1448}
+                    height={672}
+                    sizes="(min-width: 768px) calc(100vw - 34px), calc(100vw - 18px)"
+                  />
+                </div>
               </section>
             </div>
           </main>
-          <div className="pt-0 pb-4 px-2 md:pb-8 md:pt-0 md:px-4 bg-secondary">
-            <div className="bg-background py-5 rounded-lg border border-border">
+          <div className="poker-footer-frame px-2 pb-4 md:px-4 md:pb-8">
+            <div className="poker-footer-surface rounded-2xl border shadow-sm md:rounded-3xl">
               <Footer />
             </div>
           </div>

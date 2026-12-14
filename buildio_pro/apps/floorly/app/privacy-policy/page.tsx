@@ -11,10 +11,9 @@ export default function PrivacyPage() {
         <h2>Accounts and office activity</h2>
         <p>
           Connected offices use Convex for authentication, memberships, display
-          names, avatar colors, positions, presence, and chat. Google sign-in
-          shares account identifiers and profile information with the
-          authentication service. Username/password authentication is also
-          available as a separate account.
+          names, avatar colors, positions, presence, and chat. Google sign-in is
+          the only account method and shares account identifiers and profile
+          information with the authentication service.
         </p>
       </section>
       <section>
@@ -50,11 +49,10 @@ export default function PrivacyPage() {
       <section>
         <h2>Service providers</h2>
         <p>
-          A hosted installation uses its frontend host, Convex, Google when
-          selected, and LiveKit for their respective functions. Those services
-          may process connection information and operational logs under their
-          own policies. This version adds no advertising or analytics
-          integration.
+          A hosted installation uses its frontend host, Convex, Google, and
+          LiveKit for their respective functions. Those services may process
+          connection information and operational logs under their own policies.
+          This version adds no advertising or analytics integration.
         </p>
       </section>
     </PolicyPage>

@@ -55,9 +55,9 @@ export function AppLegalPage({
                 authenticated access.
               </p>
               <p>
-                Account links, profile fields, sessions, and OAuth tokens
-                returned by Google are stored by the authentication service in
-                the app database.{" "}
+                {app.google === "games"
+                  ? "Poker Planner, Scribble, Billezy and Secret Santa share a Convex authentication service. It stores the Google account link, profile name and session data. Each app keeps its own browser session. "
+                  : "Account links, profile fields, sessions, and OAuth tokens returned by Google are stored by the authentication service in the app database. "}
                 {appId === "expense-tracker" &&
                   "Expense Tracker requests offline access, which can include a refresh token. "}
                 We do not request Gmail, Drive, contacts, or calendar access.

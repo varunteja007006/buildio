@@ -7,10 +7,13 @@ export const pokerTables = {
   poker_guests: defineTable({
     username: v.string(),
     user_token: v.string(),
+    accountId: v.optional(v.id("santa_guests")),
     created_at: v.number(),
     last_active: v.optional(v.number()),
     ...guestProfileFields,
-  }).index("by_user_token", ["user_token"]),
+  })
+    .index("by_user_token", ["user_token"])
+    .index("by_accountId", ["accountId"]),
 
   poker_rooms: defineTable({
     room_name: v.string(),

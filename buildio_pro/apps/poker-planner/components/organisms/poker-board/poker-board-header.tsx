@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
 import { shareLink } from "@workspace/ui/lib/share";
-import { Copy, Menu /*, Volume2, VolumeX */ } from "lucide-react";
+import { ArrowLeft, Copy, Menu } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
@@ -22,18 +22,52 @@ export function PokerBoardHeader({
   // muted: boolean;
   // onToggleMuted: () => void;
 }) {
-  const params = useParams();
+  const params = useParams<{ roomCode: string }>();
   const roomCode = params?.roomCode ?? "";
+  const title = roomName || "Poker room";
+
+  const copyRoomCode = async () => {
+    try {
+      await navigator.clipboard.writeText(roomCode);
+      toast.success("Copied to clipboard");
+    } catch (error) {
+      toast.error("Failed to copy");
+      console.error("Failed to copy: ", error);
+    }
+  };
+
+  const shareRoom = async () => {
+    try {
+      const result = await shareLink(window.location.href, roomName);
+      if (result === "copied") toast.success("Share link copied");
+    } catch (error) {
+      toast.error("Could not share or copy the link");
+      console.error("Failed to share: ", error);
+    }
+  };
 
   return (
-    <div className="w-full flex justify-between gap-2 items-center">
-      <div
-        className="flex flex-row items-center gap-4 animate-in fade-in slide-in-from-right-8 duration-500 ease-out"
-        style={{ animationDelay: "0ms", animationFillMode: "backwards" }}
-      >
-        <p className="font-bold text-lg text-primary underline underline-offset-8">
-          {roomName}
-        </p>
+    <header className="poker-room-panel flex w-full min-w-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-4 shadow-sm sm:px-5">
+      <div className="min-w-0 flex-1 sm:basis-48">
+        <nav
+          aria-label="Breadcrumb"
+          className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-background/70 px-2.5 py-1 text-xs text-muted-foreground"
+        >
+          <Link
+            href="/room"
+            className="inline-flex shrink-0 items-center gap-1 rounded hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <ArrowLeft aria-hidden="true" className="size-3.5" />
+            Rooms
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" className="truncate">
+            {title}
+          </span>
+        </nav>
+        <h1 className="mt-2 min-w-0 wrap-anywhere text-xl leading-tight font-bold tracking-tight text-card-foreground sm:text-2xl">
+          {title}
+        </h1>
       </div>
       {/* Sound toggle temporarily disabled.
       <Button
@@ -47,71 +81,43 @@ export function PokerBoardHeader({
         {muted ? <VolumeX /> : <Volume2 />}
       </Button>
       */}
-      <div
-        className="hidden flex-row items-center justify-end gap-2 sm:flex animate-in fade-in slide-in-from-right-8 duration-500 ease-out"
-        style={{ animationDelay: "70ms", animationFillMode: "backwards" }}
-      >
-        <Link href={"/room"}>
-          <Button variant={"destructive"} className="cursor-pointer">
-            Leave Room
-          </Button>
-        </Link>
-        <CopyBtn text={roomCode as string} disableTooltip>
-          <Copy className="mr-0 sm:mr-2" />
-          <span className="hidden sm:inline-block">Copy Room Code</span>
+
+      <div className="hidden max-w-full flex-wrap items-center justify-end gap-2 sm:flex">
+        <CopyBtn variant="outline" text={roomCode} disableTooltip>
+          <Copy aria-hidden="true" />
+          <span>Copy Room Code</span>
         </CopyBtn>
-        <ShareBtn size="icon-sm" variant="outline" />
+        <ShareBtn size="default" variant="outline">
+          Share
+        </ShareBtn>
+        <Button
+          variant="outline"
+          className="cursor-pointer"
+          render={<Link href="/room" />}
+          nativeButton={false}
+        >
+          Leave Room
+        </Button>
       </div>
-      <div
-        className="sm:hidden animate-in fade-in slide-in-from-right-8 duration-500 ease-out"
-        style={{ animationDelay: "70ms", animationFillMode: "backwards" }}
-      >
+
+      <div className="sm:hidden">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
-              <Button
-                variant="outline"
-                size="icon-sm"
-                aria-label="Room actions"
-              >
+              <Button variant="outline" size="icon" aria-label="Room actions">
                 <Menu />
               </Button>
             }
           />
           <DropdownMenuContent align="end">
-            <DropdownMenuItem render={<Link href="/room">Leave Room</Link>} />
-            <DropdownMenuItem
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(roomCode as string);
-                  toast.success("Copied to clipboard");
-                } catch (error) {
-                  toast.error("Failed to copy");
-                  console.error("Failed to copy: ", error);
-                }
-              }}
-            >
+            <DropdownMenuItem onClick={copyRoomCode}>
               Copy Room Code
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={async () => {
-                try {
-                  const result = await shareLink(
-                    window.location.href,
-                    roomName,
-                  );
-                  if (result === "copied") toast.success("Share link copied");
-                } catch (error) {
-                  toast.error("Could not share or copy the link");
-                  console.error("Failed to share: ", error);
-                }
-              }}
-            >
-              Share
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={shareRoom}>Share</DropdownMenuItem>
+            <DropdownMenuItem render={<Link href="/room">Leave Room</Link>} />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-    </div>
+    </header>
   );
 }

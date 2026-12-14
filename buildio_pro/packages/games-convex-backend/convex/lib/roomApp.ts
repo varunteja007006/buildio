@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { SANTA_ROOM_NAME_LIMIT } from "./santaLimits";
 
 export const roomApp = v.union(
   v.literal("poker"),
@@ -10,6 +11,12 @@ export const roomApp = v.union(
   v.literal("santa"),
 );
 export type RoomApp = typeof roomApp.type;
+
+export const roomNameLimits = {
+  poker: 20,
+  scribble: 100,
+  santa: SANTA_ROOM_NAME_LIMIT,
+} satisfies Record<RoomApp, number>;
 
 export const roomTables = {
   poker: {

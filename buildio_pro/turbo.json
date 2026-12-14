@@ -4,6 +4,7 @@
   "tasks": {
     "test": {
       "cache": false,
+      "passThroughEnv": ["SECRET_SANTA_TEST_CONVEX_ADMIN_KEY"],
       "env": [
         "BILLEZY_TEST_CONVEX_URL",
         "HOUSIE_TEST_CONVEX_URL",

@@ -1,37 +1,56 @@
 import { createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
-import { components } from "./_generated/api";
-import { DataModel } from "./_generated/dataModel";
-import { env, query } from "./_generated/server";
-import { v } from "convex/values";
 import { betterAuth } from "better-auth/minimal";
-import authConfig from "./auth.config";
+import { ConvexError, v } from "convex/values";
 
-// Declared as a typed app env var in convex.config.ts; set on the deployment
-// with `npx convex env set SITE_URL=...`.
-const siteUrl = env.SITE_URL;
+import { components } from "./_generated/api";
+import type { DataModel } from "./_generated/dataModel";
+import { env, query, type QueryCtx } from "./_generated/server";
+import authConfig from "./auth.config";
 
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
-export const createAuth = (ctx: GenericCtx<DataModel>) => {
-  return betterAuth({
-    baseURL: siteUrl,
+const google =
+  env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+    ? { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }
+    : undefined;
+
+export const googleEnabled = query({
+  args: {},
+  returns: v.boolean(),
+  handler: () => Boolean(google),
+});
+
+export const createAuth = (ctx: GenericCtx<DataModel>) =>
+  betterAuth({
+    baseURL: env.SITE_URL,
     database: authComponent.adapter(ctx),
-    emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: false,
-    },
+    emailAndPassword: { enabled: false },
+    socialProviders: google ? { google } : {},
     plugins: [convex({ authConfig })],
   });
-};
 
-/** Returns the authenticated user's document, throwing when unauthenticated. */
+// Existing password-only sessions must not grant access to the shared library.
+async function googleUser(ctx: QueryCtx) {
+  const user = await authComponent.safeGetAuthUser(ctx);
+  if (!user) return null;
+  const account = await ctx.runQuery(components.betterAuth.adapter.findOne, {
+    model: "account",
+    where: [
+      { field: "userId", value: user._id },
+      { field: "providerId", value: "google" },
+    ],
+  });
+  return account ? { name: user.name, email: user.email } : null;
+}
+
+export async function requireGoogleUser(ctx: QueryCtx) {
+  if (!(await googleUser(ctx)))
+    throw new ConvexError("Sign in with Google to open Book.");
+}
+
 export const getCurrentUser = query({
   args: {},
-  // The Better Auth user table lives inside the component (non-local
-  // install), so its document shape is dynamic from this backend's view.
-  returns: v.any(),
-  handler: async (ctx) => {
-    return authComponent.getAuthUser(ctx);
-  },
+  returns: v.union(v.null(), v.object({ name: v.string(), email: v.string() })),
+  handler: googleUser,
 });

@@ -14,6 +14,7 @@
   "dependencies": {
     "@convex-dev/auth": "catalog:",
     "@workspace/floorly-convex-backend": "workspace:*",
+    "@workspace/theme": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
     "livekit-client": "2.26.3",

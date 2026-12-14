@@ -28,7 +28,9 @@ export default function PrivacyPolicyPage() {
           and a profile name, with optional emoji and role preferences. If you
           choose Google sign-in, the service receives basic Google profile
           information, including your name and email address, to create and
-          recognize your account. Guest and Google profiles are separate.
+          recognize your account. If you choose to save a guest profile with
+          Google, your rooms, wishlists and eligible draw history become
+          available through the Google account you confirm.
         </p>
         <p className="mt-3">
           Room information can include room settings, participant profiles,
@@ -87,6 +89,10 @@ export default function PrivacyPolicyPage() {
           associate your activity with the right profile.
         </p>
         <p className="mt-3">
+          Saving a guest profile with Google also uses temporary session storage
+          in that browser to resume setup after you sign in.
+        </p>
+        <p className="mt-3">
           The website is hosted through Netlify and account and room data are
           handled by Convex. Google is used only for sign-in; Secret Santa does
           not request access to Gmail or Google Drive.
@@ -115,9 +121,10 @@ export default function PrivacyPolicyPage() {
       <section>
         <h2>Retention and deletion requests</h2>
         <p>
-          Signing out removes the browser&apos;s guest credential, but does not
-          delete the guest or Google profile or associated room data. There is
-          no in-app account or whole-room deletion control. To request review of
+          Signing out as a guest clears the browser&apos;s guest credential.
+          Signing out of Google ends the Google session. When you save a guest
+          profile with Google, Secret Santa retires the original guest
+          credential and keeps a record of the merge. To request review of
           account or room data removal, email the project maintainer at{" "}
           <a href="mailto:varunteja007006@gmail.com">
             varunteja007006@gmail.com

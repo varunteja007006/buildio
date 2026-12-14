@@ -1,7 +1,6 @@
-import { Button } from "@workspace/ui/components/button";
 import { MoreAppsFooter } from "@workspace/ui/components/more-apps";
-import Link from "next/link";
 
+import { LibraryAccess } from "@/components/library-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Page() {
@@ -17,11 +16,7 @@ export default function Page() {
           workspace. This deployment uses shared collections; keep confidential
           material elsewhere.
         </p>
-        <Button
-          size="lg"
-          nativeButton={false}
-          render={<Link href="/home">Open my library</Link>}
-        />
+        <LibraryAccess />
       </main>
       <MoreAppsFooter current="book" />
     </div>

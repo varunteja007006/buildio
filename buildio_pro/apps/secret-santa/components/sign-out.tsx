@@ -29,9 +29,12 @@ export function SignOut() {
   const signOutUser = async () => {
     setPending(true);
     try {
-      if (!isGuest) await signOut();
-      handleSetUserToken?.("");
-      localStorage.removeItem("userToken");
+      if (isGuest) {
+        handleSetUserToken?.("");
+        localStorage.removeItem("userToken");
+      } else {
+        await signOut();
+      }
       router.replace("/");
       router.refresh();
     } catch {
@@ -61,7 +64,7 @@ export function SignOut() {
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isGuest
-              ? "Guest access is stored in this browser. Clearing it means you may lose access to rooms joined with this guest profile."
+              ? "Guest access is stored in this browser. Save your account with Google first if you want to keep access to your rooms."
               : "You can sign in again with Google to access your profile."}
           </AlertDialogDescription>
         </AlertDialogHeader>

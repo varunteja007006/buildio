@@ -67,9 +67,8 @@ CONVEX_TMPDIR="$PWD/packages/floorly-convex-backend/node_modules/.cache/convex-t
   pnpm --filter=@workspace/floorly-convex-backend exec convex dev --once
 ```
 
-Google is the primary login. Optional username/password accounts are separate
-identities with separate office membership; there is no automatic email linking.
-Password recovery is outside this first version.
+Google is the only sign-in method. Existing username/password auth component
+storage remains mounted but is no longer exposed through the app.
 
 ## How it works
 

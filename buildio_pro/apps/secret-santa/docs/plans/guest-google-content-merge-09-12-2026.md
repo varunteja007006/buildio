@@ -1,12 +1,12 @@
 ---
-model: gpt-6.1-sol
-last-updated: 09-12-2026
+model: gpt-6.2-sol
+last-updated: 14-12-2026
 user: varunteja
 ---
 
 # Keep guest content when registering with Google
 
-Status: preparing. Planning only; no application changes or deployments.
+Status: ongoing. The merge is implemented and exercised on a local Convex deployment. Real Google OAuth verification and production release are pending.
 
 ## Agreed behavior
 
@@ -15,13 +15,13 @@ Status: preparing. Planning only; no application changes or deployments.
 - If both profiles belong to the same drawn room, pause the entire merge. Preserve both profiles until the host explicitly resets every affected draw, then let the user retry.
 - Never reset a draw, delete wishlist items, or partially transfer content as a side effect of registration.
 
-## Current implementation
+## Original behavior
 
 - `convex/auth.ts` uses Convex Auth with `usersTable: "santa_guests"`; `santaUsers.createUser` always inserts a separate Google profile.
 - Guest authentication uses `localStorage.userToken`. Google authentication takes priority in `components/providers.tsx` and the shared user store.
 - `convex/utils.ts:getUserFromToken` is the authorization boundary for rooms, wishlists, chat, profile changes and presence. It already refuses guest-token access to Google profiles.
 - Rooms, memberships, wishlists and assignments reference `santa_guests` IDs. Chat messages reference assignment IDs, so retaining assignment documents retains their messages and reactions.
-- Wishlists currently cap additions AND reads at 20 items. Combining two lists without changing reads would hide items.
+- Wishlists capped additions at 15 items and reads at 20 items so older lists remained visible. Combining lists can exceed both limits.
 - Installed versions inspected: `@convex-dev/auth` 2.1.0 and `convex` 1.50.0. The Google setup/callback signatures provide no guest-token argument or ready-made guest merge operation. Keep OAuth intact and merge after verified Google sign-in.
 
 ## Account and content rules
@@ -35,7 +35,7 @@ Use the authenticated Google profile as the destination ID, for both new and exi
 | Both profiles in the same drawn room     | Return the blocking rooms; write nothing. Host resets are separate, explicitly confirmed actions affecting the whole room. Resetting invalidates the old draw and access to its assignment chats; explain that cost before the host acts. |
 | Only one profile belongs to a drawn room | Replace guest references in both sides of assignments where needed. Keep assignment IDs, recipient relationships, draw time, reveal approvals and chat counters unchanged. Do not redraw.                                                 |
 | Ownership and host roles                 | Transfer each guest-held role to Google. Preserve a third person's host role; do not infer host from owner when `santaHostId` is explicit.                                                                                                |
-| Combined wishlist exceeds 20             | Preserve every record and paginate all wishlist views. Keep the 20-item limit for new additions; allow reading, editing and removing imported overflow. Never truncate the merged list.                                                   |
+| Combined wishlist exceeds 15             | Preserve every record and paginate all wishlist views. Keep the current 15-item limit for new additions and allow reading, editing and removing imported overflow.                                                                        |
 | Scheduled lobby draw                     | Keep the schedule if the resulting membership is valid. If deduplication would leave fewer than two participants, block until the host cancels/reschedules or another participant joins. Recheck inside the merge transaction.            |
 | Profile appearance                       | For an empty Google profile, preserve the guest name, emoji and role. For an established Google profile, keep its preferences and fill missing optional preferences from the guest. Return the rule in the preview.                       |
 | Repeated request                         | A guest tombstone records `mergedInto` and `mergedAt`; retry by the same authenticated destination succeeds without duplicating records. Another destination is refused.                                                                  |
@@ -45,7 +45,7 @@ An empty Google profile means no room/content references and no prior completed 
 ## Sign-in and merge experience
 
 1. Show the save action on the guest's room list/profile area, with copy explaining that Google saves access across devices.
-2. Before starting OAuth, retain the guest credential in its existing browser storage. Save only an app-scoped, expiring pending intent (source profile ID, return path, start time) in session storage. Never place credentials in OAuth state, redirect URLs, analytics or logs.
+2. Before starting OAuth, retain the guest credential in its existing browser storage. The app-scoped intent expires after 24 hours. It stores the source ID, return path, start time, original sign-in state and a token digest so completion only clears the intended guest credential. OAuth state and redirect URLs carry no guest credentials.
 3. Return to an app-owned completion screen. Let the normal Google flow establish a verified session, then present a server-generated merge preview using that session plus the guest credential. Show affected room and wishlist counts, profile preference behavior and blockers without revealing assignments.
 4. Require the user to confirm combining with the signed-in Google profile. Submit the merge mutation; it rechecks everything rather than trusting the preview.
 5. On success, verify the destination profile/content is available, then clear the old guest credential and pending intent and return to the original room/list.
@@ -72,12 +72,12 @@ Existing Google sign-in without a pending guest upgrade remains ordinary sign-in
 
 - [x] Trace existing auth, user references, wishlist limits and chat storage.
 - [x] Agree on merging existing Google accounts and blocking overlapping drawn rooms.
-- [ ] Add schema metadata, reference indexes, merge preview and atomic merge.
-- [ ] Add focused authorization, retry, concurrency and content-preservation checks.
-- [ ] Add the guest save action and completion/cancel/retry flow.
-- [ ] Paginate own, participant and recipient wishlist views so imported overflow stays reachable.
-- [ ] Update login/sign-out copy and auth knowledge-base documentation.
-- [ ] Run focused typecheck, lint, tests and build; verify shared backend callers.
+- [x] Add schema metadata, reference indexes, merge preview and atomic merge.
+- [x] Add focused authorization, retry, concurrency and content-preservation checks.
+- [x] Add the guest save action and completion/cancel/retry flow.
+- [x] Paginate own, participant and recipient wishlist views so imported overflow stays reachable.
+- [x] Update login and sign-out copy and auth knowledge-base documentation.
+- [x] Run focused typecheck, lint, tests and build and verify shared backend callers.
 - [ ] Verify on development with a real Google account, then release through the documented backend/frontend workflow.
 
 ## Acceptance checks
@@ -91,7 +91,7 @@ Existing Google sign-in without a pending guest upgrade remains ordinary sign-in
 - Lost responses, double-clicks, two tabs, competing Google accounts, concurrent draws and concurrent edits produce either one complete merge or a clean conflict.
 - A blocked/cancelled flow preserves guest access. Oversized and inconsistent-data cases change nothing. Other shared-backend apps pass their relevant auth/room checks.
 
-Use the existing Node test harness for pure rules and authorization regressions. Verify database transactions and authenticated identities through a local/component integration harness, then test real OAuth in development. Existing integration files enforce localhost, so a hosted development URL alone will not run them.
+The Node integration tests use real Convex transactions and local Google-profile session fixtures. Set `SECRET_SANTA_TEST_CONVEX_URL` to the local backend and `SECRET_SANTA_TEST_CONVEX_ADMIN_KEY` to its local deployment admin key to run the new account-merge cases. They require a loopback origin and a local key.
 
 Planned commands from the workspace root: `pnpm --filter=secret-santa typecheck`, `pnpm --filter=secret-santa lint`, `pnpm --filter=secret-santa test`, `pnpm --filter=secret-santa build`, and `pnpm --filter=@workspace/games-convex-backend exec tsc --noEmit`. Regenerate committed Convex types with the development deployment when implementing. Any dependency change also requires the repository's full-build checks.
 
@@ -101,6 +101,6 @@ No further product decision blocks implementation. A real Google browser sign-in
 
 ## What next
 
-Implement and test the transaction and conflict rules first, then build the save/merge screens against those results. Keep the existing login plan's pending real-Google verification separate from this feature.
+Verify the browser flow with real Google sign-in in development. Exercise both a new account and an existing account, confirm cancellation and retry, then use the documented release workflow. Keep the existing login plan's Google verification separate.
 
 References: [Convex Auth OAuth](https://docs.convex.dev/auth/convex-auth/methods/oauth), [existing user tables](https://docs.convex.dev/auth/convex-auth/migrating/existing-user-data). Package APIs were checked against the installed 2.1.0 source rather than inferred from older Auth.js examples.

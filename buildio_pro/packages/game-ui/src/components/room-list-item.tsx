@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 
 import { useJoinRoom } from "../hooks/use-join-room";
 import { CopyBtn } from "./atoms/copy-btn";
+import { useRoomCreation } from "./room-creation-provider";
 
 export function RoomListItem({
   label,
@@ -17,7 +18,10 @@ export function RoomListItem({
 }>) {
   const { joinRoom, isJoining } = useJoinRoom();
 
+  const creation = useRoomCreation();
+
   const handleJoin = async () => {
+    if (creation?.isBlocked()) return;
     await joinRoom(roomCode);
   };
 
@@ -37,7 +41,7 @@ export function RoomListItem({
           onClick={handleJoin}
           variant={"default"}
           className="cursor-pointer"
-          disabled={isJoining}
+          disabled={isJoining || creation?.isCreating || creation?.isOpening}
         >
           {isJoining ? "Joining..." : "Join"}
         </Button>
@@ -60,16 +64,19 @@ export function RoomLineItem({
 }>) {
   const { joinRoom, isJoining } = useJoinRoom();
 
+  const creation = useRoomCreation();
+
   const handleJoin = async () => {
+    if (creation?.isBlocked()) return;
     await joinRoom(roomCode);
   };
 
   return (
-    <div
+    <li
       style={style}
-      className="flex border border-primary pl-4 p-2 rounded flex-row items-center justify-between gap-2 w-full max-w-sm animate-in fade-in duration-500 ease-out fill-mode-backwards"
+      className="flex items-center gap-3 py-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 motion-safe:fill-mode-backwards"
     >
-      <p className="font-semibold w-full">{label}</p>
+      <p className="min-w-0 flex-1 wrap-anywhere font-semibold">{label}</p>
 
       {isNew && (
         <Badge variant="secondary" className="text-secondary-foreground">
@@ -77,21 +84,22 @@ export function RoomLineItem({
         </Badge>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           onClick={handleJoin}
           variant={"default"}
           className="cursor-pointer rounded"
-          disabled={isJoining}
+          disabled={isJoining || creation?.isCreating || creation?.isOpening}
         >
           {isJoining ? "Joining..." : "Join"}
         </Button>
         <CopyBtn
           text={roomCode}
           className="rounded cursor-pointer"
+          aria-label="Copy room code"
           tooltipText="Copy Room Code"
         />
       </div>
-    </div>
+    </li>
   );
 }

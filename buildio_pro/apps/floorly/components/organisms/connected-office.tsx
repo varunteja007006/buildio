@@ -51,7 +51,7 @@ function ActiveOffice({
       {(session.error || notice) && (
         <p
           role={session.error ? "alert" : "status"}
-          className="mx-auto mt-4 max-w-3xl rounded-xl bg-amber-50 px-5 py-3 text-center text-sm"
+          className="mx-auto mt-4 max-w-3xl rounded-xl bg-muted px-5 py-3 text-center text-sm [&[role=alert]]:text-destructive"
         >
           {session.error ?? notice}
         </p>
@@ -137,13 +137,13 @@ export function ConnectedOffice() {
         onInvite={() => {}}
       />
       <section className="mx-auto mt-12 max-w-3xl">
-        <p className="text-xs uppercase tracking-[0.2em] text-emerald-700">
+        <p className="text-xs uppercase tracking-[0.2em] text-primary">
           A new kind of together
         </p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+        <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">
           Where are we working today?
         </h1>
-        <div className="my-7 grid gap-3 rounded-2xl border border-stone-200 bg-white p-5">
+        <div className="my-7 grid gap-3 rounded-2xl border bg-card p-5 text-card-foreground">
           <label className="grid gap-2 text-sm">
             Your display name
             <Input
@@ -166,7 +166,7 @@ export function ConnectedOffice() {
             <p
               id="floorly-name-error"
               role="alert"
-              className="text-sm text-red-700"
+              className="text-sm text-destructive"
             >
               {nameError}
             </p>
@@ -181,7 +181,7 @@ export function ConnectedOffice() {
                   aria-label={key}
                   aria-pressed={color === key}
                   onClick={() => setColor(key as AvatarColor)}
-                  className="size-8 rounded-full border-2 border-white outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-emerald-800"
+                  className="size-8 rounded-full border-2 border-card outline-offset-2 aria-pressed:outline-2 aria-pressed:outline-ring"
                   style={{ backgroundColor: value }}
                 />
               ))}

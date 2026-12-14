@@ -183,6 +183,9 @@ export function Participants({
       <ParticipantWishlistDialog
         roomCode={roomCode}
         participant={wishlistParticipant}
+        available={participants.some(
+          ({ user_id }) => user_id === wishlistParticipant?.user_id,
+        )}
         onClose={() => setWishlistParticipant(null)}
       />
       <ParticipantActionDialog

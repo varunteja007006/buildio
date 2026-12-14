@@ -1,5 +1,6 @@
 "use client";
 
+import { useAuthActions } from "@convex-dev/auth/react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,28 +18,31 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip";
+import { useConvexAuth } from "convex/react";
 import { Power } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-const clearLocalStorage = (): void => {
-  localStorage.clear();
-};
-
-const performReset = (): void => {
-  clearLocalStorage();
-  window.location.href = "/";
-};
+import { useUserStore } from "../lib/store/user.store";
 
 export function LogoutBtn() {
+  const { isAuthenticated } = useConvexAuth();
+  const { userToken } = useUserStore();
+  const { signOut } = useAuthActions();
   const [exiting, setExiting] = useState(false);
+  if (!userToken) return null;
+  const label = isAuthenticated ? "Sign out" : "Leave guest profile";
 
-  const resetBtn = () => {
+  const resetBtn = async () => {
     setExiting(true);
-    toast.success("Account reset successful");
-    window.setTimeout(() => {
-      performReset();
-    }, 550);
+    try {
+      if (isAuthenticated) await signOut();
+      else localStorage.removeItem("userToken");
+      window.location.replace("/");
+    } catch {
+      toast.error("Could not sign out. Please try again.");
+      setExiting(false);
+    }
   };
 
   const buttonClassName = exiting
@@ -57,6 +61,8 @@ export function LogoutBtn() {
               render={
                 <Button
                   variant="outline"
+                  aria-label={label}
+                  disabled={exiting}
                   size="icon"
                   className={buttonClassName}
                   style={buttonStyle}
@@ -69,11 +75,11 @@ export function LogoutBtn() {
         />
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogTitle>{label}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will delete your profile and
-              you will not be able to access the related data. Continue if you
-              are facing issues with the application.
+              {isAuthenticated
+                ? "Sign in again with Google to get back to your rooms. Any previous guest profile will be restored."
+                : "This removes the guest profile from this browser. You may lose access to rooms you joined as a guest."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -83,7 +89,7 @@ export function LogoutBtn() {
         </AlertDialogContent>
       </AlertDialog>
       <TooltipContent>
-        <p>Reset the account</p>
+        <p>{label}</p>
       </TooltipContent>
     </Tooltip>
   );

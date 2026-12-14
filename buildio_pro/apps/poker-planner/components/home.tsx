@@ -1,144 +1,106 @@
-import { UserRegistration } from "@workspace/game-ui/components/user-registration";
-import { cn } from "@workspace/ui/lib/utils";
-import type { CSSProperties } from "react";
+import { Button } from "@workspace/ui/components/button";
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
-const FLOATING_CARDS = [
+const steps = [
   {
-    value: "8",
-    className: "left-[5%] top-[16%] hidden md:flex",
-    size: "h-20 w-14 text-xl",
-    style: {
-      "--float-rotate": "-7deg",
-      animationDuration: "8s",
-    } as CSSProperties,
+    title: "Get the team together",
+    description: "Create a room and share its invite link with your teammates.",
+    image: "/images/poker-invite.webp",
   },
   {
-    value: "3",
-    className: "right-[7%] top-[12%] hidden md:flex",
-    size: "h-16 w-12 text-lg",
-    style: {
-      "--float-rotate": "9deg",
-      animationDelay: "1.2s",
-      animationDuration: "6.5s",
-    } as CSSProperties,
+    title: "Pick an estimate",
+    description:
+      "Discuss the story, then have each teammate choose a card privately.",
+    image: "/images/poker-vote.webp",
   },
   {
-    value: "5",
-    className: "bottom-[22%] left-[10%] hidden lg:flex",
-    size: "h-16 w-12 text-lg",
-    style: {
-      "--float-rotate": "5deg",
-      animationDelay: "2.1s",
-      animationDuration: "7.5s",
-    } as CSSProperties,
-  },
-  {
-    value: "13",
-    className: "bottom-[18%] right-[9%] hidden lg:flex",
-    size: "h-20 w-14 text-xl",
-    style: {
-      "--float-rotate": "-11deg",
-      animationDelay: "0.6s",
-      animationDuration: "8.5s",
-    } as CSSProperties,
-  },
-  {
-    value: "1",
-    className: "right-[16%] top-[42%] hidden xl:flex",
-    size: "h-14 w-10 text-base",
-    style: {
-      "--float-rotate": "13deg",
-      animationDelay: "1.7s",
-      animationDuration: "6s",
-    } as CSSProperties,
-  },
-  {
-    value: "2",
-    className: "left-[15%] top-[48%] hidden xl:flex",
-    size: "h-14 w-10 text-base",
-    style: {
-      "--float-rotate": "-5deg",
-      animationDelay: "2.6s",
-      animationDuration: "9s",
-    } as CSSProperties,
+    title: "Reveal and discuss",
+    description:
+      "The host reveals the votes so the team can compare estimates and talk through the differences.",
+    image: "/images/poker-results.webp",
   },
 ];
 
-function FloatingCard({
-  value,
-  className,
-  size,
-  style,
-}: Readonly<{
-  value: string;
-  className?: string;
-  size: string;
-  style?: CSSProperties;
-}>) {
-  return (
-    <div
-      aria-hidden="true"
-      style={style}
-      className={cn(
-        "animate-float absolute z-0 items-center justify-center rounded-xl border border-primary/25 bg-card/90 font-bold text-primary/90 shadow-md shadow-primary/10 backdrop-blur-sm select-none",
-        size,
-        className,
-      )}
-    >
-      {value}
-    </div>
-  );
-}
-
 export default function Home() {
   return (
-    <div className="sm:min-h-[calc(100svh-18rem)] relative isolate flex min-h-[calc(100svh-3rem)] flex-col items-center justify-center overflow-hidden">
-      {/* Decorative background */}
-      <div
-        aria-hidden="true"
-        className="hero-aurora pointer-events-none absolute inset-0 -z-10"
+    <>
+      <section className="poker-hero -mx-2 border-b border-black/10 text-[var(--poker-paper)] md:-mx-4">
+        <div className="mx-auto grid max-w-7xl items-center gap-4 px-5 pt-10 pb-6 sm:px-10 md:grid-cols-[1.1fr_1fr] md:gap-6 md:py-12 lg:px-14 lg:py-16">
+          <div className="max-w-xl">
+            <h1 className="text-[clamp(2.75rem,6vw,5.6rem)] leading-none font-bold tracking-tight text-balance">
+              Poker Planner
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-relaxed text-pretty text-[var(--poker-paper)]/90 sm:text-lg">
+              Estimate stories together with real-time planning poker. Discuss
+              the work, vote privately, and reveal estimates as a team.
+            </p>
+            <Button
+              size="lg"
+              nativeButton={false}
+              render={<Link href="/room" />}
+              className="mt-7 min-h-12 rounded-full bg-[var(--poker-gold)] px-6 text-base font-bold text-[var(--poker-banner)] shadow-md shadow-black/15 hover:bg-[#f7dba4] focus-visible:border-[var(--poker-paper)] focus-visible:ring-[var(--poker-paper)]"
+            >
+              Create or join a room <ArrowRight className="size-4" />
+            </Button>
+          </div>
+          <Image
+            src="/images/poker-hero.webp"
+            alt=""
+            width={980}
+            height={750}
+            sizes="(min-width: 1280px) 34rem, (min-width: 768px) 42vw, (min-width: 640px) 34rem, calc(100vw - 2.5rem)"
+            className="mx-auto h-auto w-full max-w-[34rem]"
+            loading="eager"
+            fetchPriority="high"
+          />
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="how-it-works"
+        className="mx-auto max-w-6xl px-3 py-12 sm:px-6 sm:py-16"
       >
-        {FLOATING_CARDS.map((card) => (
-          <FloatingCard key={card.value} {...card} />
-        ))}
-      </div>
-
-      <div className="flex w-full flex-col items-center gap-7 px-4 text-center">
-        <div className="flex flex-col items-center gap-5">
-          <h1
-            style={{ animationDelay: "100ms" }}
-            className="animate-rise bg-linear-to-r from-primary from-35% via-primary/80 via-70% to-primary/50 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl lg:text-6xl"
-          >
-            Plan together. Estimate smarter.
-          </h1>
-          <p
-            style={{ animationDelay: "200ms" }}
-            className="animate-rise max-w-xl text-balance text-base text-muted-foreground sm:text-lg"
-          >
-            Bring your team together, discuss tasks, and reach estimates with
-            confidence. Better collaboration starts with a single session.
-          </p>
-        </div>
-
-        <div
-          style={{ animationDelay: "300ms" }}
-          className="animate-rise mt-1 flex flex-col items-center gap-1.5"
+        <h2
+          id="how-it-works"
+          className="text-center text-3xl font-bold tracking-tight sm:text-4xl"
         >
-          <h2 className="text-lg font-semibold text-foreground">
-            Ready to play?
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Choose your display name and join the planning table.
-          </p>
-        </div>
+          How planning poker works
+        </h2>
+        <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-6">
+          {steps.map(({ title, description, image }) => (
+            <li key={title} className="text-center">
+              <Image
+                src={image}
+                alt=""
+                width={384}
+                height={384}
+                sizes="(min-width: 1024px) 10rem, (min-width: 768px) 9rem, (min-width: 640px) 8rem, 9rem"
+                className="mx-auto h-auto w-36 sm:w-32 md:w-36 lg:w-40"
+              />
+              <h3 className="mt-3 text-2xl font-medium">{title}</h3>
+              <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {description}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <UserRegistration
-          animated
-          askRole
-          delayMs={400}
-          className="mx-auto w-full max-w-[calc(var(--container-sm)+2rem)] rounded-2xl border border-border/70 bg-card/80 p-6 text-left shadow-lg shadow-primary/5 backdrop-blur-md"
-        />
-      </div>
-    </div>
+      <section
+        aria-labelledby="before-you-start"
+        className="mx-auto max-w-3xl border-t border-border px-3 pt-8 pb-4 sm:px-6"
+      >
+        <h2 id="before-you-start" className="text-2xl font-medium">
+          Before you start
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Set up a profile on the rooms page and share your room code with your
+          team. Keep the same room for multiple stories, and return to it from
+          your recent rooms at your next planning session.
+        </p>
+      </section>
+    </>
   );
 }

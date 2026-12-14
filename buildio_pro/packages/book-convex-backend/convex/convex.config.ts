@@ -8,7 +8,9 @@ const app = defineApp({
     // `baseURL` (convex/auth.ts). Set on the deployment with
     // `npx convex env set SITE_URL=http://localhost:3017` (dev) or the
     // production app URL.
-    SITE_URL: v.optional(v.string()),
+    SITE_URL: v.string(),
+    GOOGLE_CLIENT_ID: v.optional(v.string()),
+    GOOGLE_CLIENT_SECRET: v.optional(v.string()),
   },
 });
 app.use(betterAuth);

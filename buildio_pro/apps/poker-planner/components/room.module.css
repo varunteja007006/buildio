@@ -1,0 +1,163 @@
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--poker-room-border);
+  border-radius: 1.25rem;
+  background-color: var(--poker-room-surface);
+  background-image:
+    radial-gradient(#806b4b0b 0.5px, transparent 0.75px),
+    linear-gradient(
+      135deg,
+      var(--poker-room-surface) 25%,
+      var(--poker-room-highlight) 100%
+    );
+  background-size:
+    8px 10px,
+    auto;
+  box-shadow:
+    0 12px 32px #46351b12,
+    inset 0 1px var(--poker-room-inset);
+}
+
+.title {
+  max-width: 38rem;
+  color: var(--poker-room-title);
+  font-size: clamp(1.8rem, 5vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.intro {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  margin-bottom: 1.35rem;
+  color: var(--poker-room-copy);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.formWrap :global(label) {
+  color: var(--poker-room-label);
+}
+
+.formWrap :global(input) {
+  background: var(--poker-room-input);
+  color: var(--poker-room-input-text);
+}
+
+.formWrap :global(input:not([aria-invalid="true"])) {
+  border-color: var(--poker-room-border);
+}
+
+.formWrap :global(input::placeholder) {
+  color: var(--poker-room-placeholder);
+}
+
+.formWrap :global(button) {
+  border: 1px solid var(--poker-room-action);
+  background: var(--poker-room-action);
+  color: var(--poker-room-action-text);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.formWrap :global(button:hover:not(:disabled)) {
+  border-color: var(--poker-room-action-hover);
+  background: var(--poker-room-action-hover);
+}
+
+.formWrap :global(button:focus-visible),
+.formWrap :global(input:focus-visible) {
+  outline: 3px solid var(--poker-room-focus);
+  outline-offset: 2px;
+}
+
+.invitation {
+  display: none;
+  width: min(100%, 13rem);
+  height: auto;
+  justify-self: center;
+}
+
+.recent {
+  margin-top: 2.25rem;
+}
+
+.recentTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--poker-room-label);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sprout {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--poker-room-focus);
+  transform: rotate(20deg);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 1.5rem 2rem;
+  text-align: center;
+}
+
+.table {
+  width: min(70vw, 12rem);
+  height: auto;
+  margin-bottom: 0.25rem;
+}
+
+.emptyTitle {
+  color: var(--poker-room-empty-title);
+  font-weight: 700;
+}
+
+.emptyCopy {
+  max-width: 24rem;
+  margin-top: 0.4rem;
+  color: var(--poker-room-empty-copy);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.recent :global([role="status"]) {
+  color: var(--poker-room-empty-copy);
+}
+
+@media (min-width: 640px) {
+  .welcome {
+    padding: 2rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+    gap: 1.5rem;
+  }
+
+  .invitation {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formWrap :global(label),
+  .formWrap :global(input),
+  .formWrap :global(button) {
+    animation: none;
+  }
+}

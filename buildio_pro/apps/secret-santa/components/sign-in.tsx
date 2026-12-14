@@ -4,12 +4,11 @@ import {
   useSignInWithGoogle,
   useOauth,
 } from "@convex-dev/auth/methods/google/react";
-import { UserRegistration } from "@workspace/game-ui/components/user-registration";
+import { RoomSignInCard } from "@workspace/game-ui/components/room-sign-in-card";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { Button } from "@workspace/ui/components/button";
+import { GoogleSignInButton } from "@workspace/ui/components/google-sign-in-button";
 import { useConvexAuth } from "convex/react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -74,66 +73,22 @@ export function SignIn({
   };
 
   return (
-    <div className={className}>
-      <div className="mb-7 text-center">
-        <EnvelopeIllustration className="mx-auto mb-3 h-24 w-32" />
-        <h1 className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-          An invitation to a little magic
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          A name is all you need to get started.
-        </p>
-      </div>
-      <h2 className="mb-3 text-sm font-extrabold">Continue as guest</h2>
-      <UserRegistration
-        className="w-full"
-        joinOnRegister={returnTo === "/rooms"}
-      />
-      <p className="mt-2 text-xs text-muted-foreground">
-        Guest access stays in this browser. Google uses a separate profile you
-        can access on any device.
-      </p>
-      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        <span>or</span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
-      <Button
-        className="mx-auto flex h-10 w-[180px] rounded-full p-0 hover:bg-transparent dark:hover:bg-transparent"
-        variant="ghost"
-        aria-label="Sign in with Google"
-        aria-busy={pending}
-        disabled={pending}
-        onClick={signInWithGoogle}
-      >
-        {/* Unmodified artwork from Google's official sign-in asset bundle. */}
-        <Image
-          src="/google-sign-in-light.png"
-          alt=""
-          width={180}
-          height={40}
-          unoptimized
-          className="dark:hidden"
-        />
-        <Image
-          src="/google-sign-in-dark.png"
-          alt=""
-          width={180}
-          height={40}
-          unoptimized
-          className="hidden dark:block"
-        />
-      </Button>
-      {pending && (
-        <p role="status" className="sr-only">
-          Connecting to Google…
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
+    <RoomSignInCard
+      className={className}
+      illustration={<EnvelopeIllustration className="mx-auto mb-3 h-24 w-32" />}
+      title="An invitation to a little magic"
+      guestNote="Guest access stays in this browser. You can save your guest profile with Google later and access your rooms on any device."
+      joinOnRegister={returnTo === "/rooms"}
+      google={
+        <>
+          <GoogleSignInButton onClick={signInWithGoogle} pending={pending} />
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </>
+      }
+    />
   );
 }

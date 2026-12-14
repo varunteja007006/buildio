@@ -1,5 +1,5 @@
 ---
-model: gpt-6.1-sol
+model: gpt-6.3-astra
 last-updated: 13-12-2026
 user: varun
 ---
@@ -13,8 +13,8 @@ see teammates, exchange text messages, and explicitly join nearby voice conversa
 
 - Next.js 16, TypeScript, shared shadcn/ui, Tailwind, Phaser, Convex, LiveKit.
 - New frontend: `apps/floorly`; isolated backend: `packages/floorly-convex-backend`.
-- Convex Auth provides Google login as the primary option and optional separate
-  username/password accounts without another hosted auth service.
+- Convex Auth provides Google login for connected offices. Existing username
+  and password component storage is retained but no longer exposed for sign-in.
 - Convex stores offices, memberships, positions, presence, and bounded message history.
 - Phaser renders locally, collides with furniture, and interpolates remote avatars.
 - Throttle movement updates; stop sending when idle; expire stale presence.

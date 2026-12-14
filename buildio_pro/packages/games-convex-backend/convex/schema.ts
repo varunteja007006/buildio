@@ -14,6 +14,15 @@ export default defineSchema({
   ...santaTables,
 
   // Group expense splitting (bill-splitter app)
+  bill_recents: defineTable({
+    accountId: v.id("santa_guests"),
+    groupId: v.id("bill_groups"),
+    viewedAt: v.number(),
+  })
+    .index("by_accountId_and_viewedAt", ["accountId", "viewedAt"])
+    .index("by_accountId_and_groupId", ["accountId", "groupId"])
+    .index("by_group", ["groupId"]),
+
   bill_groups: defineTable({
     name: v.string(),
     currency: v.string(), // currency symbol, e.g. "$" or "€"

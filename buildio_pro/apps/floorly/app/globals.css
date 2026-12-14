@@ -1,15 +1,8 @@
 @import "tailwindcss";
 @import "@workspace/ui/globals.css";
+@import "../node_modules/@workspace/theme/nature.css";
 @import "./floorly.css";
 @source "../../../packages/ui/src";
-
-:root {
-  --background: #f7f6f0;
-  --foreground: #243d34;
-  --primary: #285c46;
-  --primary-foreground: #ffffff;
-  --ring: #448868;
-}
 
 body {
   margin: 0;

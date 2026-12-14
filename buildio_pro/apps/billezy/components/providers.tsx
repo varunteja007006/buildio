@@ -1,9 +1,8 @@
 "use client";
 
+import { ConvexClientProvider } from "@workspace/game-ui/components/convex-provider";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import * as React from "react";
-
-import { ConvexClientProvider } from "./convex-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -14,7 +13,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       enableColorScheme
     >
-      <ConvexClientProvider>{children}</ConvexClientProvider>
+      <ConvexClientProvider app="billezy">{children}</ConvexClientProvider>
     </NextThemesProvider>
   );
 }

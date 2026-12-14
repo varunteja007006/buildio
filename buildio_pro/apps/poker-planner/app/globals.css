@@ -8,88 +8,138 @@
 
 /* Import the theme styles */
 @import "../node_modules/@workspace/theme/caffeine.css";
-@import "../node_modules/@workspace/game-ui/src/styles/palette-themes.css";
+
+@theme inline {
+  --font-sans: var(--font-ubuntu);
+}
 
 @theme {
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+:root {
+  --background: #f8f3e7;
+  --foreground: #29271f;
+  --card: #fffbf1;
+  --card-foreground: #29271f;
+  --secondary: #eee6d3;
+  --border: #dfd4bd;
+  --poker-banner: #203e2f;
+  --poker-paper: #fff4de;
+  --poker-gold: #eac98b;
+  --poker-frame: #f5eddb;
+  --poker-footer: #faf5e9;
+  --poker-footer-text: #3c3a33;
+  --poker-footer-muted: #706b60;
+  --poker-room-surface: #fffaf0;
+  --poker-room-highlight: #faf1df;
+  --poker-room-border: #d9c7a6;
+  --poker-room-title: #294a35;
+  --poker-room-copy: #594f40;
+  --poker-room-label: #87412f;
+  --poker-room-input: #fffdf8;
+  --poker-room-input-text: #29271f;
+  --poker-room-placeholder: #766d5f;
+  --poker-room-action: #a7523c;
+  --poker-room-action-hover: #87412f;
+  --poker-room-action-text: #fffaf0;
+  --poker-room-focus: #647c4b;
+  --poker-room-empty-title: #304b36;
+  --poker-room-empty-copy: #625a4c;
+  --poker-room-inset: #ffffffb8;
 }
 
-.animate-rise {
-  animation: rise-in 0.5s var(--ease-spring) both;
+.dark {
+  --background: #171a16;
+  --foreground: #eee9dc;
+  --card: #222720;
+  --card-foreground: #eee9dc;
+  --secondary: #30372e;
+  --border: #41483d;
+  --poker-banner: #17291f;
+  --poker-paper: #fff4de;
+  --poker-gold: #eac98b;
+  --poker-frame: #111410;
+  --poker-footer: #1d221c;
+  --poker-footer-text: #eee9dc;
+  --poker-footer-muted: #b6b5a9;
+  --poker-room-surface: #242a23;
+  --poker-room-highlight: #20261f;
+  --poker-room-border: #465044;
+  --poker-room-title: #d5e4c9;
+  --poker-room-copy: #d0cec2;
+  --poker-room-label: #e3b795;
+  --poker-room-input: #191e19;
+  --poker-room-input-text: #f0eddf;
+  --poker-room-placeholder: #aaa99d;
+  --poker-room-action: #a7523c;
+  --poker-room-action-hover: #87412f;
+  --poker-room-action-text: #fffaf0;
+  --poker-room-focus: #b7c891;
+  --poker-room-empty-title: #d5e4c9;
+  --poker-room-empty-copy: #c5c3b8;
+  --poker-room-inset: transparent;
 }
 
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0) rotate(var(--float-rotate, 0deg));
-  }
-  50% {
-    transform: translateY(-8px) rotate(var(--float-rotate, 0deg));
-  }
-}
-
-.animate-float {
-  animation: float-y 7s ease-in-out infinite;
-}
-
-/* Seamless full-bleed aurora: lavender, mint, and warm cream washes. */
-.hero-aurora {
+.poker-hero {
   background:
-    radial-gradient(
-      52% 46% at 18% 14%,
-      oklch(0.75 0.06 300 / 0.16) 0%,
-      oklch(0.75 0.06 300 / 0) 70%
-    ),
-    radial-gradient(
-      48% 42% at 82% 18%,
-      oklch(0.82 0.05 168 / 0.16) 0%,
-      oklch(0.82 0.05 168 / 0) 70%
-    ),
-    radial-gradient(
-      64% 52% at 50% 108%,
-      oklch(0.9 0.045 88 / 0.18) 0%,
-      oklch(0.9 0.045 88 / 0) 72%
-    ),
-    radial-gradient(
-      40% 36% at 50% 46%,
-      oklch(0.7 0.05 300 / 0.05) 0%,
-      oklch(0.7 0.05 300 / 0) 70%
-    );
+    radial-gradient(ellipse at 75% 55%, #55724e42, transparent 55%),
+    var(--poker-banner);
 }
 
-.dark .hero-aurora {
-  background:
-    radial-gradient(
-      52% 46% at 18% 14%,
-      oklch(0.55 0.08 300 / 0.14) 0%,
-      oklch(0.55 0.08 300 / 0) 70%
-    ),
-    radial-gradient(
-      48% 42% at 82% 18%,
-      oklch(0.6 0.06 168 / 0.1) 0%,
-      oklch(0.6 0.06 168 / 0) 70%
-    ),
-    radial-gradient(
-      64% 52% at 50% 108%,
-      oklch(0.7 0.05 88 / 0.09) 0%,
-      oklch(0.7 0.05 88 / 0) 72%
-    );
+.poker-room-panel {
+  background: linear-gradient(
+    135deg,
+    var(--card) 45%,
+    color-mix(in srgb, var(--card) 72%, var(--secondary))
+  );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-float {
-    animation: none;
-  }
+.poker-planner-footer .buildio-more-apps {
+  padding-top: 1.5rem;
+}
+
+.poker-planner-footer .buildio-more-apps-nav::before {
+  display: block;
+  width: min(140px, 70vw);
+  aspect-ratio: 5 / 3;
+  background: url("/images/poker-footer-cards.webp") center / contain no-repeat;
+  content: "";
+}
+
+.poker-table-bottom {
+  aspect-ratio: 1448 / 535;
+}
+
+.poker-table-bottom img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.poker-page-frame,
+.poker-footer-frame {
+  background: var(--poker-frame);
+}
+
+.poker-page-surface,
+.poker-footer-surface {
+  border-color: var(--border);
+}
+
+.poker-page-surface {
+  background: var(--background);
+}
+
+.poker-footer-surface {
+  --muted-foreground: var(--poker-footer-muted);
+  color: var(--poker-footer-text);
+  background-color: var(--poker-footer);
+  background-image:
+    radial-gradient(#806b4b0c 0.55px, transparent 0.7px),
+    radial-gradient(#806b4b08 0.55px, transparent 0.7px);
+  background-position:
+    0 0,
+    4px 5px;
+  background-size: 8px 10px;
 }

@@ -865,37 +865,47 @@ export const removeWishItem = mutation({
   },
 });
 
-const wishlistItems = v.array(
-  v.object({
-    _id: v.id("santa_room_wishlist_items"),
-    item_text: v.string(),
-    item_link: v.optional(v.string()),
-    item_image: v.optional(v.string()),
-    created_at: v.number(),
-  }),
-);
+export const wishlistItem = v.object({
+  _id: v.id("santa_room_wishlist_items"),
+  item_text: v.string(),
+  item_link: v.optional(v.string()),
+  item_image: v.optional(v.string()),
+  created_at: v.number(),
+});
+const wishlistItems = v.array(wishlistItem);
+
+export function wishlistByOwner(
+  ctx: QueryCtx,
+  roomId: Id<"santa_rooms">,
+  ownerId: Id<"santa_guests">,
+) {
+  return ctx.db
+    .query("santa_room_wishlist_items")
+    .withIndex("by_room_and_owner", (q) =>
+      q.eq("room_id", roomId).eq("owner_user_id", ownerId),
+    );
+}
+
+export function publicWishItem(item: Doc<"santa_room_wishlist_items">) {
+  return {
+    _id: item._id,
+    item_text: item.item_text,
+    item_link: item.item_link,
+    item_image: item.item_image,
+    created_at: item.created_at,
+  };
+}
 
 async function listWishlistItems(
   ctx: QueryCtx,
   roomId: Id<"santa_rooms">,
   ownerId: Id<"santa_guests">,
 ) {
-  const items = await ctx.db
-    .query("santa_room_wishlist_items")
-    .withIndex("by_room_and_owner", (q) =>
-      q.eq("room_id", roomId).eq("owner_user_id", ownerId),
-    )
-    .take(MAX_SAVED_ITEMS_PER_PERSON);
+  const items = await wishlistByOwner(ctx, roomId, ownerId).take(
+    MAX_SAVED_ITEMS_PER_PERSON,
+  );
 
-  return items
-    .sort((a, b) => a.created_at - b.created_at)
-    .map((item) => ({
-      _id: item._id,
-      item_text: item.item_text,
-      item_link: item.item_link,
-      item_image: item.item_image,
-      created_at: item.created_at,
-    }));
+  return items.sort((a, b) => a.created_at - b.created_at).map(publicWishItem);
 }
 
 export const getMyWishlist = query({
@@ -949,19 +959,28 @@ export const getWishlistOfRecipient = query({
       args.userToken,
     );
 
-    const assignment = await ctx.db
-      .query("santa_room_assignments")
-      .withIndex("by_room_and_santa", (q) =>
-        q.eq("room_id", room._id).eq("santa_user_id", userId),
-      )
-      .unique();
-    if (!assignment) {
-      throw new Error("You have no recipient yet");
-    }
-
-    return listWishlistItems(ctx, room._id, assignment.recipient_user_id);
+    return listWishlistItems(
+      ctx,
+      room._id,
+      await wishlistRecipient(ctx, room._id, userId),
+    );
   },
 });
+
+export async function wishlistRecipient(
+  ctx: QueryCtx,
+  roomId: Id<"santa_rooms">,
+  userId: Id<"santa_guests">,
+) {
+  const assignment = await ctx.db
+    .query("santa_room_assignments")
+    .withIndex("by_room_and_santa", (q) =>
+      q.eq("room_id", roomId).eq("santa_user_id", userId),
+    )
+    .unique();
+  if (!assignment) throw new Error("You have no recipient yet");
+  return assignment.recipient_user_id;
+}
 
 // A date-only value keeps the exchange day consistent across time zones.
 export const setExchangeDate = mutation({

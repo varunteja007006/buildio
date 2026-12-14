@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation, usePaginatedQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { GiftIllustration } from "@/components/atoms/festive-art";
 import { LetterStamp } from "@/components/atoms/letter-stamp";
 import { WishlistLoading } from "@/components/atoms/wishlist-loading";
+import { WishlistMore } from "@/components/atoms/wishlist-more";
 import { WishItemForm } from "@/components/wish-item-form";
 import { WishItemList } from "@/components/wish-item-list";
 import { WishItemRow } from "@/components/wish-item-row";
@@ -35,10 +36,17 @@ export function WishlistEditor() {
     ReadonlySet<Id<"santa_room_wishlist_items">>
   >(new Set());
 
-  const items = useQuery(
-    api.secretSanta.getMyWishlist,
+  const {
+    results: items,
+    status,
+    loadMore,
+  } = usePaginatedQuery(
+    api.santaWishlists.mine,
     userToken ? { roomCode, userToken } : "skip",
+    { initialNumItems: 20 },
   );
+  const loading = status === "LoadingFirstPage";
+  const hasMore = status === "CanLoadMore" || status === "LoadingMore";
   const addWishItem = useMutation(api.secretSanta.addWishItem);
   const updateWishItem = useMutation(api.secretSanta.updateWishItem);
   const removeWishItem = useMutation(api.secretSanta.removeWishItem);
@@ -103,12 +111,16 @@ export function WishlistEditor() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground" role="status">
-          {items?.length ?? 0}/{SANTA_WISHLIST_ITEM_LIMIT} wishlist items
-        </p>
+        {!loading && (
+          <p className="text-sm text-muted-foreground" role="status">
+            {items.length}
+            {hasMore ? "+" : ""} wishlist items. New items can be added when the
+            list has fewer than {SANTA_WISHLIST_ITEM_LIMIT}.
+          </p>
+        )}
         <WishItemForm
           disabled={
-            items !== undefined && items.length >= SANTA_WISHLIST_ITEM_LIMIT
+            loading || hasMore || items.length >= SANTA_WISHLIST_ITEM_LIMIT
           }
           onSave={(itemText, itemLink) =>
             addWishItem({ roomCode, userToken, itemText, itemLink })
@@ -120,9 +132,9 @@ export function WishlistEditor() {
           tabIndex={0}
           aria-label="My wishlist items"
         >
-          {items === undefined && <WishlistLoading />}
-          <div aria-busy={items === undefined}>
-            <FadePresence visible={items !== undefined}>
+          {loading && <WishlistLoading />}
+          <div aria-busy={loading}>
+            <FadePresence visible={!loading}>
               <WishItemList
                 empty={
                   <div className="santa-wishlist-empty">
@@ -137,7 +149,7 @@ export function WishlistEditor() {
                   </div>
                 }
               >
-                {items?.map((item) => (
+                {items.map((item) => (
                   <WishItemRow
                     key={item._id}
                     item={item}
@@ -159,8 +171,14 @@ export function WishlistEditor() {
                     onRemove={handleRemove}
                     removing={removingIds.has(item._id)}
                   />
-                )) ?? []}
+                ))}
               </WishItemList>
+              {hasMore && (
+                <WishlistMore
+                  loading={status === "LoadingMore"}
+                  loadMore={() => loadMore(20)}
+                />
+              )}
             </FadePresence>
           </div>
         </div>

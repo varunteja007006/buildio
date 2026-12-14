@@ -11,10 +11,10 @@ export default function TermsPage() {
         <h2>A shared workspace</h2>
         <p>
           Floorly is an early virtual-office application for colleagues to meet
-          and communicate. Use your own account, invite people with permission,
-          and treat other participants respectfully. Do not impersonate
-          colleagues, harass people, or attempt to access offices without
-          authorization.
+          and communicate. Use your own Google account, invite people with
+          permission, and treat other participants respectfully. Do not
+          impersonate colleagues, harass people, or attempt to access offices
+          without authorization.
         </p>
       </section>
       <section>
@@ -33,9 +33,8 @@ export default function TermsPage() {
           Service availability depends on the installation and its providers,
           including free usage limits. Connections and messages can be
           interrupted. Do not use Floorly as the only place to store important
-          information or as an emergency communication service. Video, screen
-          sharing, and self-service password recovery are not included in this
-          version.
+          information or as an emergency communication service. This version
+          does not include video or screen sharing.
         </p>
       </section>
       <section>

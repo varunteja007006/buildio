@@ -46,7 +46,7 @@ export function ChatPanel({
     <SectionCard
       title="Office chat"
       eyebrow="Say hello"
-      action={<MessageCircle size={17} className="text-[#758375]" />}
+      action={<MessageCircle size={17} className="text-muted-foreground" />}
     >
       <div className="floorly-chat-log" aria-live="polite">
         {messages.length ? (

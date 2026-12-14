@@ -13,6 +13,7 @@ import type { ComponentProps } from "react";
 import { GiftIllustration } from "@/components/atoms/festive-art";
 import { LetterStamp } from "@/components/atoms/letter-stamp";
 import { WishlistLoading } from "@/components/atoms/wishlist-loading";
+import { WishlistMore } from "@/components/atoms/wishlist-more";
 import { WishItemList } from "@/components/wish-item-list";
 import { WishItemRow } from "@/components/wish-item-row";
 
@@ -22,12 +23,16 @@ export function WishlistDialog({
   title,
   description,
   items,
+  loadingMore,
+  loadMore,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
   items: ComponentProps<typeof WishItemRow>["item"][] | null | undefined;
+  loadingMore?: boolean;
+  loadMore?: () => void;
 }>) {
   return (
     <Dialog animated open={open} onOpenChange={onOpenChange}>
@@ -68,6 +73,9 @@ export function WishlistDialog({
                 <WishItemRow key={item._id} item={item} linkLabel="View" />
               ))}
             </WishItemList>
+          )}
+          {loadMore && (
+            <WishlistMore loading={Boolean(loadingMore)} loadMore={loadMore} />
           )}
         </div>
         <DialogFooter className="shrink-0 border-t p-4" showCloseButton />

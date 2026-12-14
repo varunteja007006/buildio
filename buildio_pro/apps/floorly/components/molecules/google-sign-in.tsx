@@ -50,7 +50,7 @@ export function GoogleSignIn() {
         {pending ? "Opening Google…" : "Continue with Google"}
       </Button>
       {(error || flowError) && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-destructive">
           {error ??
             (flowError?.error === "ACCESS_DENIED"
               ? "Google sign-in was cancelled. You can try again."

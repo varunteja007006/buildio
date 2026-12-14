@@ -1,6 +1,6 @@
 ---
-model: gpt-6.1-sol
-last-updated: 08-12-2026
+model: gpt-6.2-sol
+last-updated: 14-12-2026
 user: varunteja
 ---
 
@@ -8,7 +8,9 @@ user: varunteja
 
 Secret Santa offers guest access and Google sign-in. Guest access keeps the existing browser token and profile. Google uses Convex Auth 2.1.0 with an HTTP-only refresh cookie and a persistent `santa_guests` profile. Returning to the same Google account restores its rooms on another browser or device.
 
-Guest and Google profiles are separate. Signing in with Google does not transfer a guest's rooms, wishlist or draw assignments. Existing guest profiles continue to work. Signing out clears this browser's guest credential, including any previous guest session when signing out of Google; Google users can sign in again. Profiles and room data are not deleted.
+Guests can choose **Save my account with Google**, sign in, and confirm a preview of the content being transferred. Regular Google sign-in leaves guest content with the guest profile. Signing out of Google preserves any separate guest credential held by this browser. Signing out as a guest clears that browser credential.
+
+The merge verifies the Google session and the original browser guest token in one Convex transaction. It keeps room and wishlist records, transfers ownership and host rights, and preserves assignments and chats in drawn rooms where only one profile participates. Duplicate lobby memberships become one. A shared drawn room pauses the entire merge until the host explicitly resets the draw. The original guest credential is retired only after the transaction commits. The merge has passed local Convex integration tests and still needs a real Google browser check before production release. See the [guest account merge plan](../plans/guest-google-content-merge-09-12-2026.md).
 
 The shared `getUserFromToken` helper resolves Secret Santa's Google user from the authenticated Convex session. The frontend passes `convex-auth` only to satisfy the existing room API shape; it is not a credential. Google profiles reject browser-token authentication. Poker Planner and Scribble keep their existing guest-token behavior.
 

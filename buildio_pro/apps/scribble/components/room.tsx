@@ -1,5 +1,6 @@
 "use client";
 
+import { useCreatedRoomNavigation } from "@workspace/game-ui/hooks/use-created-room-navigation";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { Button } from "@workspace/ui/components/button";
@@ -15,11 +16,13 @@ export function Room() {
   const router = useRouter();
   const createRoom = useMutation(api.rooms.createRoom);
   const recentRooms = useQuery(api.scribbleRooms.recentRooms, { userToken });
-  const [pending, setPending] = useState(false);
+  const creation = useCreatedRoomNavigation();
+  const pending = creation.isCreating || creation.isOpening;
   const [error, setError] = useState("");
 
   function handleJoin(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (creation.isBlocked()) return;
     const roomCode = String(new FormData(event.currentTarget).get("roomCode"))
       .trim()
       .toUpperCase();
@@ -33,11 +36,12 @@ export function Room() {
 
   async function handleCreate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (creation.isBlocked()) return;
     setError("");
     const roomName = String(
       new FormData(event.currentTarget).get("roomName"),
     ).trim();
-    setPending(true);
+    if (!creation.beginCreation()) return;
     try {
       const result = await createRoom({
         userToken,
@@ -45,51 +49,61 @@ export function Room() {
         app: "scribble",
       });
       if (result.success && result.roomCode) {
-        router.push(`/rooms/${result.roomCode}`);
+        creation.openCreatedRoom(`/rooms/${result.roomCode}`);
       } else {
         setError(result.message);
       }
     } catch {
       setError("Could not create the room. Try again.");
     } finally {
-      setPending(false);
+      creation.finishCreation();
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 py-6">
+    <div className="space-y-6 p-2 md:p-8">
       <h2 className="text-2xl font-semibold">Scribble rooms</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <form
-          className="space-y-3 rounded-lg border p-4"
-          onSubmit={handleCreate}
-        >
-          <Label htmlFor="roomName">Room name</Label>
-          <Input
-            id="roomName"
-            name="roomName"
-            maxLength={100}
-            required
-            placeholder="Friday game night"
-          />
-          <Button type="submit" disabled={pending}>
-            {pending ? "Creating…" : "Create room"}
-          </Button>
+      <div className="grid divide-y divide-border rounded-2xl border bg-card xl:grid-cols-2 xl:divide-x xl:divide-y-0">
+        <form className="p-5 sm:p-8" onSubmit={handleCreate}>
+          <div className="w-full max-w-sm space-y-2">
+            <Label htmlFor="roomName">Room name</Label>
+            <Input
+              id="roomName"
+              name="roomName"
+              maxLength={100}
+              required
+              placeholder="Friday game night"
+            />
+            <Button className="w-full" type="submit" disabled={pending}>
+              {creation.isOpening
+                ? "Opening…"
+                : creation.isCreating
+                  ? "Creating…"
+                  : "Create room"}
+            </Button>
+          </div>
         </form>
-        <form className="space-y-3 rounded-lg border p-4" onSubmit={handleJoin}>
-          <Label htmlFor="roomCode">Room code</Label>
-          <Input
-            id="roomCode"
-            name="roomCode"
-            maxLength={8}
-            autoCapitalize="characters"
-            autoComplete="off"
-            required
-            placeholder="AB12CD34"
-          />
-          <Button type="submit" variant="outline" disabled={pending}>
-            Join room
-          </Button>
+        <form className="p-5 sm:p-8" onSubmit={handleJoin}>
+          <div className="w-full max-w-sm space-y-2">
+            <Label htmlFor="roomCode">Room code</Label>
+            <Input
+              id="roomCode"
+              name="roomCode"
+              maxLength={8}
+              autoCapitalize="characters"
+              autoComplete="off"
+              required
+              placeholder="AB12CD34"
+            />
+            <Button
+              className="w-full"
+              type="submit"
+              variant="outline"
+              disabled={pending}
+            >
+              Join room
+            </Button>
+          </div>
         </form>
       </div>
       {error && (
@@ -102,12 +116,16 @@ export function Room() {
           <h3 className="mb-2 font-semibold" id="recent-rooms">
             Recent rooms
           </h3>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="divide-y divide-border border-y border-border">
             {recentRooms.map((room) => (
               <li key={room.code}>
                 <Link
                   href={`/rooms/${room.code}`}
-                  className="flex items-center justify-between gap-3 rounded-md border p-3 hover:bg-muted"
+                  aria-disabled={pending || undefined}
+                  onClick={(event) => {
+                    if (creation.isBlocked()) event.preventDefault();
+                  }}
+                  className="flex items-center justify-between gap-3 px-1 py-3 hover:bg-muted"
                 >
                   <span className="min-w-0 wrap-break-word">
                     {room.name || "Scribble room"}
