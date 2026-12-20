@@ -1,7 +1,7 @@
 import { and, eq, gte, lte } from "drizzle-orm";
 
 import { protectedProcedure } from "../init";
-import { numericToNumber } from "./dashboard.helpers";
+import { numericToNumber } from "./analytics.helpers";
 
 export const overBudgetAnalysis = protectedProcedure.query(async ({ ctx }) => {
   const { db, dbSchema, user } = ctx;

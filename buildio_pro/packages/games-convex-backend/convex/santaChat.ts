@@ -221,6 +221,7 @@ export const sendMessage = mutation({
     await ctx.db.patch(thread._id, {
       chat_messages: { latest: latest + 1, seen },
     });
+    await ctx.db.patch(thread.room_id, { lastExchangeActivityAt: now });
     return null;
   },
 });
@@ -249,6 +250,7 @@ export const setReaction = mutation({
     if (message.reaction === reaction) return null;
 
     await ctx.db.patch(message._id, { reaction });
+    await ctx.db.patch(thread.room_id, { lastExchangeActivityAt: Date.now() });
     if (reaction) {
       const { latest, seen } = thread.chat_reactions ?? noActivity;
       await ctx.db.patch(thread._id, {

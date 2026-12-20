@@ -2,13 +2,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getUploadDestination } from "@/lib/documents/upload";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import {
   buildDocumentKey,
   getDocumentUploadUrl,
   MAX_DOCUMENT_SIZE,
 } from "@/lib/storage/s3";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 const inputSchema = z.object({
   filename: z.string().trim().min(1).max(255),
@@ -32,15 +31,8 @@ const allowedExtensions = new Set([
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
 
     const parsed = inputSchema.safeParse(await request.json());
     if (!parsed.success) {

@@ -3,9 +3,8 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 
 import { suggestTemplateFromDocument } from "@/lib/extraction/suggest-template";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { MAX_DOCUMENT_SIZE } from "@/lib/storage/s3";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 /** Same formats the extraction pipeline can read. */
 const ALLOWED_EXTENSIONS = new Set([
@@ -27,15 +26,8 @@ const ALLOWED_EXTENSIONS = new Set([
  */
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { response } = await requireActiveWorkspace();
+    if (response) return response;
 
     const form = await request.formData().catch(() => null);
     const file = form?.get("file");

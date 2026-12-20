@@ -142,14 +142,22 @@ export default function PrivacyPolicyPage() {
           publicly.
         </p>
         <p className="mt-3">
-          Wishlist items, draw assignments, and private Santa chat messages are
-          eligible for automated cleanup once they are more than 45 days old.
-          Game records may remain longer when later draw or scheduled-draw
-          activity exists. Guest and Google profiles, room records, and
-          memberships and Google account links are not covered by this cleanup
-          and remain until a separate removal process. Sign-in sessions are
-          managed separately and can expire or be ended by signing out. The
-          project does not promise a fixed time to process removal requests.
+          An automated daily cleanup removes expired exchange data, including
+          wishlist items, draw assignments, private Santa chats and reactions,
+          and game records. This data becomes eligible for removal 45 days after
+          the end of the exchange date (UTC) or 45 days after later exchange
+          activity, such as a new draw, wishlist changes, or chat. Without an
+          exchange date, the period starts at the room’s creation or its latest
+          exchange activity, whichever is later. A pending draw keeps the
+          exchange data available. The cleanup also removes private messages
+          whose draw assignment has been removed.
+        </p>
+        <p className="mt-3">
+          Guest and Google profiles, room records, memberships, and Google
+          account links remain until a separate removal process. Sign-in
+          sessions are managed separately and can expire or be ended by signing
+          out. The project does not promise a fixed time to process removal
+          requests.
         </p>
       </section>
       <section>

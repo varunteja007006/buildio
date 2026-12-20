@@ -1,32 +1,22 @@
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
-import { AutoHeight } from "@workspace/ui/components/animate-ui/primitives/effects/auto-height";
-import { cn } from "@workspace/ui/lib/utils";
 import { useQuery } from "convex/react";
-import { motion, useReducedMotion } from "motion/react";
 import { useParams } from "next/navigation";
-import { useId, useState } from "react";
+import type { ReactNode } from "react";
 
 import { PokerResultChart } from "./poker-chart-result";
-import { PokerResultTable } from "./poker-table-result";
 
 export function PokerResults({
   storyId,
+  fallback,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
+  fallback?: ReactNode;
 }>) {
   const { userToken } = useUserStore();
   const params = useParams();
   const roomCode = params?.roomCode as string;
-
-  const [showMore, setShowMore] = useState(false);
-  const detailsId = useId();
-  const prefersReducedMotion = useReducedMotion();
-
-  const onClickShowMore = () => {
-    setShowMore((prev) => !prev);
-  };
 
   const result = useQuery(
     api.storyPoints.getStoryPointsStats,
@@ -36,125 +26,41 @@ export function PokerResults({
   );
 
   if (!result?.success) {
-    return null;
+    return fallback ?? null;
   }
 
-  const stats = {
-    chartData: result.chartData || [],
-    avgPoints: result.avgPoints || 0,
-    totalVoters: result.totalVoters,
-  };
+  const chartData = result.chartData ?? [];
+  if (!chartData.length) {
+    return (
+      <p role="status" className="text-center text-sm text-muted-foreground">
+        No votes were cast this round.
+      </p>
+    );
+  }
 
-  if (stats.chartData.length === 0) {
-    return null;
+  const total = chartData.reduce((sum, item) => sum + item.value, 0);
+  const estimates = chartData.filter(({ name }) => name !== "0").length;
+  const votes = total === 1 ? "1 vote" : `${total} votes`;
+  let summary = votes;
+  if (total > 1 && chartData.length === 1 && estimates === 1) {
+    summary = `Unanimous agreement · ${votes}`;
+  } else if (estimates > 1) {
+    summary = `${votes} · ${estimates} distinct estimates`;
   }
 
   return (
-    <motion.div
-      initial={
-        prefersReducedMotion
-          ? false
-          : { height: 0, opacity: 0, overflow: "hidden" }
-      }
-      animate={{
-        height: "auto",
-        opacity: 1,
-        transitionEnd: { overflow: "visible" },
-      }}
-      transition={{
-        height: prefersReducedMotion
-          ? { duration: 0 }
-          : { duration: 0.32, ease: "easeInOut" },
-        opacity: { duration: prefersReducedMotion ? 0 : 0.25, ease: "easeOut" },
-      }}
-      className="flow-root"
+    <section
+      aria-label="Vote results"
+      className="mx-auto h-full w-full min-w-0 max-w-4xl overflow-y-auto p-2 [scrollbar-gutter:stable]"
     >
-      <section
-        aria-label="Vote results"
-        className="mt-4 min-w-0 rounded-md border border-border bg-card p-4 shadow-lg sm:p-6"
-      >
-        <AutoHeight
-          className="@container/results mx-auto w-full max-w-4xl"
-          deps={[showMore, stats.chartData.length]}
-          transition={{
-            height: prefersReducedMotion
-              ? { duration: 0 }
-              : { type: "spring", stiffness: 300, damping: 30 },
-          }}
-        >
-          <div
-            className={cn(
-              "grid grid-cols-1 items-start transition-[grid-template-columns,gap] duration-300 ease-in-out motion-reduce:transition-none",
-              showMore
-                ? "gap-4 @3xl/results:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
-                : "gap-0 @3xl/results:grid-cols-[minmax(0,1fr)_minmax(0,0fr)]",
-            )}
-          >
-            <div
-              onClick={onClickShowMore}
-              className="mx-auto flex w-full min-w-0 max-w-xl cursor-pointer flex-col"
-            >
-              <PokerResultChart chartData={stats.chartData} />
-              <button
-                type="button"
-                aria-expanded={showMore}
-                aria-controls={detailsId}
-                className="cursor-pointer self-center rounded-md px-2 py-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {showMore ? "Hide vote details" : "Show vote details"}
-              </button>
-            </div>
-            <motion.div
-              id={detailsId}
-              initial={false}
-              inert={!showMore}
-              animate={{
-                height: showMore ? "auto" : 0,
-                opacity: showMore ? 1 : 0,
-              }}
-              transition={{
-                height: prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: "spring", stiffness: 300, damping: 30, bounce: 0 },
-                opacity: {
-                  duration: prefersReducedMotion ? 0 : 0.25,
-                  ease: "easeOut",
-                },
-              }}
-              className="w-full min-w-0 overflow-hidden"
-            >
-              <div className="p-2 border bg-card rounded-lg w-full">
-                <PokerResultTable chartData={stats.chartData} />
-                <div className="my-2">
-                  <Stats
-                    avgValue={stats.avgPoints}
-                    totalVotes={stats.totalVoters ?? 0}
-                  />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </AutoHeight>
-      </section>
-    </motion.div>
+      <div className="@container/results mx-auto w-full">
+        <div className="mx-auto flex w-full min-w-0 max-w-xl flex-col">
+          <PokerResultChart chartData={chartData} />
+          <p className="pt-1 text-center text-xs text-muted-foreground">
+            {summary}
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
-
-const Stats = ({
-  avgValue,
-  totalVotes,
-}: {
-  avgValue: number;
-  totalVotes: number;
-}) => {
-  return (
-    <div className="text-primary font-semibold flex justify-center items-center w-full gap-2 text-sm">
-      <div className="flex items-center gap-1 border-primary border py-1 px-2 rounded-full">
-        <div>{`Average: ${avgValue}`}</div>
-      </div>
-      <div className="flex items-center gap-1 border-primary border py-1 px-2 rounded-full">
-        <div>{`Voters: ${totalVotes}`}</div>
-      </div>
-    </div>
-  );
-};

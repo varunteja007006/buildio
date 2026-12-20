@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { createResource } from "@/lib/actions/resources";
 import { db } from "@/lib/db";
 import { resources } from "@/lib/db/schema/resources";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
@@ -45,21 +46,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const body = await request.json().catch(() => null);
     const content = typeof body?.content === "string" ? body.content : "";

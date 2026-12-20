@@ -34,7 +34,7 @@ function UpgradeDetails({ upgrade }: { upgrade: Upgrade }) {
   if (!upgrade.started) {
     return (
       <p>
-        Start from your guest profile by choosing{" "}
+        Open your guest profile settings and choose{" "}
         <strong>Save my account with Google</strong>.
       </p>
     );

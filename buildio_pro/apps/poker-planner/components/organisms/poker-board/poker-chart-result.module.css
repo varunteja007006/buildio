@@ -1,0 +1,130 @@
+.chart {
+  position: relative;
+  color: var(--poker-room-copy);
+  text-align: center;
+  --caption: 84px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(106px, 100%), 1fr));
+  row-gap: 12px;
+}
+
+.column {
+  container-type: inline-size;
+}
+
+.plot {
+  --size: min(60cqi, 138px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: calc(var(--size) * 1.45 + 52px);
+  border-bottom: 1px solid var(--poker-room-border);
+  position: relative;
+}
+
+.plot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(20% - 1px),
+    var(--poker-room-border) calc(20% - 1px) 20%
+  );
+  mask-image: repeating-linear-gradient(
+    to right,
+    black 0 5px,
+    transparent 5px 9px
+  );
+}
+
+.count {
+  position: relative;
+  padding-inline: 6px;
+  background: var(--poker-room-surface);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.stack {
+  position: relative;
+}
+
+.stack .back,
+.stack .middle {
+  position: absolute;
+  inset: 0;
+  background: #f1dfbe;
+  transform: translate(-3%, 1%) rotate(-5deg);
+}
+
+.stack .middle {
+  transform: translate(5%, -4%) rotate(5deg);
+}
+
+.glints {
+  position: absolute;
+  top: 20%;
+  right: 21%;
+  color: #d3a458;
+  font-size: 12cqi;
+  line-height: 1;
+  text-shadow:
+    -50cqi 8cqi #e8c78d,
+    -42cqi 61cqi #e8c78d,
+    0 55cqi #e8c78d;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: var(--caption);
+  padding-top: 12px;
+  font-size: 15px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  background: #fae8c1;
+  color: #794e22;
+}
+
+.badge svg {
+  color: #c78b2f;
+}
+
+/* A two-person round should fit on one row even on compact phones. */
+.columns:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container (max-width: 105px) {
+  .badge {
+    font-size: 10px;
+    gap: 2px;
+    padding-inline: 3px;
+  }
+  .caption {
+    font-size: 13px;
+  }
+}
+
+@container results (max-width: 400px) {
+  .plot {
+    --size: min(60cqi, 92px);
+  }
+}

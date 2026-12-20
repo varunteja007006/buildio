@@ -10,6 +10,8 @@
 
 import type * as auth from "../auth.js";
 import type * as chat from "../chat.js";
+import type * as chatRetention from "../chatRetention.js";
+import type * as crons from "../crons.js";
 import type * as helpers from "../helpers.js";
 import type * as map from "../map.js";
 import type * as offices from "../offices.js";
@@ -28,6 +30,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   chat: typeof chat;
+  chatRetention: typeof chatRetention;
+  crons: typeof crons;
   helpers: typeof helpers;
   map: typeof map;
   offices: typeof offices;

@@ -27,6 +27,7 @@ export const santaTables = {
     santaHostId: v.optional(v.id("santa_guests")),
     santaRevealVersion: v.optional(v.number()),
     exchangeDate: v.optional(v.string()),
+    lastExchangeActivityAt: v.optional(v.number()),
   })
     .index("by_room_code", ["room_code"])
     .index("by_host", ["santaHostId"])
@@ -75,6 +76,7 @@ export const santaTables = {
     .index("by_room", ["room_id"])
     .index("by_room_and_santa", ["room_id", "santa_user_id"])
     .index("by_room_and_recipient", ["room_id", "recipient_user_id"])
+    .index("by_room_and_created_at", ["room_id", "created_at"])
     .index("by_santa", ["santa_user_id"])
     .index("by_recipient", ["recipient_user_id"])
     .index("by_created_at", ["created_at"]),
@@ -98,6 +100,7 @@ export const santaTables = {
   })
     .index("by_room", ["room_id"])
     .index("by_room_and_owner", ["room_id", "owner_user_id"])
+    .index("by_room_and_created_at", ["room_id", "created_at"])
     .index("by_owner", ["owner_user_id"])
     .index("by_created_at", ["created_at"]),
 };

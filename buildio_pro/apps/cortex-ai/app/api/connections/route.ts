@@ -10,10 +10,10 @@ import {
 import { toConnectionView } from "@/lib/connectors/view";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema/connections";
+import { readPagination } from "@/lib/pagination";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
-
-const MAX_PAGE_SIZE = 100;
 
 export async function GET(request: NextRequest) {
   try {
@@ -31,13 +31,8 @@ export async function GET(request: NextRequest) {
         pageCount: 0,
       });
 
-    const page = Math.max(
-      1,
-      Number(request.nextUrl.searchParams.get("page")) || 1,
-    );
-    const pageSize = Math.min(
-      MAX_PAGE_SIZE,
-      Math.max(1, Number(request.nextUrl.searchParams.get("pageSize")) || 20),
+    const { page, pageSize, offset } = readPagination(
+      request.nextUrl.searchParams,
     );
     const includeDeleted =
       request.nextUrl.searchParams.get("status") === "deleted";
@@ -57,7 +52,7 @@ export async function GET(request: NextRequest) {
       .where(where)
       .orderBy(asc(connections.name))
       .limit(pageSize)
-      .offset((page - 1) * pageSize);
+      .offset(offset);
 
     return NextResponse.json({
       connections: rows.map(toConnectionView),
@@ -74,16 +69,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
 
     const body = await request.json().catch(() => null);
     const parsed = connectionCreateSchema.safeParse(body);

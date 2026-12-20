@@ -14,6 +14,28 @@ export function billExpiresAt(createdAt: number): number {
   return date.getTime();
 }
 
+// A failed historical purge can leave links that consume the user's 50 slots.
+// Read each bill just once per page, even when several accounts opened it.
+export async function pruneMissingBillLinks(
+  ctx: MutationCtx,
+  cursor: string | null,
+): Promise<string | null> {
+  const batch = await ctx.db
+    .query("bill_recents")
+    .withIndex("by_group")
+    .paginate({ cursor, numItems: 100 });
+  let previous: Id<"bill_groups"> | undefined;
+  let missing = false;
+  for (const link of batch.page) {
+    if (link.groupId !== previous) {
+      previous = link.groupId;
+      missing = (await ctx.db.get(link.groupId)) === null;
+    }
+    if (missing) await ctx.db.delete(link._id);
+  }
+  return batch.isDone ? null : batch.continueCursor;
+}
+
 /** Delete at most 100 children per transaction, including trash and voided payments. */
 export async function purgeBillRecordsBatch(
   ctx: MutationCtx,

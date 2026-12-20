@@ -29,14 +29,16 @@ const CLICK_EFFECTS = [
 
 export function ProfileEmojiPreference({
   emoji,
+  fallbackEmoji,
   roomNoun,
   onChange,
 }: {
   emoji?: ProfileEmoji;
+  fallbackEmoji?: string;
   roomNoun: string;
   onChange: (emoji: ProfileEmoji) => void;
 }) {
-  const selectedEmoji = emoji ?? PROFILE_EMOJIS[0];
+  const selectedEmoji = emoji ?? fallbackEmoji ?? PROFILE_EMOJIS[0];
 
   return (
     <fieldset className="min-w-0">

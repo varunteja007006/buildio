@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { GiftIllustration } from "@/components/atoms/festive-art";
+import { ProfileAccountStatus } from "@/components/profile-account-status";
 import { SaveGuestAccount } from "@/components/save-guest-account";
 import { SignOut } from "@/components/sign-out";
 import { guestUpgradePath } from "@/lib/guest-upgrade";
@@ -32,16 +33,19 @@ export function Navbar() {
         <>
           {userToken && user?.success ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2 [&>button]:mr-0 [&>button]:bg-background">
-              <span className="rounded-full border border-[var(--santa-ivory)]/35 px-2.5 py-1 text-xs font-semibold text-[var(--santa-ivory)]">
-                {userToken === "convex-auth"
-                  ? "Google account"
-                  : "Guest profile"}
-              </span>
               <UserCard
+                key={upgrading ? "account-upgrade" : "profile"}
                 appearance={snowfallPreference}
                 avatarVariant="primary"
+                profileContent={
+                  <div className="grid gap-3">
+                    <ProfileAccountStatus
+                      isGoogle={userToken === "convex-auth"}
+                    />
+                    {!upgrading && <SaveGuestAccount />}
+                  </div>
+                }
               />
-              {!upgrading && <SaveGuestAccount />}
             </div>
           ) : (
             <AppearanceDialog>{snowfallPreference}</AppearanceDialog>

@@ -5,8 +5,7 @@ import { z } from "zod";
 import { streamConnectorDescription } from "@/lib/connectors/generate-description";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema/connections";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -43,12 +42,8 @@ const schema = z
   });
 
 export async function POST(request: NextRequest, { params }: Params) {
-  const user = await getCurrentUser();
-  if (!user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const workspace = await getActiveWorkspace(user.id);
-  if (!workspace)
-    return NextResponse.json({ error: "No active workspace" }, { status: 400 });
+  const { workspace, response } = await requireActiveWorkspace();
+  if (response) return response;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success)
     return NextResponse.json(

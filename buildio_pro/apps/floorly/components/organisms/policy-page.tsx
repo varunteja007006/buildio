@@ -15,7 +15,7 @@ export function PolicyPage({
       </Link>
       <h1 className="mt-8 font-serif text-4xl font-semibold">{title}</h1>
       <p className="mt-3 text-sm text-muted-foreground">
-        Updated 13 December 2026
+        Updated {title === "Privacy at Floorly" ? 15 : 13} December 2026
       </p>
       <article className="mt-8 grid gap-7 text-base leading-relaxed text-foreground [&_h2]:mb-2 [&_h2]:font-serif [&_h2]:text-xl [&_h2]:font-semibold">
         {children}

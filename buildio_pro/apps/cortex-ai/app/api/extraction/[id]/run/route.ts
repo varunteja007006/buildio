@@ -7,23 +7,15 @@ import { db } from "@/lib/db";
 import { documents } from "@/lib/db/schema/documents";
 import { extractions } from "@/lib/db/schema/extractions";
 import { enqueueExtractions, getExtractionQueue } from "@/lib/extraction/queue";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
 /** Queue a new run after the previous job finishes. */
 export async function POST(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
 
     return await db.transaction(async (tx) => {

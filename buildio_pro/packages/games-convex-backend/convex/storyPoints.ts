@@ -50,6 +50,7 @@ export const captureStoryPoint = mutation({
       )
       .unique();
 
+    const now = Date.now();
     let storyPointId;
     if (existing) {
       storyPointId = existing._id;
@@ -59,9 +60,10 @@ export const captureStoryPoint = mutation({
         userId,
         storyId: args.storyId,
         story_point: args.storypoint,
-        created_at: Date.now(),
+        created_at: now,
       });
     }
+    await ctx.db.patch(story._id, { last_activity_at: now });
 
     return {
       success: true,

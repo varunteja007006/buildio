@@ -18,6 +18,10 @@ export function AppLegalPage({
   homePath?: string;
 }) {
   const app: LegalApp = LEGAL_APPS[appId];
+  const effectiveDate =
+    document === "privacy" && app.privacyEffectiveDate
+      ? app.privacyEffectiveDate
+      : "9 December 2026";
   const title =
     document === "privacy" ? "Privacy Policy" : "Terms and Conditions";
 
@@ -27,7 +31,7 @@ export function AppLegalPage({
         <a href={homePath}>← {app.name} home</a>
         <p className="buildio-legal-eyebrow">{app.name} · Buildio</p>
         <h1>{title}</h1>
-        <p>Effective date: 9 December 2026</p>
+        <p>Effective date: {effectiveDate}</p>
       </header>
       <section>
         <h2>About {app.name}</h2>

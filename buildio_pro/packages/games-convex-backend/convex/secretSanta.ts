@@ -14,7 +14,11 @@ import {
   getDrawScheduleState,
   validateDrawTime,
 } from "./lib/santaDrawSchedule";
-import { SANTA_WISHLIST_ITEM_LIMIT } from "./lib/santaLimits";
+import {
+  SANTA_PARTICIPANT_LIMIT,
+  SANTA_WISHLIST_ITEM_LIMIT,
+} from "./lib/santaLimits";
+import { parseExchangeDate } from "./lib/santaRetention";
 import { getUserFromToken } from "./utils";
 
 // Input caps so wishlists stay small and queries stay bounded.
@@ -23,7 +27,6 @@ const MAX_ITEM_LINK_LENGTH = 500;
 // Preserve access to wishlists saved under the previous 20-item limit.
 const MAX_SAVED_ITEMS_PER_PERSON = 20;
 const MIN_PARTICIPANTS = 2;
-const MAX_PARTICIPANTS = 500;
 // Sanity cap so budgets stay reasonable in the UI.
 const MAX_BUDGET_VALUE = 100_000_000;
 
@@ -248,7 +251,7 @@ export const getGameState = query({
     const teams = await ctx.db
       .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
-      .take(MAX_PARTICIPANTS + 1);
+      .take(SANTA_PARTICIPANT_LIMIT + 1);
     teams.sort((a, b) => a.created_at - b.created_at);
 
     const participants: {
@@ -257,7 +260,7 @@ export const getGameState = query({
       emoji?: string;
       is_owner: boolean;
     }[] = [];
-    for (const team of teams.slice(0, MAX_PARTICIPANTS)) {
+    for (const team of teams.slice(0, SANTA_PARTICIPANT_LIMIT)) {
       const member: Doc<"santa_guests"> | null = await ctx.db.get(team.userId);
       if (member) {
         participants.push({
@@ -391,6 +394,7 @@ export const transferHost = mutation({
     await ctx.db.patch(room._id, {
       santaHostId: args.targetUserId,
       santaRevealVersion: (room.santaRevealVersion ?? 0) + 1,
+      lastExchangeActivityAt: Date.now(),
     });
     return null;
   },
@@ -425,9 +429,10 @@ export const setRevealConsent = mutation({
       throw new Error("Approval does not match your current draw and host");
     }
 
-    await ctx.db.patch(assignment._id, {
-      reveal_version: args.approved ? args.version : undefined,
-    });
+    const revealVersion = args.approved ? args.version : undefined;
+    if (assignment.reveal_version === revealVersion) return null;
+    await ctx.db.patch(assignment._id, { reveal_version: revealVersion });
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
     return null;
   },
 });
@@ -436,15 +441,15 @@ function listDrawMembers(ctx: QueryCtx, roomId: Id<"santa_rooms">) {
   return ctx.db
     .query("santa_room_members")
     .withIndex("by_room", (q) => q.eq("roomId", roomId))
-    .take(MAX_PARTICIPANTS + 1);
+    .take(SANTA_PARTICIPANT_LIMIT + 1);
 }
 
 function drawRosterError(count: number) {
   if (count < MIN_PARTICIPANTS) {
     return `Need at least ${MIN_PARTICIPANTS} participants to run the draw`;
   }
-  if (count > MAX_PARTICIPANTS) {
-    return `The draw supports at most ${MAX_PARTICIPANTS} participants`;
+  if (count > SANTA_PARTICIPANT_LIMIT) {
+    return `The draw supports at most ${SANTA_PARTICIPANT_LIMIT} participants`;
   }
 }
 
@@ -475,6 +480,7 @@ async function commitDraw(
     drawSchedule: undefined,
     drawScheduleFailure: undefined,
   });
+  await ctx.db.patch(game.room_id, { lastExchangeActivityAt: now });
 }
 
 export const runDraw = mutation({
@@ -581,6 +587,9 @@ export const cancelDrawSchedule = mutation({
         drawSchedule: undefined,
         drawScheduleFailure: undefined,
       });
+      if (game.drawSchedule || game.drawScheduleFailure) {
+        await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
+      }
     }
     return null;
   },
@@ -651,6 +660,7 @@ export const resetDraw = mutation({
     }
 
     await ctx.db.patch(game._id, { status: "lobby", drawn_at: undefined });
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
     return null;
   },
 });
@@ -686,11 +696,18 @@ export const setBudget = mutation({
 
     const game = await getGame(ctx, room._id);
     if (!game) throw new Error("The game hasn't been initialized yet");
+    if (
+      game.min_budget === args.minBudget &&
+      game.max_budget === args.maxBudget
+    ) {
+      return null;
+    }
 
     await ctx.db.patch(game._id, {
       min_budget: args.minBudget,
       max_budget: args.maxBudget,
     });
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
     return null;
   },
 });
@@ -722,7 +739,7 @@ export const kickParticipant = mutation({
     const teams = await ctx.db
       .query("santa_room_members")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
-      .take(MAX_PARTICIPANTS);
+      .take(SANTA_PARTICIPANT_LIMIT);
     if (teams.length - 1 < MIN_PARTICIPANTS) {
       throw new ConvexError(
         `Kicking would drop the room below the ${MIN_PARTICIPANTS}-participant minimum`,
@@ -730,6 +747,7 @@ export const kickParticipant = mutation({
     }
 
     await ctx.db.delete(membership._id);
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
 
     // A drawn game is invalid once someone leaves, so reset it like the
     // host just hit reset.
@@ -827,10 +845,17 @@ export const updateWishItem = mutation({
     }
 
     const fields = validateWishItem(args.itemText, args.itemLink);
+    if (
+      fields.item_text === item.item_text &&
+      fields.item_link === item.item_link
+    ) {
+      return null;
+    }
     await ctx.db.patch(item._id, {
       ...fields,
       ...(fields.item_link !== item.item_link && { item_image: undefined }),
     });
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
     return null;
   },
 });
@@ -861,6 +886,7 @@ export const removeWishItem = mutation({
     }
 
     await ctx.db.delete(item._id);
+    await ctx.db.patch(room._id, { lastExchangeActivityAt: Date.now() });
     return null;
   },
 });
@@ -992,18 +1018,17 @@ export const setExchangeDate = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const { room } = await requireHost(ctx, args);
-    if (args.exchangeDate !== null) {
-      const date = new Date(`${args.exchangeDate}T00:00:00.000Z`);
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(args.exchangeDate) ||
-        !Number.isFinite(date.getTime()) ||
-        date.toISOString().slice(0, 10) !== args.exchangeDate
-      ) {
-        throw new Error("Choose a valid exchange date");
-      }
+    const exchangeDate = args.exchangeDate ?? undefined;
+    if (
+      exchangeDate !== undefined &&
+      parseExchangeDate(exchangeDate) === null
+    ) {
+      throw new Error("Choose a valid exchange date");
     }
+    if (room.exchangeDate === exchangeDate) return null;
     await ctx.db.patch(room._id, {
-      exchangeDate: args.exchangeDate ?? undefined,
+      exchangeDate,
+      lastExchangeActivityAt: Date.now(),
     });
     return null;
   },

@@ -94,7 +94,7 @@ export function GroupHeader({
       <h1 className="min-w-0 break-words text-xl font-bold sm:text-2xl">
         {name}
       </h1>
-      <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      <div className="grid w-full grid-cols-2 items-stretch gap-2 sm:flex sm:w-auto sm:items-center">
         <GroupCurrencyDialog groupId={groupId} currency={currency} />
         <Button
           variant="outline"
@@ -103,7 +103,7 @@ export function GroupHeader({
             setNewName(name);
             setRenameOpen(true);
           }}
-          className="cursor-pointer"
+          className="min-h-11 cursor-pointer"
         >
           <Pencil /> Rename
         </Button>
@@ -139,7 +139,7 @@ export function GroupHeader({
           variant="outline"
           size="sm"
           onClick={handleShare}
-          className="cursor-pointer"
+          className="min-h-11 cursor-pointer"
         >
           <Share2 /> Share
         </Button>
@@ -149,7 +149,7 @@ export function GroupHeader({
               <Button
                 variant="ghost"
                 size="sm"
-                className="ml-auto cursor-pointer text-destructive hover:text-destructive"
+                className="min-h-11 cursor-pointer text-destructive hover:text-destructive"
               >
                 Delete
               </Button>

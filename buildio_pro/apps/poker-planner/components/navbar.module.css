@@ -1,0 +1,34 @@
+.navbar {
+  background:
+    radial-gradient(ellipse at 70% 0%, #355a3b55, transparent 70%),
+    var(--poker-banner);
+  box-shadow: inset 0 -1px 0 #fff4de26;
+}
+
+.navbar > div button {
+  border-color: #d9c7a6;
+  background: #fff4de;
+  color: #594b35;
+}
+
+.navbar > div button:hover {
+  background: #ead9b6;
+}
+
+.navbar [data-slot="profile-name"] {
+  color: #594b35;
+  font-weight: 500;
+}
+
+.navbar [data-slot="avatar-fallback"] {
+  background: #ead9b6;
+  color: #705035;
+}
+
+.navbar > div {
+  min-height: 42px;
+}
+
+.navbar > div button {
+  animation: none;
+}

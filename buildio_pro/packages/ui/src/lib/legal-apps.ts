@@ -5,6 +5,7 @@ export type LegalApp = {
   storage: string;
   sharing: string;
   retention: string;
+  privacyEffectiveDate?: string;
   services: string;
   terms: string;
   google?: boolean | "games";
@@ -21,8 +22,9 @@ export const LEGAL_APPS = {
       "Guest identity and display preferences are saved in your browser. Room and voting data are stored in Convex. Optional Google sign-in creates a separate profile so you can reopen your rooms on other devices. Guest rooms stay with the guest profile.",
     sharing:
       "Other participants can see the room information and revealed estimates. Keep room links private and avoid putting confidential work details in a room.",
+    privacyEffectiveDate: "15 December 2026",
     retention:
-      "Backend cleanup targets estimation stories and votes. Room and guest records have no single automatic expiry period. Browser data remains until you clear it or the app replaces it; clearing browser data does not delete backend records.",
+      "We clear reactions after one hour. An unfinished story and its votes expire after two hours without voting or anyone connected to the room. Completed stories and votes expire after seven days. Cleanup runs hourly for unfinished stories and reactions and daily for completed stories. Rooms and profiles remain available.",
     services:
       "Convex provides realtime data storage; the website hosting provider delivers the app and may process technical request logs.",
     terms:
@@ -38,8 +40,9 @@ export const LEGAL_APPS = {
       "Guest identity and appearance preferences are stored in your browser. Room and game data are stored in Convex. Optional Google sign-in creates a separate profile so you can reopen your rooms on other devices. Guest rooms stay with the guest profile.",
     sharing:
       "Drawings, guesses, display names, scores, and messages are visible to other people in the room according to the game rules. Room links can be forwarded by participants.",
+    privacyEffectiveDate: "15 December 2026",
     retention:
-      "Backend cleanup targets chat messages and drawing strokes older than 24 hours. Other room, guest, and match records can remain until removed. Browser data remains until cleared or replaced. Do not use game chat as a permanent archive.",
+      "We check hourly for chat messages, guesses, and drawing strokes older than 24 hours. We keep the current canvas during play. Starting a new match replaces the last result. Otherwise, daily cleanup removes finished matches and scores after seven days. Rooms, settings, and profiles remain available.",
     services:
       "Convex provides realtime data storage; the website hosting provider delivers the app and may process technical request logs.",
     terms:
@@ -71,8 +74,9 @@ export const LEGAL_APPS = {
       "Solo game state, preferences, and private host controls are saved in browser local storage. Sharing a room or starting autopilot stores its called numbers and draw schedule in Convex. There is no account or Google sign-in flow.",
     sharing:
       "Anyone with a room link can watch its called numbers and autopilot status live and forward the link. Only the host browser can draw, reset, or change autopilot. Keep room links private if needed. Cross-app and external links have their own privacy practices.",
+    privacyEffectiveDate: "15 December 2026",
     retention:
-      "Reset clears called numbers and pauses autopilot while preserving the room link. Shared rooms have no automatic expiry. Autopilot continues if you close the tab and stops after all 100 numbers. Clearing site storage removes host controls but does not delete the shared room or pause autopilot.",
+      "A daily check deletes shared rooms after seven days without a draw, reset, or autopilot change. Viewing a room does not extend its lifetime. Reset clears called numbers and pauses autopilot while keeping the link. A scheduled draw keeps the room active even if you close the tab. Clearing site storage removes host controls but does not delete the room or pause autopilot.",
     services:
       "Netlify hosts the app and Convex stores shared rooms, streams live updates, and schedules autopilot draws. These providers may process technical connection logs. The number caller does not require a personal profile.",
     terms:

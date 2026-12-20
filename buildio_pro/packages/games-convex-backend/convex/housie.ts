@@ -51,6 +51,7 @@ async function scheduleNext(
   );
   await ctx.db.patch(room._id, {
     generation,
+    lastActivityAt: Date.now(),
     autopilot: { intervalSeconds, nextDrawAt, jobId },
   });
 }
@@ -75,7 +76,11 @@ export const createRoom = mutation({
         throw new ConvexError("Room already exists");
       return existing.code;
     }
-    await ctx.db.insert("housie_rooms", { ...args, generation: 0 });
+    await ctx.db.insert("housie_rooms", {
+      ...args,
+      generation: 0,
+      lastActivityAt: Date.now(),
+    });
     return args.code;
   },
 });
@@ -116,7 +121,10 @@ export const draw = mutation({
     const room = await requireHost(ctx, args.code, args.hostToken);
     if (room.autopilot)
       throw new ConvexError("Pause autopilot before drawing manually");
-    await ctx.db.patch(room._id, { numbers: drawHousieNumber(room.numbers) });
+    await ctx.db.patch(room._id, {
+      numbers: drawHousieNumber(room.numbers),
+      lastActivityAt: Date.now(),
+    });
     return null;
   },
 });
@@ -131,6 +139,7 @@ export const reset = mutation({
       numbers: [],
       autopilot: undefined,
       generation: room.generation + 1,
+      lastActivityAt: Date.now(),
     });
     return null;
   },
@@ -155,6 +164,7 @@ export const setAutopilot = mutation({
       await ctx.db.patch(room._id, {
         autopilot: undefined,
         generation: room.generation + 1,
+        lastActivityAt: Date.now(),
       });
     } else {
       await scheduleNext(ctx, room, interval);
@@ -170,7 +180,7 @@ export const autoDraw = internalMutation({
     const room = await ctx.db.get(args.roomId);
     if (!room?.autopilot || room.generation !== args.generation) return null;
     const numbers = drawHousieNumber(room.numbers);
-    await ctx.db.patch(room._id, { numbers });
+    await ctx.db.patch(room._id, { numbers, lastActivityAt: Date.now() });
     if (numbers.length >= 100) {
       await ctx.db.patch(room._id, {
         autopilot: undefined,

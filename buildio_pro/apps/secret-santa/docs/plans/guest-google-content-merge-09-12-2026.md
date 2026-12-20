@@ -1,12 +1,12 @@
 ---
 model: gpt-6.2-sol
-last-updated: 14-12-2026
+last-updated: 15-12-2026
 user: varunteja
 ---
 
 # Keep guest content when registering with Google
 
-Status: ongoing. The merge is implemented and exercised on a local Convex deployment. Real Google OAuth verification and production release are pending.
+Status: ongoing. The merge passed local Convex integration checks and shipped to production on 15 December 2026. The account-save page and Google sign-in redirect passed production smoke checks. Completing sign-in and the merge with a real Google account remains pending.
 
 ## Agreed behavior
 
@@ -78,7 +78,8 @@ Existing Google sign-in without a pending guest upgrade remains ordinary sign-in
 - [x] Paginate own, participant and recipient wishlist views so imported overflow stays reachable.
 - [x] Update login and sign-out copy and auth knowledge-base documentation.
 - [x] Run focused typecheck, lint, tests and build and verify shared backend callers.
-- [ ] Verify on development with a real Google account, then release through the documented backend/frontend workflow.
+- [x] Release through the documented Convex and Netlify workflow and smoke-test the production entry points.
+- [ ] Complete sign-in and verify the merge with a real Google account.
 
 ## Acceptance checks
 
@@ -101,6 +102,6 @@ No further product decision blocks implementation. A real Google browser sign-in
 
 ## What next
 
-Verify the browser flow with real Google sign-in in development. Exercise both a new account and an existing account, confirm cancellation and retry, then use the documented release workflow. Keep the existing login plan's Google verification separate.
+Complete the browser flow with real Google sign-in in development. Exercise both a new account and an existing account, including cancellation and retry.
 
 References: [Convex Auth OAuth](https://docs.convex.dev/auth/convex-auth/methods/oauth), [existing user tables](https://docs.convex.dev/auth/convex-auth/migrating/existing-user-data). Package APIs were checked against the installed 2.1.0 source rather than inferred from older Auth.js examples.

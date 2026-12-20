@@ -3,54 +3,20 @@ import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
 import { cn } from "@workspace/ui/lib/utils";
 import { useMutation } from "convex/react";
-import { Coffee } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
 
-const POKER_CARDS = [
-  {
-    name: "1",
-    value: 1,
-  },
+import { CardFace } from "./card-face";
+import styles from "./poker-card.module.css";
 
-  {
-    name: "2",
-    value: 2,
-  },
-  {
-    name: "3",
-    value: 3,
-  },
-  {
-    name: "5",
-    value: 5,
-  },
-  {
-    name: "8",
-    value: 8,
-  },
-  {
-    name: "13",
-    value: 13,
-  },
-  {
-    name: "21",
-    value: 21,
-  },
-  {
-    name: <Coffee />,
-    value: 0,
-  },
-];
+const POKER_CARDS = [1, 2, 3, 5, 8, 13, 21, 0];
 
 export function PokerCards({
   storyId,
-  animate = false,
   // unlockAudio,
   // playBeep,
 }: Readonly<{
   storyId: Id<"poker_stories"> | null;
-  animate?: boolean;
   // unlockAudio: () => void;
   // playBeep: () => void;
 }>) {
@@ -85,32 +51,54 @@ export function PokerCards({
   };
 
   return (
-    <div className="flex flex-row flex-wrap items-center justify-center gap-5">
-      {POKER_CARDS.map((card, index) => (
-        <button
-          key={card.value}
-          className={cn(
-            "bg-white shadow dark:bg-secondary text-primary font-semibold border-primary/80 flex h-[80px] w-[60px] scale-[0.9] cursor-pointer flex-col items-center justify-center rounded-lg border-2 motion-safe:transition-all motion-safe:hover:scale-[1] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50",
-            animate &&
-              "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-[100vh] motion-safe:zoom-in-90 motion-safe:duration-300",
-            selectedCard === card.value &&
-              "bg-primary dark:bg-primary text-primary-foreground motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-200",
-          )}
-          aria-pressed={selectedCard === card.value}
-          style={
-            animate
-              ? {
-                  animationDelay: `${index * 90}ms`,
-                  animationFillMode: "backwards",
-                }
-              : undefined
-          }
-          onClick={() => onCardClick(card.value)}
-          disabled={!userToken || !storyId || isVoting}
-        >
-          {card.name}
-        </button>
-      ))}
-    </div>
+    <section className={styles.deckArea} aria-label="Your estimate">
+      <h2 className={styles.heading} aria-live="polite">
+        {selectedCard === null
+          ? "Your estimate"
+          : selectedCard === 0
+            ? "Break selected"
+            : `Your estimate is ${selectedCard}`}
+      </h2>
+      <p className={styles.instruction}>
+        {isVoting
+          ? "Saving your vote…"
+          : selectedCard !== null
+            ? "Vote saved. Pick again to change it."
+            : storyId
+              ? "Select a card to vote privately"
+              : "Start an estimation round to vote"}
+      </p>
+      <div className={styles.table}>
+        <div className={styles.deck}>
+          {POKER_CARDS.map((value, index) => (
+            <button
+              key={value}
+              aria-label={
+                value === 0
+                  ? "Take a break"
+                  : `Vote ${value} ${value === 1 ? "point" : "points"}`
+              }
+              className={cn(
+                styles.face,
+                styles.card,
+                value === 0 && styles.break,
+                selectedCard === value && styles.selected,
+              )}
+              aria-pressed={selectedCard === value}
+              style={
+                {
+                  "--angle": `${[-10, -7, -4, -1, 2, 5, 8, 11][index]}deg`,
+                  "--arc": `${[26, 14, 5, 0, 2, 8, 16, 28][index]}px`,
+                } as React.CSSProperties
+              }
+              onClick={() => onCardClick(value)}
+              disabled={!userToken || !storyId || isVoting}
+            >
+              <CardFace value={value} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

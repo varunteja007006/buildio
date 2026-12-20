@@ -1,12 +1,11 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { useDocuments } from "@/api/documents/query";
 import {
+  useDocuments,
   useEmptyTrash,
   usePermanentlyDeleteDocument,
   useRestoreDocument,
@@ -21,6 +20,7 @@ import { DataTable } from "@/components/data-table";
 import { DeleteDialog } from "@/components/documents/delete-dialog";
 import { getTrashDocumentColumns } from "@/components/documents/trash/trash-columns";
 import { TrashTemplatesSection } from "@/components/documents/trash/trash-templates-section";
+import { PaginationFooter } from "@/components/molecules/pagination-footer";
 import { PageHeader } from "@/components/page-header";
 
 const PAGE_SIZE = 10;
@@ -49,7 +49,6 @@ export function DocumentsTrashPage() {
   const permanentTemplate = usePermanentlyDeleteExtractionTemplate();
 
   const docs = data?.documents ?? [];
-  const pageCount = data?.pageCount || 1;
 
   const handleRestoreDoc = (id: string) => restoreDoc.mutate(id);
   const handleRestoreTemplate = (id: string) => restoreTemplate.mutate(id);
@@ -140,31 +139,7 @@ export function DocumentsTrashPage() {
             loading={isLoading}
             emptyMessage="Trash is empty."
           />
-          <div className="flex items-center justify-between gap-2 px-1">
-            <span className="text-xs text-muted-foreground">
-              {data?.total
-                ? `Page ${page} of ${pageCount} · ${data.total} total`
-                : "0 results"}
-            </span>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((value) => value - 1)}
-              >
-                <ChevronLeft data-icon="inline-start" /> Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= pageCount}
-                onClick={() => setPage((value) => value + 1)}
-              >
-                Next <ChevronRight data-icon="inline-end" />
-              </Button>
-            </div>
-          </div>
+          <PaginationFooter page={page} data={data} onPageChange={setPage} />
         </section>
 
         <TrashTemplatesSection

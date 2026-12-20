@@ -4,10 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { documents } from "@/lib/db/schema/documents";
 import { resources } from "@/lib/db/schema/resources";
+import { readPagination } from "@/lib/pagination";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
-const MAX_PAGE_SIZE = 100;
 const PREVIEW_LENGTH = 240;
 
 type IngestFilter = "all" | "pending" | "failed" | "ingested";
@@ -35,13 +35,8 @@ export async function GET(request: NextRequest) {
         pageCount: 0,
       });
 
-    const page = Math.max(
-      1,
-      Number(request.nextUrl.searchParams.get("page")) || 1,
-    );
-    const pageSize = Math.min(
-      MAX_PAGE_SIZE,
-      Math.max(1, Number(request.nextUrl.searchParams.get("pageSize")) || 20),
+    const { page, pageSize, offset } = readPagination(
+      request.nextUrl.searchParams,
     );
     const filter = parseFilter(request.nextUrl.searchParams.get("status"));
 
@@ -121,7 +116,7 @@ export async function GET(request: NextRequest) {
       .where(where)
       .orderBy(desc(documents.updatedAt))
       .limit(pageSize)
-      .offset((page - 1) * pageSize);
+      .offset(offset);
 
     const total = totalRow?.total ?? 0;
     return NextResponse.json({

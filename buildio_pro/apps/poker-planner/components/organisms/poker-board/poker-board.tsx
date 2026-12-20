@@ -2,17 +2,15 @@
 import { useJoinRoom } from "@workspace/game-ui/hooks/use-join-room";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
-import { StartStopButton } from "@workspace/ui/components/start-stop-button";
 import { useMutation, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 
+import { BoardFrame } from "./board-frame";
 import { Participants } from "./participants";
-import { PokerBoardHeader } from "./poker-board-header";
-import { PokerCards } from "./poker-card";
-import { PokerResults } from "./poker-results";
+import { RoundControls } from "./round-controls";
+import { VotingPanel } from "./voting-panel";
 // import { usePokerSounds } from "./use-poker-sounds";
 
 export function PokerBoard() {
@@ -21,19 +19,16 @@ export function PokerBoard() {
 
   const { userToken, user } = useUserStore();
   const { joinRoom } = useJoinRoom();
-  const [storyId, setStoryId] = React.useState<Id<"poker_stories"> | null>(
-    null,
-  );
+  const [pending, setPending] = React.useState(false);
+  const actionLock = React.useRef(false);
   const [cooldownRemainingMs, setCooldownRemainingMs] = React.useState(0);
-  const [animatedStoryId, setAnimatedStoryId] =
-    React.useState<Id<"poker_stories"> | null>(null);
-  // const sounds = usePokerSounds();
-  // const { playDrumroll, playRoundPops } = sounds;
-
   const startedStory = useQuery(api.stories.getStartedStory, {
     userToken,
     roomCode,
   });
+  const storyId = startedStory?.success
+    ? (startedStory.story?._id ?? null)
+    : null;
   const roomDetails = useQuery(
     api.rooms.getRoomDetails,
     userToken && roomCode ? { app: "poker", userToken, roomCode } : "skip",
@@ -43,8 +38,6 @@ export function PokerBoard() {
 
   const prevStartedStoryRef = React.useRef<typeof startedStory>(undefined);
   const initializedStoryRef = React.useRef(false);
-  const animationTimerRef = React.useRef<number | null>(null);
-
   const createMutation = useMutation(api.stories.createStory);
   const completeMutation = useMutation(api.stories.completeStory);
 
@@ -58,15 +51,6 @@ export function PokerBoard() {
         if (prevActive !== currentActive) {
           if (currentActive) {
             toast.success("Game started!");
-            const id = startedStory.story!._id;
-            setAnimatedStoryId(id);
-            if (animationTimerRef.current)
-              window.clearTimeout(animationTimerRef.current);
-            animationTimerRef.current = window.setTimeout(
-              () => setAnimatedStoryId(null),
-              1400,
-            );
-            // playRoundPops();
           } else {
             toast.success("Game completed!");
             // playDrumroll();
@@ -74,19 +58,8 @@ export function PokerBoard() {
         }
       } else initializedStoryRef.current = true;
       prevStartedStoryRef.current = startedStory;
-      if (startedStory.success && startedStory.story)
-        setStoryId(startedStory.story._id);
-      else setStoryId(null);
     }
-  }, [startedStory /*, playDrumroll, playRoundPops */]);
-
-  React.useEffect(
-    () => () => {
-      if (animationTimerRef.current)
-        window.clearTimeout(animationTimerRef.current);
-    },
-    [],
-  );
+  }, [startedStory]);
 
   React.useEffect(() => {
     const endsAt = startedStory?.cooldownEndsAt ?? 0;
@@ -115,35 +88,45 @@ export function PokerBoard() {
     }
   }, [roomCode, joinRoom]);
 
-  const handleClick = async () => {
-    if (!userToken || !room || startedStory === undefined) return;
-    // sounds.unlock();
+  const handleAction = async (action: "start" | "reveal") => {
+    if (!userToken || !room || startedStory === undefined || actionLock.current)
+      return;
+    const active = startedStory.success && !!startedStory.story;
+    if (action === "start" && (active || cooldownRemainingMs > 0)) return;
+    if (action === "reveal" && (!active || !isHost)) return;
+    actionLock.current = true;
+    setPending(true);
+    try {
+      // sounds.unlock();
 
-    if (startedStory?.success && startedStory.story) {
-      if (!isHost) return;
-      // Stop the story, then start the room's cooldown right away so the
-      // button can't be clicked again before the server round-trip lands.
-      const result = await completeMutation({
-        storyId: startedStory.story._id,
-        userToken,
-      });
-      if (!result.success) {
-        toast.error(result.message);
-        return;
+      if (startedStory?.success && startedStory.story) {
+        if (!isHost) return;
+        // Stop the story, then start the room's cooldown right away so the
+        // button can't be clicked again before the server round-trip lands.
+        const result = await completeMutation({
+          storyId: startedStory.story._id,
+          userToken,
+        });
+        if (!result.success) {
+          toast.error(result.message);
+          return;
+        }
+        setCooldownRemainingMs(10_000);
+      } else {
+        // Start a new story
+        const result = await createMutation({
+          roomCode: roomCode as string,
+          userToken,
+        });
+        if (!result.success) {
+          toast.error(result.message);
+        }
       }
-      setCooldownRemainingMs(10_000);
-      setStoryId(null);
-    } else {
-      // Start a new story
-      const result = await createMutation({
-        roomCode: roomCode as string,
-        userToken,
-      });
-      if (result.success && result.storyId) {
-        setStoryId(result.storyId);
-      } else if (!result.success) {
-        toast.error(result.message);
-      }
+    } catch {
+      toast.error("Could not update the round. Please try again.");
+    } finally {
+      actionLock.current = false;
+      setPending(false);
     }
   };
 
@@ -151,74 +134,33 @@ export function PokerBoard() {
 
   const hasActiveStory =
     startedStory !== undefined && startedStory.success && !!startedStory.story;
-  const isDisabled =
-    !userToken ||
-    !room ||
-    startedStory === undefined ||
-    (hasActiveStory && !isHost);
+  const isDisabled = !userToken || !room || startedStory === undefined;
 
   if (user?.success !== true) {
     return null;
   }
 
   return (
-    <div className="w-full flex flex-col gap-4 md:flex-row px-4 py-2">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <PokerBoardHeader
-          roomName={room?.room_name}
-          // muted={sounds.muted}
-          // onToggleMuted={sounds.toggleMuted}
-        />
-
-        <div
-          className="mt-4 flex flex-col items-center gap-4 rounded-md border border-border bg-card px-4 py-8 shadow-lg animate-in fade-in slide-in-from-bottom duration-700 ease-out sm:gap-6 sm:py-12"
-          style={{ animationDelay: "250ms", animationFillMode: "backwards" }}
-        >
-          <div
-            className="flex flex-col items-center animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
-            style={{ animationDelay: "950ms", animationFillMode: "backwards" }}
-          >
-            <StartStopButton
-              active={hasActiveStory}
-              disabled={isDisabled || (!hasActiveStory && cooldownSeconds > 0)}
-              className="h-[50px] w-[140px] cursor-pointer"
-              stopLabel="Reveal votes"
-              startLabel={
-                cooldownSeconds > 0 ? `Start (${cooldownSeconds}s)` : "Start"
-              }
-              onClick={handleClick}
-            />
-            <p
-              className={`mt-2 text-center text-sm text-muted-foreground ${hasActiveStory && !isHost ? "" : "invisible"}`}
-            >
-              The host reveals the votes.
-            </p>
-          </div>
-
-          <div
-            className="w-full animate-in fade-in slide-in-from-bottom-16 duration-500 ease-out"
-            style={{ animationDelay: "1070ms", animationFillMode: "backwards" }}
-          >
-            <PokerCards
-              key={storyId ?? "idle"}
-              storyId={storyId}
-              animate={!!storyId && animatedStoryId === storyId}
-              // unlockAudio={sounds.unlock}
-              // playBeep={sounds.playBeep}
-            />
-          </div>
-        </div>
-
-        <PokerResults key={storyId ?? roomCode} storyId={storyId} />
-      </div>
-
-      <div className="w-full shrink-0 md:w-64 lg:w-72">
-        <Participants
-          storyId={storyId}
-          ownerId={room?.ownerId}
-          // onAllVoted={sounds.playAllVoted}
-        />
-      </div>
-    </div>
+    <BoardFrame
+      roomName={room?.room_name}
+      participants={<Participants storyId={storyId} ownerId={room?.ownerId} />}
+    >
+      <VotingPanel
+        storyId={storyId}
+        active={hasActiveStory}
+        loading={startedStory === undefined}
+        controls={
+          <RoundControls
+            active={hasActiveStory}
+            disabled={isDisabled}
+            isHost={isHost}
+            cooldown={cooldownSeconds}
+            pending={pending}
+            onStart={() => void handleAction("start")}
+            onReveal={() => void handleAction("reveal")}
+          />
+        }
+      />
+    </BoardFrame>
   );
 }

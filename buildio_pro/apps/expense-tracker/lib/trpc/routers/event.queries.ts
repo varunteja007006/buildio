@@ -6,11 +6,8 @@ import {
   calculatePagination,
   createPaginationMeta,
 } from "../schemas/pagination.schema";
-import {
-  eventIdInput,
-  listEventsInput,
-  numericToNumber,
-} from "./event.schemas";
+import { numericToNumber } from "./analytics.helpers";
+import { eventIdInput, listEventsInput } from "./event.schemas";
 
 export const listStatuses = protectedProcedure.query(async ({ ctx }) => {
   return ctx.db.query.eventStatus.findMany({

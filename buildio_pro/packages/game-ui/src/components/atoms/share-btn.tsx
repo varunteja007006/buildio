@@ -10,9 +10,15 @@ import { shareLink } from "@workspace/ui/lib/share";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 
-type ShareBtnProps = React.ComponentProps<typeof Button>;
+type ShareBtnProps = React.ComponentProps<typeof Button> & {
+  tooltipText?: string;
+};
 
-export function ShareBtn({ children, ...props }: Readonly<ShareBtnProps>) {
+export function ShareBtn({
+  children,
+  tooltipText = "Click to share",
+  ...props
+}: Readonly<ShareBtnProps>) {
   const handleShare = async () => {
     try {
       const result = await shareLink(window.location.href, document.title);
@@ -38,9 +44,7 @@ export function ShareBtn({ children, ...props }: Readonly<ShareBtnProps>) {
           </Button>
         }
       />
-      <TooltipContent>
-        <p>Click to share</p>
-      </TooltipContent>
+      <TooltipContent>{tooltipText}</TooltipContent>
     </Tooltip>
   );
 }

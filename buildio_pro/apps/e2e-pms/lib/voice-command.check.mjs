@@ -13,7 +13,7 @@ const { resolveLocalVoiceCommand, resolveVoiceAction } =
   await import("./voice-command.ts");
 const { getVoicePages, readFilters } = await import("./workspace-filters.ts");
 const { getVoiceModel, getVoiceModelOptions } = await import("./voice-model-catalog.ts");
-const { defaultVoiceSettings, parseVoiceSettings } = await import("./voice-settings.ts");
+const { defaultVoiceSettings, parseVoiceSettings, restoreVoiceSettings } = await import("./voice-settings.ts");
 const pages = getVoicePages();
 
 test("voice preferences accept the browser mode and Gateway model IDs", () => {
@@ -29,10 +29,10 @@ test("voice preferences accept the browser mode and Gateway model IDs", () => {
   );
   assert.deepEqual(parseVoiceSettings(JSON.parse(JSON.stringify(saved))), saved);
   const luna = { ...saved, command: "openai/gpt-6-luna" };
-  assert.deepEqual(parseVoiceSettings(luna), luna);
+  assert.deepEqual(restoreVoiceSettings(luna), { ...defaultVoiceSettings, browser: saved.browser });
   assert.deepEqual(
-    parseVoiceSettings({ ...saved, command: "reflection/beam-free" }),
-    { ...saved, command: defaultVoiceSettings.command },
+    restoreVoiceSettings({ ...saved, command: "reflection/beam-free" }),
+    { ...defaultVoiceSettings, browser: saved.browser },
   );
   assert.equal(parseVoiceSettings({ ...saved, command: "arbitrary-id" }), undefined);
   assert.equal(parseVoiceSettings({ ...saved, browser: "remote-model" }), undefined);
@@ -43,14 +43,14 @@ test("the full catalog is cached for an hour and model choices match their opera
     id, name: id, type, tags, pricing, supported_specifications: ["v4"],
   });
   const data = [
-    model("demo/voice-duration", "transcription", [], {
+    model("microsoft/mai-transcribe-2", "transcription", [], {
       input: "0", transcription_duration_cost_per_second: "0.00002778",
     }),
     model("demo/voice-tokens", "transcription", [], {
       input: "0", audio_input_token_cost: "0.00000125", output: "0.000005",
     }),
     model("demo/live", "transcription", ["websocket-transcription"]),
-    model("demo/action", "language", ["structured-output", "fast", "free"], { input: "0", output: "0" }),
+    model("amazon/nova-micro", "language", ["structured-output", "fast", "free"], { input: "0", output: "0" }),
     model("demo/paid-action", "language", ["structured-output"], {
       input: "0.00000025", output: "0.000002", varies_by_provider: true,
     }),
@@ -61,15 +61,19 @@ test("the full catalog is cached for an hour and model choices match their opera
   const [first, second] = await Promise.all([getVoiceModelOptions(), getVoiceModelOptions()]);
   assert.deepEqual(first, second);
   assert.deepEqual(first.options.transcription.map(({ value, price }) => [value, price]), [
-    ["demo/voice-duration", "$0.10 per audio hour"],
+    ["microsoft/mai-transcribe-2", "$0.10 per audio hour"],
     ["demo/voice-tokens", "$1.25 audio input · $5.00 output per 1M tokens"],
   ]);
   assert.deepEqual(first.options.command.map(({ value, price }) => [value, price]), [
-    ["demo/action", "$0.00 input · $0.00 output per 1M tokens"],
+    ["amazon/nova-micro", "$0.00 input · $0.00 output per 1M tokens"],
     ["demo/paid-action", "From $0.25 input · $2.00 output per 1M tokens"],
   ]);
-  assert.equal((await getVoiceModel("command", "demo/action")).option?.free, true);
-  assert.deepEqual(await getVoiceModel("command", "demo/voice-duration"), {
+  assert.equal(first.options.command[0].disabled, true);
+  assert.equal((await getVoiceModel("command", "amazon/nova-micro")).option, undefined);
+  assert.equal((await getVoiceModel("command", "demo/paid-action")).option, undefined);
+  assert.equal((await getVoiceModel("transcription", "microsoft/mai-transcribe-2")).option?.disabled, false);
+  assert.equal((await getVoiceModel("transcription", "demo/voice-tokens")).option, undefined);
+  assert.deepEqual(await getVoiceModel("command", "microsoft/mai-transcribe-2"), {
     option: undefined, catalogUnavailable: false,
   });
   assert.equal(fetch.mock.callCount(), 1);

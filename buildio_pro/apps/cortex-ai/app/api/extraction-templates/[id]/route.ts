@@ -5,7 +5,7 @@ import { recordDocumentAudit } from "@/lib/audit/document-audit";
 import { db } from "@/lib/db";
 import { extractionTemplates } from "@/lib/db/schema/extraction-templates";
 import { exposeUserExtractionModelChoice } from "@/lib/extraction/model-config";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import {
   DESCRIPTION_MAX_LENGTH,
   findTextLengthError,
@@ -13,21 +13,13 @@ import {
   NAME_MAX_LENGTH,
   OUTPUT_SCHEMA_MAX_LENGTH,
 } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const body = await request.json().catch(() => null);
     const updates: Partial<typeof extractionTemplates.$inferInsert> = {};
@@ -148,15 +140,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [template] = await db
       .update(extractionTemplates)

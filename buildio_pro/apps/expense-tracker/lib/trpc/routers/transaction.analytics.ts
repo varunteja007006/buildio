@@ -3,7 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { needsReview } from "@/lib/utils/transaction.utils";
 
 import { protectedProcedure } from "../init";
-import { numericToNumber } from "./transaction.schemas";
+import { numericToNumber } from "./analytics.helpers";
 
 export const getAnalytics = protectedProcedure.query(async ({ ctx }) => {
   const { db, dbSchema, user } = ctx;

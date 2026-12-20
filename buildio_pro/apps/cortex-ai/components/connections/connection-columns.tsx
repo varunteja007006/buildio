@@ -4,17 +4,16 @@ import { Loader2 } from "lucide-react";
 
 import type { Connection } from "@/api/connections/types";
 import type { Column } from "@/components/data-table";
+import { TrashButtons } from "@/components/molecules/trash-buttons";
+import type { ListStatus } from "@/hooks/use-list-filters";
+import type { TrashActions } from "@/hooks/use-trash-actions";
 
 type ColumnActions = {
-  status: "active" | "deleted";
+  status: ListStatus;
   onEdit: (connection: Connection) => void;
   onCheck: (connection: Connection) => void;
-  onDelete: (connection: Connection) => void;
-  onRestore: (id: string) => void;
-  onPermanentDelete: (connection: Connection) => void;
+  actions: TrashActions;
   checkingId: string | null;
-  deletePending: boolean;
-  permanentDeletePending: boolean;
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -32,12 +31,8 @@ export function getConnectionColumns({
   status,
   onEdit,
   onCheck,
-  onDelete,
-  onRestore,
-  onPermanentDelete,
+  actions,
   checkingId,
-  deletePending,
-  permanentDeletePending,
 }: ColumnActions): Column<Connection>[] {
   return [
     {
@@ -82,7 +77,7 @@ export function getConnectionColumns({
           className="flex justify-end gap-2"
           onClick={(event) => event.stopPropagation()}
         >
-          {status === "active" ? (
+          {status === "active" && (
             <>
               <Button
                 variant="outline"
@@ -95,37 +90,16 @@ export function getConnectionColumns({
                 )}
                 {checkingId === connection.id ? "Checking…" : "Check"}
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => onEdit(connection)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onEdit(connection)}
+              >
                 Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onDelete(connection)}
-                disabled={deletePending}
-              >
-                Delete
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onRestore(connection.id)}
-              >
-                Restore
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onPermanentDelete(connection)}
-                disabled={permanentDeletePending}
-              >
-                Delete permanently
               </Button>
             </>
           )}
+          <TrashButtons item={connection} status={status} actions={actions} />
         </div>
       ),
       cellClassName: "text-right",

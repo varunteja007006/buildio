@@ -1,6 +1,6 @@
 ---
 model: gpt-6.2-sol
-last-updated: 14-12-2026
+last-updated: 15-12-2026
 user: varunteja
 ---
 
@@ -8,7 +8,7 @@ user: varunteja
 
 | File                                                                                 | Description                                                                              | Status  |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------- |
-| [guest-google-content-merge-09-12-2026.md](guest-google-content-merge-09-12-2026.md) | Guest-to-Google merge implemented and locally tested. Live Google verification remains.  | ongoing |
+| [guest-google-content-merge-09-12-2026.md](guest-google-content-merge-09-12-2026.md) | Guest-to-Google merge deployed. End-to-end Google verification remains.                  | ongoing |
 | [festive-visual-refresh-09-12-2026.md](festive-visual-refresh-09-12-2026.md)         | UI follow-ups browser-checked; broader accessibility/backend regression checks remain.   | ongoing |
 | [guest-google-auth-08-12-2026.md](guest-google-auth-08-12-2026.md)                   | Guest and Google login deployed; live checks pass, Google account browser check pending. | ongoing |
 | [room-wishlist-sharing-02-12-2026.md](done/room-wishlist-sharing-02-12-2026.md)      | Let room members browse each other's wishlists.                                          | done    |

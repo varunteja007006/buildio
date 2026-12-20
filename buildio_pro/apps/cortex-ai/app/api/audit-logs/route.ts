@@ -3,10 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { chatAuditLogs } from "@/lib/db/schema/chat-audit-logs";
+import { readPagination } from "@/lib/pagination";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
-const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 20;
 
 export async function GET(request: NextRequest) {
@@ -31,16 +31,10 @@ export async function GET(request: NextRequest) {
     }
 
     const searchParams = request.nextUrl.searchParams;
-    const rawPage = Number(searchParams.get("page") ?? "1");
-    const rawPageSize = Number(
-      searchParams.get("pageSize") ?? String(DEFAULT_PAGE_SIZE),
+    const { page, pageSize, offset } = readPagination(
+      searchParams,
+      DEFAULT_PAGE_SIZE,
     );
-    const page =
-      Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
-    const pageSize =
-      Number.isFinite(rawPageSize) && rawPageSize > 0
-        ? Math.min(Math.floor(rawPageSize), MAX_PAGE_SIZE)
-        : DEFAULT_PAGE_SIZE;
 
     const where = and(
       eq(chatAuditLogs.userId, user.id),
@@ -58,7 +52,7 @@ export async function GET(request: NextRequest) {
       .where(where)
       .orderBy(desc(chatAuditLogs.createdAt))
       .limit(pageSize)
-      .offset((page - 1) * pageSize);
+      .offset(offset);
 
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
 

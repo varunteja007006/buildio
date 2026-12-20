@@ -1,7 +1,8 @@
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
+import { cn } from "@workspace/ui/lib/utils";
 import { Users } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 
 import { useJoinRoom } from "../hooks/use-join-room";
 import { CopyBtn } from "./atoms/copy-btn";
@@ -56,11 +57,16 @@ export function RoomLineItem({
   roomCode,
   isNew,
   style,
+  copyButtonProps,
 }: Readonly<{
   label: string;
   roomCode: string;
   isNew?: boolean;
   style?: CSSProperties;
+  copyButtonProps?: Pick<
+    ComponentProps<typeof CopyBtn>,
+    "variant" | "size" | "className" | "tooltipText"
+  >;
 }>) {
   const { joinRoom, isJoining } = useJoinRoom();
 
@@ -95,9 +101,11 @@ export function RoomLineItem({
         </Button>
         <CopyBtn
           text={roomCode}
-          className="rounded cursor-pointer"
+          className={cn("rounded cursor-pointer", copyButtonProps?.className)}
+          variant={copyButtonProps?.variant}
+          size={copyButtonProps?.size}
           aria-label="Copy room code"
-          tooltipText="Copy Room Code"
+          tooltipText={copyButtonProps?.tooltipText ?? "Copy Room Code"}
         />
       </div>
     </li>

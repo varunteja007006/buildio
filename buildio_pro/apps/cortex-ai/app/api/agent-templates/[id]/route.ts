@@ -3,28 +3,20 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { agentInstructionTemplates } from "@/lib/db/schema/agent-templates";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import {
   DESCRIPTION_MAX_LENGTH,
   findTextLengthError,
   INSTRUCTIONS_MAX_LENGTH,
   NAME_MAX_LENGTH,
 } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const body = await request.json().catch(() => null);
     const updates: Partial<typeof agentInstructionTemplates.$inferInsert> = {};
@@ -106,15 +98,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [template] = await db
       .update(agentInstructionTemplates)

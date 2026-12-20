@@ -3,55 +3,68 @@ import { cronJobs } from "convex/server";
 import { internal } from "./_generated/api";
 
 const crons = cronJobs();
+const hourly = { hours: 1 };
+const daily = { hours: 24 };
 
 crons.interval(
-  "clear staled stories",
-  { minutes: 60 }, // every 60 minutes
+  "prune inactive poker stories",
+  hourly,
   internal.cleanup.deleteStaleStories,
+  {},
 );
-
 crons.interval(
-  "clear stories and points",
-  { minutes: 30240 }, // every 3 weeks (21 days)
+  "prune completed poker stories and votes",
+  daily,
   internal.cleanup.clearStoriesAndPoints,
+  {},
 );
-
 crons.interval(
-  "prune old chats",
-  { minutes: 60 }, // every hour
-  internal.cleanup.deleteOldChats,
+  "prune old team reactions",
+  hourly,
+  internal.cleanup.deleteOldTeamReactions,
+  {},
 );
-
+crons.interval("prune old chats", hourly, internal.cleanup.deleteOldChats, {});
 crons.interval(
   "prune old scribble canvases",
-  { minutes: 60 }, // every hour
+  hourly,
   internal.cleanup.deleteOldScribbleLines,
+  {},
 );
-
 crons.interval(
   "prune legacy scribble strokes",
-  { hours: 24 },
+  daily,
   internal.cleanup.deleteLegacyScribbleLines,
   {},
 );
-
 crons.interval(
-  "prune old team reactions",
-  { minutes: 60 }, // every hour
-  internal.cleanup.deleteOldTeamReactions,
-);
-
-crons.interval(
-  "prune old secret santa data",
-  { hours: 24 },
-  internal.cleanup.deleteOldSantaData,
+  "prune finished scribble matches",
+  daily,
+  internal.cleanup.deleteOldScribbleMatches,
   {},
 );
-
+crons.interval(
+  "prune inactive housie rooms",
+  daily,
+  internal.housieRetention.deleteInactiveRooms,
+  {},
+);
+crons.interval(
+  "prune old secret santa data",
+  daily,
+  internal.santaRetention.sweep,
+  {},
+);
 crons.interval(
   "delete bill groups after six months",
-  { hours: 24 },
+  daily,
   internal.billRetention.deleteExpiredGroups,
+  {},
+);
+crons.interval(
+  "prune broken recent bill links",
+  daily,
+  internal.billRetention.deleteOrphanRecents,
   {},
 );
 

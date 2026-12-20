@@ -3,29 +3,16 @@ import { NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { resources } from "@/lib/db/schema/resources";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
 /** Fetch a single resource's full content (workspace-scoped). */
 export async function GET(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { id } = await params;
 
@@ -66,21 +53,9 @@ export async function GET(_request: Request, { params }: Params) {
 /** Soft-delete a resource so it drops out of RAG retrieval. */
 export async function DELETE(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { id } = await params;
 

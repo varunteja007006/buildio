@@ -7,6 +7,7 @@ import { extractionTemplates } from "@/lib/db/schema/extraction-templates";
 import { extractions } from "@/lib/db/schema/extractions";
 import { exposeUserExtractionModelChoice } from "@/lib/extraction/model-config";
 import { enqueueExtractions, getExtractionQueue } from "@/lib/extraction/queue";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
@@ -66,15 +67,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
 
     const body = await request.json().catch(() => null);
     const documentIds: string[] = Array.isArray(body?.documentIds)

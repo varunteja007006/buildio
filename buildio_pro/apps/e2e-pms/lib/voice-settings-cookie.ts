@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 
 import {
   defaultVoiceSettings,
-  parseVoiceSettings,
+  restoreVoiceSettings,
   type VoiceSettings,
 } from "./voice-settings";
 
@@ -20,7 +20,7 @@ export async function getVoiceSettings(userId: string): Promise<VoiceSettings> {
   const saved = (await cookies()).get(preferenceKey(userId))?.value;
   if (saved) {
     try {
-      return parseVoiceSettings(JSON.parse(saved)) ?? defaultVoiceSettings;
+      return restoreVoiceSettings(JSON.parse(saved));
     } catch {
       // Treat a malformed preference cookie as missing.
     }

@@ -1,17 +1,21 @@
+"use client";
+
 import { CardDescription, CardTitle } from "@workspace/ui/components/card";
-import { DataTable } from "@workspace/ui/components/data-table/data-table";
-import { DataTableAdvancedToolbar } from "@workspace/ui/components/data-table/data-table-advanced-toolbar";
-import { useDataTable } from "@workspace/ui/hooks/use-data-table";
-import { useQueryState } from "nuqs";
 import React from "react";
 
 import { ErrorScreen } from "@/components/atoms/error-screen";
-import { FloatingLoader } from "@/components/atoms/loaders/floating-loader";
+import { RecordTable } from "@/components/organisms/record-table";
 import { FilterBar } from "@/components/transactions/filter-bar";
-import { useBudgetList, useExpenseCategoryList, useExpenseList } from "@/hooks";
+import {
+  useBudgetList,
+  useDeleteExpenses,
+  useExpenseCategoryList,
+  useExpenseList,
+} from "@/hooks";
+import { useRecordTable } from "@/hooks/use-record-table";
+import { useTablePagination } from "@/hooks/use-table-pagination";
 
 import type { ExpenseRecord } from "./expense-table-types";
-import { ExpenseTableActionBar } from "./expenses-table-action-bar";
 import { expenseColumns } from "./expenses-table-columns";
 
 export const ExpenseListTable = () => {
@@ -26,15 +30,7 @@ export const ExpenseListTable = () => {
     string | undefined
   >(undefined);
 
-  const [limit] = useQueryState("perPage", {
-    defaultValue: 10,
-    parse: (v) => parseInt(v, 10),
-  });
-
-  const [page, setPage] = useQueryState("page", {
-    defaultValue: 1,
-    parse: (v) => parseInt(v, 10),
-  });
+  const { limit, page, setPage } = useTablePagination();
 
   const { data, isLoading, isError } = useExpenseList({
     limit,
@@ -64,7 +60,7 @@ export const ExpenseListTable = () => {
     isRecurring: expense.isRecurring ?? false,
   }));
 
-  const { table } = useDataTable({
+  const table = useRecordTable({
     data: transactions,
     columns: expenseColumns,
     pageCount: totalPages,
@@ -79,6 +75,10 @@ export const ExpenseListTable = () => {
     categories?.data?.map((c) => ({ label: c.name, value: c.id })) || [];
   const budgetOptions =
     budgets?.data?.map((b) => ({ label: b.name, value: b.id })) || [];
+  const deleteSelected = useDeleteExpenses({
+    onSuccess: table.resetRowSelection,
+  });
+
   if (isError) {
     return <ErrorScreen />;
   }
@@ -89,36 +89,35 @@ export const ExpenseListTable = () => {
         <CardTitle>Expenses</CardTitle>
         <CardDescription>Manage and track your expenses</CardDescription>
       </div>
-      <DataTable
+      <RecordTable
         table={table}
-        actionBar={<ExpenseTableActionBar table={table} />}
+        isLoading={isLoading}
+        loadingTitle="Loading expenses..."
+        onDelete={(expenseIds) => deleteSelected.mutate({ expenseIds })}
       >
-        <DataTableAdvancedToolbar table={table}>
-          <FilterBar
-            searchValue={search}
-            onSearchChange={setSearch}
-            categories={categoryOptions}
-            selectedCategory={selectedCategory}
-            onCategoryChange={(val) => {
-              setSelectedCategory(val);
-              setPage(1);
-            }}
-            budgets={budgetOptions}
-            selectedBudget={selectedBudget}
-            onBudgetChange={(val) => {
-              setSelectedBudget(val);
-              setPage(1);
-            }}
-            onClearFilters={() => {
-              setSearch("");
-              setSelectedCategory(undefined);
-              setSelectedBudget(undefined);
-              setPage(1);
-            }}
-          />
-        </DataTableAdvancedToolbar>
-      </DataTable>
-      <FloatingLoader open={isLoading} title="Loading income records..." />
+        <FilterBar
+          searchValue={search}
+          onSearchChange={setSearch}
+          categories={categoryOptions}
+          selectedCategory={selectedCategory}
+          onCategoryChange={(val) => {
+            setSelectedCategory(val);
+            setPage(1);
+          }}
+          budgets={budgetOptions}
+          selectedBudget={selectedBudget}
+          onBudgetChange={(val) => {
+            setSelectedBudget(val);
+            setPage(1);
+          }}
+          onClearFilters={() => {
+            setSearch("");
+            setSelectedCategory(undefined);
+            setSelectedBudget(undefined);
+            setPage(1);
+          }}
+        />
+      </RecordTable>
     </>
   );
 };

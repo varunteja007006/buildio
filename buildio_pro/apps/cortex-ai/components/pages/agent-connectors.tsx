@@ -23,15 +23,13 @@ import type {
 import { AppBreadcrumb } from "@/components/app-breadcrumb";
 import { getConnectionColumns } from "@/components/connections/connection-columns";
 import {
-  type ConnectionConfirmAction,
-  ConnectionDeleteDialog,
-} from "@/components/connections/connection-delete-dialog";
-import {
   emptyDetailsForm,
   type DetailsFormState,
 } from "@/components/connections/connection-details-form";
 import { ConnectionDialog } from "@/components/connections/connection-dialog";
 import { ConnectionList } from "@/components/connections/connection-list";
+import { DeleteDialog } from "@/components/documents/delete-dialog";
+import { useTrashActions } from "@/hooks/use-trash-actions";
 import { DEFAULT_PORTS } from "@/lib/connectors/validation";
 
 const PAGE_SIZE = 10;
@@ -53,7 +51,6 @@ export function AgentConnectorsPage() {
   const [form, setForm] = useState<DetailsFormState>(emptyDetailsForm);
   const [error, setError] = useState<string | null>(null);
   const [probe, setProbe] = useState<ProbeResult | null>(null);
-  const [confirm, setConfirm] = useState<ConnectionConfirmAction | null>(null);
   const { data, isLoading } = useConnections(page, PAGE_SIZE, status);
   const test = useTestConnection();
   const create = useCreateConnection();
@@ -62,8 +59,14 @@ export function AgentConnectorsPage() {
   const remove = useDeleteConnection();
   const restore = useRestoreConnection();
   const permanent = usePermanentlyDeleteConnection();
+  const { actions, dialogProps } = useTrashActions({
+    label: "connection",
+    remove,
+    permanent,
+    restore,
+  });
   const connections = data?.connections ?? [];
-  const editing = dialog ? Boolean(dialog) : false;
+  const editing = Boolean(dialog);
 
   const openCreate = () => {
     setError(null);
@@ -88,7 +91,11 @@ export function AgentConnectorsPage() {
     setForm({
       name: connection.name,
       host: connection.host ?? "",
-      port: String(connection.port ?? DEFAULT_PORTS[connection.type as ConnectionInputType] ?? 5432),
+      port: String(
+        connection.port ??
+          DEFAULT_PORTS[connection.type as ConnectionInputType] ??
+          5432,
+      ),
       database: connection.database ?? "",
       username: connection.username ?? "",
       password: "",
@@ -104,23 +111,28 @@ export function AgentConnectorsPage() {
     setProbe(null);
   };
 
-  const buildInput = () => ({
-    name: form.name.trim(),
-    type: connectionType,
-    host: form.host.trim(),
-    port: Number(form.port),
-    database: form.database.trim(),
-    username: form.username.trim(),
-    password: form.password,
-  });
-
-  const runTest = async () => {
+  const buildInput = () => {
     setError(null);
-    const input = buildInput();
+    const input = {
+      name: form.name.trim(),
+      type: connectionType,
+      host: form.host.trim(),
+      port: Number(form.port),
+      database: form.database.trim(),
+      username: form.username.trim(),
+      password: form.password,
+    };
+
     if (!input.name || !input.host || !input.database || !input.username) {
       setError("All fields except password are required.");
-      return;
+      return null;
     }
+    return input;
+  };
+
+  const runTest = async () => {
+    const input = buildInput();
+    if (!input) return;
     try {
       const result = await test.mutateAsync(input);
       setProbe(result);
@@ -133,18 +145,17 @@ export function AgentConnectorsPage() {
   };
 
   const save = async () => {
-    setError(null);
     const input = buildInput();
-    if (!input.name || !input.host || !input.database || !input.username) {
-      setError("All fields except password are required.");
-      return;
-    }
+    if (!input) return;
     const keepPassword = editing && !input.password;
     try {
       if (editing && dialog) {
         await update.mutateAsync({
           id: dialog.id,
-          input: { ...input, password: keepPassword ? undefined : input.password },
+          input: {
+            ...input,
+            password: keepPassword ? undefined : input.password,
+          },
         });
       } else {
         await create.mutateAsync(input);
@@ -177,25 +188,9 @@ export function AgentConnectorsPage() {
     status,
     onEdit: openEdit,
     onCheck: runCheck,
-    onDelete: (connection) => setConfirm({ kind: "delete", connection }),
-    onRestore: (id) => restore.mutate(id),
-    onPermanentDelete: (connection) =>
-      setConfirm({ kind: "permanent", connection }),
+    actions,
     checkingId: check.isPending ? (check.variables ?? null) : null,
-    deletePending: remove.isPending,
-    permanentDeletePending: permanent.isPending,
   });
-
-  const confirmDelete = async (action: ConnectionConfirmAction) => {
-    try {
-      if (action.kind === "delete")
-        await remove.mutateAsync(action.connection.id);
-      else await permanent.mutateAsync(action.connection.id);
-      setConfirm(null);
-    } catch {
-      // Error surfaced by mutation state; keep dialog open for retry.
-    }
-  };
 
   const canSave = Boolean(probe?.ok) || (editing && !form.password);
 
@@ -248,13 +243,7 @@ export function AgentConnectorsPage() {
         onSave={save}
         onClose={closeDialog}
       />
-      <ConnectionDeleteDialog
-        confirm={confirm}
-        onClose={() => setConfirm(null)}
-        deletePending={remove.isPending}
-        permanentDeletePending={permanent.isPending}
-        onConfirm={(action) => void confirmDelete(action)}
-      />
+      <DeleteDialog {...dialogProps} />
     </>
   );
 }

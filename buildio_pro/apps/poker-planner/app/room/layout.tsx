@@ -5,17 +5,25 @@ import { RoomSignInCard } from "@workspace/game-ui/components/room-sign-in-card"
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { useConvexAuth } from "convex/react";
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
+
+import { BoardFrame } from "@/components/organisms/poker-board/board-frame";
 
 export default function RoomLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const { roomCode } = useParams();
   const { isLoading, isAuthenticated } = useConvexAuth();
   const { user, userToken } = useUserStore();
 
   if (isLoading || (userToken && user === undefined)) {
+    if (roomCode) return <BoardFrame />;
     return (
-      <p role="status" className="px-3 py-12 text-center text-muted-foreground">
+      <p
+        role="status"
+        className="min-h-[calc(100vh-10rem)] px-3 py-12 text-center text-muted-foreground"
+      >
         Loading your profile…
       </p>
     );

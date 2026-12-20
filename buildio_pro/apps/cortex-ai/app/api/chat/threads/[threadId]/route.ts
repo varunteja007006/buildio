@@ -5,29 +5,16 @@ import { softDeleteThread } from "@/lib/chat/threads";
 import { db } from "@/lib/db";
 import { chatMessages } from "@/lib/db/schema/messages";
 import { chatThreads } from "@/lib/db/schema/threads";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { NAME_MAX_LENGTH } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ threadId: string }> };
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { user, workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { threadId: id } = await params;
 
@@ -77,21 +64,9 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { user, workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { threadId: id } = await params;
 
@@ -145,21 +120,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { user, workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { threadId: id } = await params;
 

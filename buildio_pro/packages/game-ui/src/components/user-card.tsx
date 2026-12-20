@@ -17,6 +17,7 @@ import { Check, LoaderCircle, Save } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 
 import { useProfileAutosave } from "../hooks/use-profile-autosave";
+import { getEmojiForUserId } from "../lib/emoji";
 import { useRoomConfig } from "../lib/room-config";
 import { useUserStore, type User } from "../lib/store/user.store";
 import { useClickEffect } from "./click-effect-provider";
@@ -33,6 +34,10 @@ type UserCardProps = Readonly<{
   showRole?: boolean;
   appearance?: ReactNode;
   avatarVariant?: "default" | "primary";
+  /** Fallback shown for profiles without a selected emoji. */
+  avatarFallback?: "initials" | "emoji";
+  /** Optional app-specific actions shown in the Profile settings section. */
+  profileContent?: ReactNode;
 }>;
 
 export function UserCard(props: UserCardProps) {
@@ -50,6 +55,8 @@ function UserProfileCard({
   showRole = false,
   appearance,
   avatarVariant = "default",
+  avatarFallback = "initials",
+  profileContent,
 }: UserCardProps & { user: Extract<User, { success: true }>; token: string }) {
   const { app } = useRoomConfig();
   const { enabled: clickEffectsAvailable } = useClickEffect();
@@ -66,6 +73,8 @@ function UserProfileCard({
   const sections = clickEffectsAvailable ? SECTIONS : SECTIONS.slice(0, 2);
   const activeSection = sections.includes(section) ? section : "Profile";
   const primaryAvatar = avatarVariant === "primary";
+  const fallbackEmoji =
+    avatarFallback === "emoji" ? getEmojiForUserId(user.id) : undefined;
 
   return (
     <Dialog onOpenChange={(open) => open && setSection("Profile")}>
@@ -84,10 +93,12 @@ function UserProfileCard({
           <AvatarFallback
             className={cn(
               primaryAvatar && "bg-primary font-bold text-primary-foreground",
-              user.emoji && "text-xl",
+              (user.emoji || fallbackEmoji) && "text-xl",
             )}
           >
-            {user.emoji ?? user.username.slice(0, 2).toUpperCase()}
+            {user.emoji ??
+              fallbackEmoji ??
+              user.username.slice(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
         <span
@@ -152,7 +163,9 @@ function UserProfileCard({
                 profile={profile}
                 roomNoun={roomNoun}
                 showRole={showRole}
+                fallbackEmoji={fallbackEmoji}
               />
+              {profileContent && <div className="mt-4">{profileContent}</div>}
             </section>
             {activeSection === "Appearance" && (
               <section className="grid gap-6" aria-label="Appearance">

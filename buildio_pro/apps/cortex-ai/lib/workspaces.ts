@@ -113,17 +113,7 @@ export async function countUserWorkspaces(userId: string) {
  * false when the user has no membership in that workspace.
  */
 export async function setActiveWorkspace(userId: string, workspaceId: string) {
-  const [membership] = await db
-    .select()
-    .from(workspaceMembers)
-    .where(
-      and(
-        eq(workspaceMembers.userId, userId),
-        eq(workspaceMembers.workspaceId, workspaceId),
-      ),
-    )
-    .limit(1);
-
+  const membership = await getWorkspaceMembership(userId, workspaceId);
   if (!membership) return false;
 
   await db

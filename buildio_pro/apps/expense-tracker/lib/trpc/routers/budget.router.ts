@@ -6,17 +6,13 @@ import {
   calculatePagination,
   createPaginationMeta,
 } from "../schemas/pagination.schema";
+import { numericToNumber } from "./analytics.helpers";
 import {
   budgetIdInput,
   createBudgetInput,
   listBudgetInput,
   updateBudgetInput,
 } from "./budget.schemas";
-
-const numericToNumber = (value: string | number | null) => {
-  const parsed = Number(value ?? 0);
-  return Number.isNaN(parsed) ? 0 : parsed;
-};
 
 export const budgetRouter = createTRPCRouter({
   budgetList: protectedProcedure

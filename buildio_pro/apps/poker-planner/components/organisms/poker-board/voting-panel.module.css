@@ -1,0 +1,80 @@
+.panel {
+  container-type: inline-size;
+  min-width: 0;
+  border: 1px solid var(--poker-room-border);
+  border-radius: 18px;
+  background: var(--poker-room-surface);
+  box-shadow: 0 2px 4px #55452c12;
+}
+
+.controls {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: min(100%, 240px);
+  margin-inline: auto;
+}
+
+.start,
+.reveal {
+  width: 100%;
+  height: auto;
+  min-height: 47px;
+  white-space: normal;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.start {
+  color: var(--poker-room-action-text);
+  background: var(--poker-room-action);
+  border: 1px solid var(--poker-room-action);
+}
+
+.start:hover:enabled {
+  background: var(--poker-room-action-hover);
+}
+
+.reveal {
+  color: var(--poker-room-copy);
+  background: var(--poker-room-highlight);
+  border-color: var(--poker-room-border);
+}
+
+.reveal:hover:enabled {
+  background: var(--poker-room-input);
+}
+
+.panel {
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-height: 360px;
+  padding: clamp(16px, 3vw, 32px);
+}
+
+/* Keep the team list anchored as the deck and results replace each other. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: safe center;
+  min-width: 0;
+  height: clamp(20rem, 74cqi + 5.5rem, 25rem);
+  overflow-y: auto;
+}
+
+@container (max-width: 239px) {
+  .start,
+  .reveal {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+
+  .start svg:last-child {
+    display: none;
+  }
+}

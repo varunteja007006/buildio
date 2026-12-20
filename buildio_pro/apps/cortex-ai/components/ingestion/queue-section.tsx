@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
-import { ChevronLeft, ChevronRight, DatabaseZap } from "lucide-react";
+import { DatabaseZap } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ import type { IngestQueueFilter, IngestStatusRow } from "@/api/ingest/types";
 import { DataTable } from "@/components/data-table";
 import { IngestStatsDialog } from "@/components/ingestion/ingest-stats-dialog";
 import { getIngestQueueColumns } from "@/components/ingestion/queue-columns";
+import { PaginationFooter } from "@/components/molecules/pagination-footer";
 
 const PAGE_SIZE = 10;
 
@@ -26,7 +27,6 @@ export function IngestQueueSection() {
   const { data, isLoading } = useIngestStatus(page, PAGE_SIZE, filter);
   const ingest = useIngestDocuments();
   const rows = data?.items ?? [];
-  const pageCount = data?.pageCount || 1;
   const stats = data?.stats ?? { pending: 0, failed: 0, ingested: 0 };
   const [selectedParam, setSelectedParam] = useQueryState(
     "ingest",
@@ -92,31 +92,7 @@ export function IngestQueueSection() {
         }
         onRowClick={(row: IngestStatusRow) => void setSelectedParam(row.id)}
       />
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-xs text-muted-foreground">
-          {data?.total
-            ? `Page ${page} of ${pageCount} · ${data.total} total`
-            : "0 results"}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => setPage((value) => value - 1)}
-          >
-            <ChevronLeft data-icon="inline-start" /> Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= pageCount}
-            onClick={() => setPage((value) => value + 1)}
-          >
-            Next <ChevronRight data-icon="inline-end" />
-          </Button>
-        </div>
-      </div>
+      <PaginationFooter page={page} data={data} onPageChange={setPage} />
       {selected && (
         <IngestStatsDialog
           row={selected}

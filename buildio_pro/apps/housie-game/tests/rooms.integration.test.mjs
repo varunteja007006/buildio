@@ -140,9 +140,18 @@ test(
     t.diagnostic(
       "Waiting for the real 30-second scheduled draws, including a game shared before drawing started",
     );
-    await sleep(32_000);
-    assert.equal((await read(empty)).numbers.length, 1);
-    const complete = await read(final);
+    // Both jobs become due together but can finish on separate scheduler ticks.
+    await sleep(30_000);
+    const deadline = Date.now() + 15_000;
+    let [started, complete] = await Promise.all([read(empty), read(final)]);
+    while (
+      (started.numbers.length === 0 || complete.numbers.length === 99) &&
+      Date.now() < deadline
+    ) {
+      await sleep(250);
+      [started, complete] = await Promise.all([read(empty), read(final)]);
+    }
+    assert.equal(started.numbers.length, 1);
     assert.equal(complete.numbers.at(-1), 100);
     assert.equal(complete.numbers.length, 100);
     assert.equal(complete.autopilot, null);

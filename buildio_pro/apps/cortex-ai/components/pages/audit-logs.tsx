@@ -25,8 +25,8 @@ import {
   getDocumentAuditColumns,
 } from "@/components/audit-logs/document-audit-columns";
 import { DocumentAuditDetailsDialog } from "@/components/audit-logs/document-audit-details-dialog";
-import { AuditPaginationFooter } from "@/components/audit-logs/pagination-footer";
 import { DataTable } from "@/components/data-table";
+import { PaginationFooter } from "@/components/molecules/pagination-footer";
 import { PageHeader } from "@/components/page-header";
 
 const PAGE_SIZE = 20;
@@ -57,8 +57,6 @@ export function AuditLogsPage() {
   const isChat = tab === "chat";
   const page = isChat ? chatPage : docPage;
   const data = isChat ? chat.data : documents.data;
-  const total = data?.total ?? 0;
-  const pageCount = data?.pageCount ?? 1;
 
   const chatColumns = getChatAuditColumns((log) => {
     setChatSelected(log);
@@ -134,10 +132,9 @@ export function AuditLogsPage() {
           />
         )}
 
-        <AuditPaginationFooter
+        <PaginationFooter
           page={page}
-          pageCount={pageCount}
-          total={total}
+          data={data}
           onPageChange={isChat ? setChatPage : setDocPage}
         />
       </div>

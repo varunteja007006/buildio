@@ -15,26 +15,24 @@ import { Button } from "@workspace/ui/components/button";
 import { Trash2 } from "lucide-react";
 import React from "react";
 
-import { useDeleteExpenses } from "@/hooks";
+type BulkDeleteProps<T extends { id: string }> = {
+  table: Table<T>;
+  onDelete: (ids: string[]) => void;
+};
 
-import type { ExpenseRecord } from "./expense-table-types";
-
-export function ExpenseTableActionBar({ table }: { table: Table<ExpenseRecord> }) {
+export function BulkDeleteActionBar<T extends { id: string }>({
+  table,
+  onDelete,
+}: BulkDeleteProps<T>) {
   const rows = table.getFilteredSelectedRowModel().rows;
   const onOpenChange = React.useCallback(
     (open: boolean) => {
       if (!open) {
-        table.toggleAllRowsSelected(false);
+        table.resetRowSelection();
       }
     },
     [table],
   );
-
-  const deleteExpenses = useDeleteExpenses({
-    onSuccess: () => {
-      table.toggleAllRowsSelected(false);
-    },
-  });
 
   return (
     <ActionBar open={rows.length > 0} onOpenChange={onOpenChange}>
@@ -43,7 +41,12 @@ export function ExpenseTableActionBar({ table }: { table: Table<ExpenseRecord> }
       <AlertDialog>
         <AlertDialogTrigger
           render={
-            <Button variant="destructive" size="sm" disabled={rows.length === 0}>
+            <Button
+              variant="destructive"
+              size="sm"
+              aria-label="Delete selected items"
+              disabled={rows.length === 0}
+            >
               <Trash2 className="h-4 w-4" />
             </Button>
           }
@@ -52,8 +55,7 @@ export function ExpenseTableActionBar({ table }: { table: Table<ExpenseRecord> }
           <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete your
-              account and remove your data from our servers.
+              This will delete the selected items. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -69,11 +71,7 @@ export function ExpenseTableActionBar({ table }: { table: Table<ExpenseRecord> }
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => {
-                    deleteExpenses.mutate({
-                      expenseIds: rows.map((item) => item.original.id),
-                    });
-                  }}
+                  onClick={() => onDelete(rows.map((row) => row.original.id))}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete {rows.length} items

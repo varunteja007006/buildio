@@ -4,13 +4,6 @@ import { zodSchema } from "@/lib/db/zod-schema";
 
 import { paginationInputSchema } from "../schemas/pagination.schema";
 
-export function numericToNumber(
-  value: string | number | null | undefined,
-): number {
-  const parsed = Number(value ?? 0);
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
-
 export const estimatedBudgetSchema = z
   .union([z.string(), z.number()])
   .transform((value) =>

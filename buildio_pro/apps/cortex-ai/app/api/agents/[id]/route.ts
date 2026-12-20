@@ -6,28 +6,20 @@ import { db } from "@/lib/db";
 import { agentTopics, agentTools, agents } from "@/lib/db/schema/agents";
 import { toolboxes, toolboxTools } from "@/lib/db/schema/toolboxes";
 import { topics } from "@/lib/db/schema/topics";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import {
   DESCRIPTION_MAX_LENGTH,
   findTextLengthError,
   INSTRUCTIONS_MAX_LENGTH,
   NAME_MAX_LENGTH,
 } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [agent] = await db
       .select()
@@ -122,15 +114,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const body = await request.json().catch(() => null);
     const updates: Partial<typeof agents.$inferInsert> = {};
@@ -213,15 +198,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [agent] = await db
       .update(agents)

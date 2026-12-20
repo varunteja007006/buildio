@@ -21,10 +21,10 @@ export const voiceSettingsOptions = {
         "Default cloud transcription model for recorded clips. Gateway charges may apply.",
     },
     {
-      value: "openai/gpt-4o-mini-transcribe",
-      label: "GPT-4o mini Transcribe",
+      value: "microsoft/mai-transcribe-2.5",
+      label: "MAI-Transcribe-2.5",
       description:
-        "OpenAI speech-to-text for recorded clips. Gateway charges may apply.",
+        "Microsoft speech-to-text for recorded clips. Gateway charges may apply.",
     },
   ],
   command: [
@@ -35,16 +35,10 @@ export const voiceSettingsOptions = {
         "Default model for interpreting voice requests. Gateway charges may apply.",
     },
     {
-      value: "openai/gpt-6-luna",
-      label: "GPT-6 Luna",
+      value: "amazon/nova-micro",
+      label: "Nova Micro",
       description:
-        "Uses OpenAI to interpret commands that require a model. Gateway charges may apply.",
-    },
-    {
-      value: "openai/gpt-5-mini",
-      label: "GPT-5 mini",
-      description:
-        "Uses OpenAI to interpret commands that require a model. Gateway charges may apply.",
+        "Interpret voice requests with Amazon Nova Micro. Gateway charges may apply.",
     },
   ],
 } as const;
@@ -56,6 +50,7 @@ export type VoiceModelOption = {
   price?: string;
   free?: boolean;
   fast?: boolean;
+  disabled?: boolean;
 };
 
 export type VoiceSettings = {
@@ -74,6 +69,13 @@ export const defaultVoiceSettings: VoiceSettings = {
   transcription: voiceSettingsOptions.transcription[0].value,
   command: voiceSettingsOptions.command[0].value,
 };
+
+export function isApprovedModel(
+  operation: "command" | "transcription",
+  id: string,
+) {
+  return voiceSettingsOptions[operation].some(({ value }) => value === id);
+}
 
 export function isGatewayModelId(value: unknown): value is string {
   return (
@@ -96,10 +98,21 @@ export function parseVoiceSettings(input: unknown): VoiceSettings | undefined {
     return {
       browser: input.browser,
       transcription: input.transcription,
-      command:
-        input.command === "reflection/beam-free"
-          ? defaultVoiceSettings.command
-          : input.command,
+      command: input.command,
     };
   }
+}
+
+export function restoreVoiceSettings(input: unknown): VoiceSettings {
+  const saved = parseVoiceSettings(input);
+  if (!saved) return defaultVoiceSettings;
+  return {
+    browser: saved.browser,
+    transcription: isApprovedModel("transcription", saved.transcription)
+      ? saved.transcription
+      : defaultVoiceSettings.transcription,
+    command: isApprovedModel("command", saved.command)
+      ? saved.command
+      : defaultVoiceSettings.command,
+  };
 }

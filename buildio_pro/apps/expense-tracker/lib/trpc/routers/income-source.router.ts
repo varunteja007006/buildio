@@ -8,6 +8,7 @@ import {
   createPaginationMeta,
   paginationInputSchema,
 } from "../schemas/pagination.schema";
+import { numericToNumber } from "./analytics.helpers";
 
 const createIncomeSourceInput = z.object({
   name: z.string().min(1, "Income source name is required").max(255),
@@ -40,11 +41,6 @@ const sourceIdInput = z.object({
 const bulkDeleteInput = z.object({
   sourceIds: z.array(z.uuid()).min(1, "At least one source ID is required"),
 });
-
-function numericToNumber(value: string | number | null | undefined): number {
-  const parsed = Number(value ?? 0);
-  return Number.isNaN(parsed) ? 0 : parsed;
-}
 
 export const incomeSourceRouter = createTRPCRouter({
   getAnalytics: protectedProcedure.query(async ({ ctx }) => {

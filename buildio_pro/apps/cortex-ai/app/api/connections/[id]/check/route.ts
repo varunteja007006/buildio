@@ -7,22 +7,14 @@ import { DEFAULT_PORTS, type ConnectionType } from "@/lib/connectors/validation"
 import { toConnectionView } from "@/lib/connectors/view";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema/connections";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function POST(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [existing] = await db
       .select()

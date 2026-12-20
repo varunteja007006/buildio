@@ -67,8 +67,3 @@ export const listTransactionsInput = paginationInputSchema.extend({
   endDate: z.coerce.date().optional(),
   markForReviewOnly: z.boolean().default(false),
 });
-
-export const numericToNumber = (value: string | number | null | undefined) => {
-  const parsed = Number(value ?? 0);
-  return Number.isNaN(parsed) ? 0 : parsed;
-};

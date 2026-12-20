@@ -13,11 +13,13 @@ export function ProfileForm({
   profile,
   roomNoun,
   showRole,
+  fallbackEmoji,
 }: {
   id: string;
   profile: ReturnType<typeof useProfileAutosave>;
   roomNoun: string;
   showRole: boolean;
+  fallbackEmoji?: string;
 }) {
   const inputId = useId();
   const invalidName =
@@ -57,6 +59,7 @@ export function ProfileForm({
       </div>
       <ProfileEmojiPreference
         emoji={profile.draft.emoji}
+        fallbackEmoji={fallbackEmoji}
         roomNoun={roomNoun}
         onChange={(emoji) => profile.update({ emoji })}
       />

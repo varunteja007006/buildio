@@ -11,22 +11,14 @@ import {
 import { toConnectionView } from "@/lib/connectors/view";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema/connections";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [row] = await db
       .select()
@@ -53,15 +45,8 @@ export async function GET(_request: Request, { params }: Params) {
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const body = await request.json().catch(() => null);
     const parsed = connectionUpdateSchema.safeParse(body);
@@ -173,15 +158,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [row] = await db
       .update(connections)

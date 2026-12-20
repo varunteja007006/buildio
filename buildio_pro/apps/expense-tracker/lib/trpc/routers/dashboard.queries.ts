@@ -1,7 +1,8 @@
 import { and, eq, gte, lte } from "drizzle-orm";
 
 import { protectedProcedure } from "../init";
-import { monthBounds, numericToNumber } from "./dashboard.helpers";
+import { numericToNumber } from "./analytics.helpers";
+import { monthBounds } from "./dashboard.helpers";
 
 export const overviewSummary = protectedProcedure.query(async ({ ctx }) => {
   const { db, dbSchema, user } = ctx;

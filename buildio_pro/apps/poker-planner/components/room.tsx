@@ -115,6 +115,12 @@ function RoomList() {
           label={room.room_name}
           roomCode={room.room_code}
           style={{ animationDelay: `${index * 75}ms` }}
+          copyButtonProps={{
+            variant: "outline",
+            size: "icon",
+            className: "cursor-pointer rounded-md",
+            tooltipText: "Copy room code",
+          }}
         />
       ))}
     </ul>

@@ -9,18 +9,13 @@ import {
   connectorTableContexts,
   connectorTables,
 } from "@/lib/db/schema/connector-schema";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(request: NextRequest, { params }: Params) {
-  const user = await getCurrentUser();
-  if (!user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const workspace = await getActiveWorkspace(user.id);
-  if (!workspace)
-    return NextResponse.json({ error: "No active workspace" }, { status: 400 });
+  const { workspace, response } = await requireActiveWorkspace();
+  if (response) return response;
 
   const { id } = await params;
   const [connection] = await db

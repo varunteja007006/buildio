@@ -1,5 +1,6 @@
 import { db } from "./database.ts";
 import {
+  isApprovedModel,
   isGatewayModelId,
   voiceSettingsOptions,
   type VoiceModelOption,
@@ -94,10 +95,14 @@ function toOptions(models: GatewayModel[]): VoiceModelOptions {
       price: modelPrice(model),
       free: tags.includes("free"),
       fast: tags.includes("fast"),
+      disabled:
+        tags.includes("fast") ||
+        !isApprovedModel(batch ? "transcription" : "command", model.id),
     });
   }
 
   const sortOptions = (a: VoiceModelOption, b: VoiceModelOption) =>
+    Number(Boolean(a.disabled)) - Number(Boolean(b.disabled)) ||
     Number(Boolean(b.free)) - Number(Boolean(a.free)) ||
     Number(Boolean(b.fast)) - Number(Boolean(a.fast)) ||
     a.label.localeCompare(b.label);
@@ -196,13 +201,11 @@ export async function getVoiceModel(
   operation: "transcription" | "command",
   modelId: string,
 ) {
-  const known = readCatalog().options[operation].find(
-    ({ value }) => value === modelId,
-  );
-  if (known) return { option: known, catalogUnavailable: false };
   const catalog = await getVoiceModelOptions();
   return {
-    option: catalog.options[operation].find(({ value }) => value === modelId),
+    option: catalog.options[operation].find(
+      ({ value, disabled }) => !disabled && value === modelId,
+    ),
     catalogUnavailable: !isFresh(catalog),
   };
 }

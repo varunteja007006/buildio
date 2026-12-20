@@ -100,5 +100,7 @@ export const scribbleTables = {
     endsAt: v.number(),
     canvasId: v.string(),
     strokeCount: v.number(),
-  }).index("by_room", ["roomId"]),
+  })
+    .index("by_room", ["roomId"])
+    .index("by_phase_and_endsAt", ["phase", "endsAt"]),
 };

@@ -49,12 +49,16 @@ export const pokerTables = {
     status: v.union(v.literal("started"), v.literal("completed")),
     roomId: v.id("poker_rooms"),
     created_at: v.number(),
+    last_activity_at: v.optional(v.number()),
+    completed_at: v.optional(v.number()),
     created_by: v.id("poker_guests"),
   })
     .index("by_room", ["roomId"])
     .index("by_room_status", ["roomId", "status"])
     .index("by_status", ["status"])
-    .index("created_at", ["created_at"]),
+    .index("created_at", ["created_at"])
+    .index("by_status_and_last_activity_at", ["status", "last_activity_at"])
+    .index("by_status_and_completed_at", ["status", "completed_at"]),
 
   poker_story_points: defineTable({
     userId: v.id("poker_guests"),

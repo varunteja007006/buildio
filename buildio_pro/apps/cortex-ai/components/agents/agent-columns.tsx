@@ -3,16 +3,16 @@ import { Button } from "@workspace/ui/components/button";
 
 import type { Agent } from "@/api/agents/types";
 import type { Column } from "@/components/data-table";
+import { nameColumn, updatedColumn } from "@/components/molecules/list-columns";
+import { TrashButtons } from "@/components/molecules/trash-buttons";
+import type { ListStatus } from "@/hooks/use-list-filters";
+import type { TrashActions } from "@/hooks/use-trash-actions";
 
 type ColumnActions = {
-  status: "active" | "deleted";
+  status: ListStatus;
   onOpen: (agent: Agent) => void;
   onEdit: (agent: Agent) => void;
-  onDelete: (agent: Agent) => void;
-  onRestore: (id: string) => void;
-  onPermanentDelete: (agent: Agent) => void;
-  deletePending: boolean;
-  permanentDeletePending: boolean;
+  actions: TrashActions;
 };
 
 const STATUS_LABELS: Record<Agent["status"], string> = {
@@ -25,24 +25,10 @@ export function getAgentColumns({
   status,
   onOpen,
   onEdit,
-  onDelete,
-  onRestore,
-  onPermanentDelete,
-  deletePending,
-  permanentDeletePending,
+  actions,
 }: ColumnActions): Column<Agent>[] {
   return [
-    {
-      header: "Name",
-      accessor: (agent) => (
-        <div>
-          <div className="font-medium">{agent.name}</div>
-          <div className="max-w-sm truncate text-xs text-muted-foreground">
-            {agent.description || "No description"}
-          </div>
-        </div>
-      ),
-    },
+    nameColumn,
     {
       header: "Status",
       accessor: (agent) => (
@@ -61,16 +47,7 @@ export function getAgentColumns({
       headClassName: "hidden md:table-cell",
       cellClassName: "hidden md:table-cell",
     },
-    {
-      header: "Updated",
-      accessor: (agent) => (
-        <span className="text-muted-foreground">
-          {new Date(agent.updatedAt).toLocaleDateString()}
-        </span>
-      ),
-      headClassName: "hidden sm:table-cell",
-      cellClassName: "hidden sm:table-cell",
-    },
+    updatedColumn,
     {
       header: "",
       accessor: (agent) => (
@@ -78,39 +55,12 @@ export function getAgentColumns({
           <Button variant="outline" size="sm" onClick={() => onOpen(agent)}>
             Open
           </Button>
-          {status === "active" ? (
-            <>
-              <Button variant="ghost" size="sm" onClick={() => onEdit(agent)}>
-                Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onDelete(agent)}
-                disabled={deletePending}
-              >
-                Delete
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onRestore(agent.id)}
-              >
-                Restore
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onPermanentDelete(agent)}
-                disabled={permanentDeletePending}
-              >
-                Delete permanently
-              </Button>
-            </>
+          {status === "active" && (
+            <Button variant="ghost" size="sm" onClick={() => onEdit(agent)}>
+              Edit
+            </Button>
           )}
+          <TrashButtons item={agent} status={status} actions={actions} />
         </div>
       ),
       cellClassName: "text-right",

@@ -5,23 +5,15 @@ import { db } from "@/lib/db";
 import { agents } from "@/lib/db/schema/agents";
 import { user } from "@/lib/db/schema/auth";
 import { agentFeedback } from "@/lib/db/schema/feedback";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { FEEDBACK_COMMENT_MAX_LENGTH } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_request: NextRequest, { params }: Params) {
   try {
-    const user_ = await getCurrentUser();
-    if (!user_)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user_.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [agent] = await db
       .select({ id: agents.id })
@@ -68,15 +60,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
 export async function PUT(request: NextRequest, { params }: Params) {
   try {
-    const user_ = await getCurrentUser();
-    if (!user_)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user_.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user: user_, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const body = await request.json().catch(() => null);
     const rating = Number(body?.rating);

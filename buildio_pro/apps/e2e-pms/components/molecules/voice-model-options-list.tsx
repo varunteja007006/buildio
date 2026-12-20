@@ -27,12 +27,13 @@ export function VoiceModelOptionsList({
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex cursor-pointer gap-3 rounded-md border p-3 motion-safe:transition-colors has-[:checked]:border-primary has-[:checked]:bg-muted/50"
+            className="flex cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-65 gap-3 rounded-md border p-3 motion-safe:transition-colors has-[:checked]:border-primary has-[:checked]:bg-muted/50"
           >
             <input
               type="radio"
               name="voice-setting-option"
               value={option.value}
+              disabled={option.disabled}
               checked={selected === option.value}
               onChange={() => onSelect(option.value)}
               className="mt-1 accent-primary"
@@ -44,6 +45,7 @@ export function VoiceModelOptionsList({
                     ? option.label.replace(/\s*\(free\)$/i, "")
                     : option.label}
                 </span>
+                {option.disabled && <Badge variant="outline">Disabled</Badge>}
                 {option.free ? (
                   <Badge className="border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                     Free

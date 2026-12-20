@@ -39,8 +39,7 @@ import {
   createChatStreamResponse,
 } from "@/lib/chat/stream";
 import { getThreadForUser, touchThread } from "@/lib/chat/threads";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
@@ -49,21 +48,9 @@ const SYSTEM_PROMPT =
   "You are a helpful assistant. Answer clearly and accurately using the conversation for context. If you are unsure, say so.";
 
 export async function POST(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json(
-      { success: false, error: "Unauthorized" },
-      { status: 401 },
-    );
-  }
-
-  const workspace = await getActiveWorkspace(user.id);
-  if (!workspace) {
-    return NextResponse.json(
-      { success: false, error: "No active workspace" },
-      { status: 400 },
-    );
-  }
+  const { user, workspace, response } =
+    await requireActiveWorkspace("withSuccessFlag");
+  if (response) return response;
 
   const {
     messages,

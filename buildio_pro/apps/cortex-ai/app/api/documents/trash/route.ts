@@ -8,8 +8,8 @@ import {
   deleteDocumentFiles,
   hardDeleteDocumentRows,
 } from "@/lib/documents/permanent-delete";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace, getWorkspaceMembership } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
+import { getWorkspaceMembership } from "@/lib/workspaces";
 
 /**
  * Empty trash (H8): permanently delete every trashed document in the
@@ -18,15 +18,8 @@ import { getActiveWorkspace, getWorkspaceMembership } from "@/lib/workspaces";
  */
 export async function DELETE() {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const membership = await getWorkspaceMembership(user.id, workspace.id);
     if (!membership || membership.role !== "owner")
       return NextResponse.json(

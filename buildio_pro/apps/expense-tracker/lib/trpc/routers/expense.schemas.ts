@@ -1,15 +1,9 @@
 import z from "zod";
 
-import { paginationInputSchema } from "../schemas/pagination.schema";
+import { amountSchema } from "@/lib/db/zod-schema/amount.zod.schema";
 
-export const amountSchema = z
-  .union([z.string(), z.number()])
-  .transform((value) =>
-    typeof value === "number" ? value.toString() : value.trim(),
-  )
-  .refine((value) => Number(value) > 0, {
-    message: "Amount must be greater than zero",
-  });
+import { paginationInputSchema } from "../schemas/pagination.schema";
+import { numericToNumber } from "./analytics.helpers";
 
 export const createExpenseInput = z.object({
   name: z.string().min(1, "Expense name required").max(255),
@@ -59,11 +53,6 @@ export const expenseIdInput = z.object({
 export const bulkDeleteInput = z.object({
   expenseIds: z.array(z.uuid()).min(1, "At least one expense ID is required"),
 });
-
-export const numericToNumber = (value: string | number | null | undefined) => {
-  const parsed = Number(value ?? 0);
-  return Number.isNaN(parsed) ? 0 : parsed;
-};
 
 export type ExpenseRow = {
   expense: typeof import("../../db/schema/expenses.schema").expense.$inferSelect;

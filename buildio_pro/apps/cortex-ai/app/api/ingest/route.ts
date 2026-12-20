@@ -5,8 +5,7 @@ import { recordDocumentAudit } from "@/lib/audit/document-audit";
 import { db } from "@/lib/db";
 import { documents } from "@/lib/db/schema/documents";
 import { ingestDocument } from "@/lib/ingest/ingest-document";
-import { getCurrentUser } from "@/lib/session";
-import { getActiveWorkspace } from "@/lib/workspaces";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 
 /**
  * Ingest documents (chunk → embed → store).
@@ -20,21 +19,9 @@ import { getActiveWorkspace } from "@/lib/workspaces";
  */
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { user, workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const body = (await request.json().catch(() => null)) as {
       documentIds?: unknown;

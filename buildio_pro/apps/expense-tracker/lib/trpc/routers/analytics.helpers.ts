@@ -14,6 +14,24 @@ export const monthLabel = (key: string) => {
   );
 };
 
+export function monthlyTotals(
+  items: { transactionDate: Date; amount: number }[],
+) {
+  const totals = new Map<string, number>();
+  for (const item of items) {
+    const key = monthKey(item.transactionDate);
+    totals.set(key, (totals.get(key) ?? 0) + item.amount);
+  }
+
+  return Array.from(totals)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([rawDate, amount]) => ({
+      month: monthLabel(rawDate),
+      amount,
+      rawDate,
+    }));
+}
+
 export type StatementMetadata = {
   creditLimit?: number | null;
   availableCredit?: number | null;

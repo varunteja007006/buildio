@@ -9,9 +9,10 @@ import {
   calculatePagination,
   createPaginationMeta,
 } from "../schemas/pagination.schema";
+import { numericToNumber } from "./analytics.helpers";
+import { toTransactionDto } from "./transaction.dto";
 import {
   listTransactionsInput,
-  numericToNumber,
   transactionIdInput,
 } from "./transaction.schemas";
 
@@ -120,20 +121,7 @@ export const listTransactions = protectedProcedure
     });
 
     return {
-      data: transactions.map((transaction) => ({
-        ...transaction,
-        amount: numericToNumber(transaction.amount),
-        balanceAfter: transaction.balanceAfter
-          ? numericToNumber(transaction.balanceAfter)
-          : null,
-        extractionConfidence: transaction.extractionConfidence
-          ? numericToNumber(transaction.extractionConfidence)
-          : null,
-        needsReview: needsReview(
-          transaction.extractionConfidence,
-          transaction.reviewedAt,
-        ),
-      })),
+      data: transactions.map(toTransactionDto),
       meta: createPaginationMeta(input, totalItems),
     };
   });
@@ -165,20 +153,7 @@ export const getTransactionById = protectedProcedure
       });
     }
 
-    return {
-      ...transaction,
-      amount: numericToNumber(transaction.amount),
-      balanceAfter: transaction.balanceAfter
-        ? numericToNumber(transaction.balanceAfter)
-        : null,
-      extractionConfidence: transaction.extractionConfidence
-        ? numericToNumber(transaction.extractionConfidence)
-        : null,
-      needsReview: needsReview(
-        transaction.extractionConfidence,
-        transaction.reviewedAt,
-      ),
-    };
+    return toTransactionDto(transaction);
   });
 
 export const listByStatement = protectedProcedure

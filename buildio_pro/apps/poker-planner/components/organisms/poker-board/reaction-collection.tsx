@@ -139,7 +139,7 @@ export const ConfettiSideCannons = () => {
       size="sm"
     >
       <PartyPopper />
-      Side canons
+      Side cannons
     </ConfettiSideCannonsBtn>
   );
 };

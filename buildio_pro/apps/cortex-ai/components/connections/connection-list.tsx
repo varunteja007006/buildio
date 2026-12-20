@@ -1,11 +1,13 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import type { Connection, ConnectionPage } from "@/api/connections/types";
 import type { Column } from "@/components/data-table";
 import { DataTable } from "@/components/data-table";
+import { PaginationFooter } from "@/components/molecules/pagination-footer";
+import { StatusFilter } from "@/components/molecules/status-filter";
 
 type ConnectionListProps = {
   data: ConnectionPage | undefined;
@@ -32,7 +34,6 @@ export function ConnectionList({
   onNew,
   onRowClick,
 }: ConnectionListProps) {
-  const pageCount = data?.pageCount || 1;
   return (
     <div className="flex w-full flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -46,22 +47,7 @@ export function ConnectionList({
           <Plus data-icon="inline-start" /> New connection
         </Button>
       </div>
-      <div className="flex gap-2">
-        <Button
-          variant={status === "active" ? "secondary" : "ghost"}
-          size="sm"
-          onClick={() => onStatusChange("active")}
-        >
-          Active
-        </Button>
-        <Button
-          variant={status === "deleted" ? "secondary" : "ghost"}
-          size="sm"
-          onClick={() => onStatusChange("deleted")}
-        >
-          Deleted
-        </Button>
-      </div>
+      <StatusFilter status={status} onStatusChange={onStatusChange} />
       <DataTable
         columns={columns}
         data={connections}
@@ -74,31 +60,7 @@ export function ConnectionList({
             : "Trash is empty."
         }
       />
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="text-xs text-muted-foreground">
-          {data?.total
-            ? `Page ${page} of ${pageCount} · ${data.total} total`
-            : "0 results"}
-        </span>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page <= 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            <ChevronLeft data-icon="inline-start" /> Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={page >= pageCount}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Next <ChevronRight data-icon="inline-end" />
-          </Button>
-        </div>
-      </div>
+      <PaginationFooter page={page} data={data} onPageChange={onPageChange} />
     </div>
   );
 }

@@ -1,0 +1,55 @@
+.header {
+  color: var(--poker-room-copy);
+  border-color: var(--poker-room-border);
+  background: linear-gradient(
+    120deg,
+    var(--poker-room-surface),
+    var(--poker-room-highlight)
+  );
+}
+
+.title {
+  color: var(--poker-room-label);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.star {
+  color: var(--poker-room-label);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.actions :is(button, a) {
+  border-color: var(--poker-room-border);
+  background: var(--poker-room-highlight);
+  color: var(--poker-room-copy);
+  box-shadow: 0 1px 2px #704b3212;
+}
+
+.actions :is(button, a):hover {
+  background: var(--poker-room-surface);
+}
+
+.actions .leave {
+  border-color: var(--poker-room-action);
+  background: var(--poker-room-action);
+  color: var(--poker-room-action-text);
+}
+
+.actions .leave:hover {
+  background: var(--poker-room-action-hover);
+}
+
+.participants {
+  border-color: var(--poker-room-border);
+  background: var(--poker-room-highlight);
+  color: var(--poker-room-copy);
+}
+
+.count {
+  background: #ead9b6;
+  color: #705035;
+}

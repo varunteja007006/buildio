@@ -5,10 +5,9 @@ import { db } from "@/lib/db";
 import { documents } from "@/lib/db/schema/documents";
 import { extractionTemplates } from "@/lib/db/schema/extraction-templates";
 import { extractions } from "@/lib/db/schema/extractions";
+import { readPagination } from "@/lib/pagination";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
-
-const MAX_PAGE_SIZE = 100;
 
 /** Paginated list of extractions with their document and template info. */
 export async function GET(request: NextRequest) {
@@ -26,13 +25,9 @@ export async function GET(request: NextRequest) {
         pageCount: 0,
       });
 
-    const page = Math.max(
-      1,
-      Number(request.nextUrl.searchParams.get("page")) || 1,
-    );
-    const pageSize = Math.min(
-      MAX_PAGE_SIZE,
-      Math.max(1, Number(request.nextUrl.searchParams.get("pageSize")) || 10),
+    const { page, pageSize, offset } = readPagination(
+      request.nextUrl.searchParams,
+      10,
     );
 
     const where = and(
@@ -68,7 +63,7 @@ export async function GET(request: NextRequest) {
       .where(where)
       .orderBy(desc(extractions.createdAt))
       .limit(pageSize)
-      .offset((page - 1) * pageSize);
+      .offset(offset);
 
     return NextResponse.json({
       extractions: rows,

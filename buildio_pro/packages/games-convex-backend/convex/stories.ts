@@ -80,12 +80,14 @@ export const createStory = mutation({
       args.description || `Description for ${finalTitle}`;
 
     // Create story
+    const now = Date.now();
     const storyId = await ctx.db.insert("poker_stories", {
       title: finalTitle,
       description: finalDescription,
       status: "started",
       roomId: room._id,
-      created_at: Date.now(),
+      created_at: now,
+      last_activity_at: now,
       created_by: userId,
     });
 
@@ -147,7 +149,10 @@ export const completeStory = mutation({
     }
 
     const completedAt = Date.now();
-    await ctx.db.patch(args.storyId, { status: "completed" });
+    await ctx.db.patch(args.storyId, {
+      status: "completed",
+      completed_at: completedAt,
+    });
     await ctx.db.patch(room._id, {
       startCooldownUntil: completedAt + START_COOLDOWN_MS,
     });
@@ -238,12 +243,18 @@ export const getStartedStory = query({
       };
     }
 
-    const { _creationTime, ...storyWithoutCreationTime } = story;
-
     return {
       success: true,
       message: "Started story found.",
-      story: storyWithoutCreationTime,
+      story: {
+        _id: story._id,
+        title: story.title,
+        description: story.description,
+        status: story.status,
+        roomId: story.roomId,
+        created_at: story.created_at,
+        created_by: story.created_by,
+      },
       cooldownEndsAt,
       serverNow: Date.now(),
     };

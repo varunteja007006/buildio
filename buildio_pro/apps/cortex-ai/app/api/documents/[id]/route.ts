@@ -7,21 +7,16 @@ import { documents } from "@/lib/db/schema/documents";
 import { extractions } from "@/lib/db/schema/extractions";
 import { topics } from "@/lib/db/schema/topics";
 import { softDeleteDocumentChildren } from "@/lib/documents/document-cascade";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getDocumentObject } from "@/lib/storage/s3";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 const ACTIVE_JOB_STATUSES = ["pending", "processing"] as const;
 
 export async function GET(request: Request, { params }: Params) {
-  const user = await getCurrentUser();
-  if (!user)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const workspace = await getActiveWorkspace(user.id);
-  if (!workspace)
-    return NextResponse.json({ error: "No active workspace" }, { status: 400 });
+  const { workspace, response } = await requireActiveWorkspace();
+  if (response) return response;
   const { id } = await params;
 
   try {
@@ -91,15 +86,8 @@ export async function GET(request: Request, { params }: Params) {
 
 export async function DELETE(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
 
     const [running] = await db

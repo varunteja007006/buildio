@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { agents } from "@/lib/db/schema/agents";
 import { chatMessages } from "@/lib/db/schema/messages";
 import { chatThreads } from "@/lib/db/schema/threads";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getCurrentUser } from "@/lib/session";
 import { getActiveWorkspace } from "@/lib/workspaces";
 
@@ -95,21 +96,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { user, workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     // Optional agent binding: playground threads are created agent-scoped.
     const body = await request.json().catch(() => null);

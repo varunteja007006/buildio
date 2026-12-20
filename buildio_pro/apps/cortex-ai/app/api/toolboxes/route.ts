@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { db } from "@/lib/db";
 import { toolboxes, toolboxTools } from "@/lib/db/schema/toolboxes";
+import { readPagination } from "@/lib/pagination";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { getCurrentUser } from "@/lib/session";
 import {
   DESCRIPTION_MAX_LENGTH,
@@ -10,8 +12,6 @@ import {
   NAME_MAX_LENGTH,
 } from "@/lib/text-limits";
 import { getActiveWorkspace } from "@/lib/workspaces";
-
-const MAX_PAGE_SIZE = 100;
 
 export async function GET(request: NextRequest) {
   try {
@@ -29,13 +29,8 @@ export async function GET(request: NextRequest) {
         pageCount: 0,
       });
 
-    const page = Math.max(
-      1,
-      Number(request.nextUrl.searchParams.get("page")) || 1,
-    );
-    const pageSize = Math.min(
-      MAX_PAGE_SIZE,
-      Math.max(1, Number(request.nextUrl.searchParams.get("pageSize")) || 20),
+    const { page, pageSize, offset } = readPagination(
+      request.nextUrl.searchParams,
     );
     const includeDeleted =
       request.nextUrl.searchParams.get("status") === "deleted";
@@ -55,7 +50,7 @@ export async function GET(request: NextRequest) {
       .where(where)
       .orderBy(asc(toolboxes.name))
       .limit(pageSize)
-      .offset((page - 1) * pageSize);
+      .offset(offset);
 
     const toolboxIds = toolboxRows.map((row) => row.id);
     const toolRows = toolboxIds.length
@@ -92,16 +87,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
 
     const body = await request.json().catch(() => null);
     const name = typeof body?.name === "string" ? body.name.trim() : "";

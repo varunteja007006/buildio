@@ -44,7 +44,10 @@ export default function HousieNumGenerator() {
           <p role="status">Loading your game…</p>
         ) : game.missingRoom ? (
           <div role="alert">
-            <p>This room could not be found. Check the link with your host.</p>
+            <p>
+              This room is unavailable. Shared rooms expire after seven days
+              without activity. Check the link with your host.
+            </p>
             <Button variant="link" onClick={() => window.location.assign("/")}>
               Start your own game
             </Button>

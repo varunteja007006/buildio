@@ -8,13 +8,12 @@ import {
   MAX_CHAT_ATTACHMENT_SIZE,
 } from "@/lib/chat/constants";
 import { getThreadForUser } from "@/lib/chat/threads";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import {
   buildChatAttachmentKey,
   deleteDocumentObject,
   getDocumentUploadUrl,
 } from "@/lib/storage/s3";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 const uploadFileSchema = z.object({
   filename: z.string().trim().min(1).max(255),
@@ -38,19 +37,8 @@ const cleanupSchema = z.object({
 });
 
 async function getAuthorizedThread(threadId: string) {
-  const user = await getCurrentUser();
-  if (!user)
-    return {
-      error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
-    };
-  const workspace = await getActiveWorkspace(user.id);
-  if (!workspace)
-    return {
-      error: NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      ),
-    };
+  const { user, workspace, response } = await requireActiveWorkspace();
+  if (response) return { error: response };
   const thread = await getThreadForUser(threadId, user.id, workspace.id);
   if (!thread || thread.agentId) {
     return {

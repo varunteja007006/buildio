@@ -2,7 +2,29 @@ import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import { internalMutation } from "./_generated/server";
-import { billExpiresAt, purgeBillRecordsBatch } from "./lib/billRetention";
+import {
+  billExpiresAt,
+  pruneMissingBillLinks,
+  purgeBillRecordsBatch,
+} from "./lib/billRetention";
+
+export const deleteOrphanRecents = internalMutation({
+  args: { cursor: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, args): Promise<null> => {
+    const cursor = await pruneMissingBillLinks(ctx, args.cursor ?? null);
+    if (cursor !== null) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.billRetention.deleteOrphanRecents,
+        {
+          cursor,
+        },
+      );
+    }
+    return null;
+  },
+});
 
 export const expireAndPurge = internalMutation({
   args: { groupId: v.id("bill_groups") },

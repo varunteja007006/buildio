@@ -6,10 +6,10 @@ import {
   calculatePagination,
   createPaginationMeta,
 } from "../schemas/pagination.schema";
+import { monthlyTotals, numericToNumber } from "./analytics.helpers";
 import {
   expenseIdInput,
   listExpensesInput,
-  numericToNumber,
   toExpenseDto,
 } from "./expense.schemas";
 
@@ -106,10 +106,7 @@ export const getAnalytics = protectedProcedure.query(async ({ ctx }) => {
     category: row.category,
   }));
 
-  const totalSpending = allExpenses.reduce(
-    (sum, item) => sum + item.amount,
-    0,
-  );
+  const totalSpending = allExpenses.reduce((sum, item) => sum + item.amount, 0);
 
   const recurringExpenses = allExpenses.filter(
     (item) => item.expense.isRecurring,
@@ -119,27 +116,7 @@ export const getAnalytics = protectedProcedure.query(async ({ ctx }) => {
     0,
   );
 
-  const monthlyData: Record<string, number> = {};
-  allExpenses.forEach((item) => {
-    const d = new Date(item.transactionDate);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    monthlyData[key] = (monthlyData[key] || 0) + item.amount;
-  });
-
-  const monthlyBreakdown = Object.entries(monthlyData)
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([key, amount]) => {
-      const [year, month] = key.split("-");
-      const date = new Date(parseInt(year!), parseInt(month!) - 1);
-      return {
-        month: date.toLocaleString("default", {
-          month: "short",
-          year: "numeric",
-        }),
-        amount,
-        rawDate: key,
-      };
-    });
+  const monthlyBreakdown = monthlyTotals(allExpenses);
 
   const categoryMap = new Map<
     string,

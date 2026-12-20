@@ -4,30 +4,32 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { topics } from "@/lib/db/schema/topics";
 import { softDeleteTopicCascade } from "@/lib/documents/container-cascade";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { slugify } from "@/lib/slug";
 import { NAME_MAX_LENGTH } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
+function activeTopic(id: string, workspaceId: string) {
+  return and(
+    eq(topics.id, id),
+    eq(topics.workspaceId, workspaceId),
+    isNull(topics.deletedAt),
+  );
+}
+
+function topicNotFound() {
+  return NextResponse.json(
+    { success: false, error: "Topic not found" },
+    { status: 404 },
+  );
+}
+
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { id } = await params;
 
@@ -58,22 +60,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     }
 
     const [existing] = await db
-      .select()
+      .select({ id: topics.id })
       .from(topics)
-      .where(
-        and(
-          eq(topics.id, id),
-          eq(topics.workspaceId, workspace.id),
-          isNull(topics.deletedAt),
-        ),
-      );
-
-    if (!existing) {
-      return NextResponse.json(
-        { success: false, error: "Topic not found" },
-        { status: 404 },
-      );
-    }
+      .where(activeTopic(id, workspace.id));
+    if (!existing) return topicNotFound();
 
     const [{ slugCount }] = await db
       .select({ slugCount: count() })
@@ -98,14 +88,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const [topic] = await db
       .update(topics)
       .set({ name: newName, slug })
-      .where(
-        and(
-          eq(topics.id, id),
-          eq(topics.workspaceId, workspace.id),
-          isNull(topics.deletedAt),
-        ),
-      )
+      .where(activeTopic(id, workspace.id))
       .returning();
+    if (!topic) return topicNotFound();
 
     return NextResponse.json({ topic });
   } catch (error) {
@@ -119,30 +104,23 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace) {
-      return NextResponse.json(
-        { success: false, error: "No active workspace" },
-        { status: 400 },
-      );
-    }
+    const { workspace, response } =
+      await requireActiveWorkspace("withSuccessFlag");
+    if (response) return response;
 
     const { id } = await params;
 
-    // H11: soft-delete the topic, its folder trees, and all of its
-    // documents (with their extractions/resources/embeddings), tagged with
-    // one deletedBatchId so restore can undo exactly that batch
-    await db.transaction(async (tx) => softDeleteTopicCascade(tx, id));
+    return await db.transaction(async (tx) => {
+      const [topic] = await tx
+        .select({ id: topics.id })
+        .from(topics)
+        .where(activeTopic(id, workspace.id))
+        .for("update");
+      if (!topic) return topicNotFound();
 
-    return NextResponse.json({ success: true, id });
+      await softDeleteTopicCascade(tx, topic.id);
+      return NextResponse.json({ success: true, id });
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(

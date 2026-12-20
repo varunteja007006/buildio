@@ -2,12 +2,11 @@ import { TRPCError } from "@trpc/server";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { runTransactionEnrichment } from "@/lib/transactions";
-import { needsReview } from "@/lib/utils/transaction.utils";
 
 import { protectedProcedure } from "../init";
+import { toTransactionDto } from "./transaction.dto";
 import {
   bulkDeleteTransactionsInput,
-  numericToNumber,
   transactionIdInput,
   updateTransactionInput,
 } from "./transaction.schemas";
@@ -117,20 +116,7 @@ export const updateTransaction = protectedProcedure
       });
     }
 
-    return {
-      ...updated,
-      amount: numericToNumber(updated.amount),
-      balanceAfter: updated.balanceAfter
-        ? numericToNumber(updated.balanceAfter)
-        : null,
-      extractionConfidence: updated.extractionConfidence
-        ? numericToNumber(updated.extractionConfidence)
-        : null,
-      needsReview: needsReview(
-        updated.extractionConfidence,
-        updated.reviewedAt,
-      ),
-    };
+    return toTransactionDto(updated);
   });
 
 export const deleteTransaction = protectedProcedure
@@ -221,18 +207,5 @@ export const confirmTransaction = protectedProcedure
       });
     }
 
-    return {
-      ...updated,
-      amount: numericToNumber(updated.amount),
-      balanceAfter: updated.balanceAfter
-        ? numericToNumber(updated.balanceAfter)
-        : null,
-      extractionConfidence: updated.extractionConfidence
-        ? numericToNumber(updated.extractionConfidence)
-        : null,
-      needsReview: needsReview(
-        updated.extractionConfidence,
-        updated.reviewedAt,
-      ),
-    };
+    return toTransactionDto(updated);
   });

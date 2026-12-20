@@ -76,7 +76,7 @@ storage remains mounted but is no longer exposed through the app.
 - Movement renders locally and sends at most approximately five updates/second.
 - Offices support 24 members, up to 48 active tabs, and three tabs per member.
 - Idle sessions heartbeat every 15 seconds and expire after 45 seconds.
-- Chat displays the latest 50 messages and retains up to 100 per office.
+- Chat displays the latest 50 messages and retains up to 100 per office. A daily cleanup deletes messages older than seven days.
 - **Join voice** requests a microphone-only token after checking office membership.
   Nearby people in the same floor area become audible. All areas are shared:
   client subscription controls are listening behavior, not private-room security.

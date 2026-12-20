@@ -5,24 +5,16 @@ import { db } from "@/lib/db";
 import { documents } from "@/lib/db/schema/documents";
 import { extractionVersions } from "@/lib/db/schema/extraction-versions";
 import { extractions } from "@/lib/db/schema/extractions";
-import { getCurrentUser } from "@/lib/session";
+import { requireActiveWorkspace } from "@/lib/require-active-workspace";
 import { EXTRACTION_CONTENT_MAX_LENGTH } from "@/lib/text-limits";
-import { getActiveWorkspace } from "@/lib/workspaces";
 
 type Params = { params: Promise<{ id: string }> };
 
 /** Fetch a single extraction (with its document) for the review dialog. */
 export async function GET(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
 
     // No deletedAt filter: soft-deleted extractions stay inspectable.
@@ -64,15 +56,8 @@ export async function GET(_request: Request, { params }: Params) {
  */
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { user, workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
 
     const body = await request.json().catch(() => null);
@@ -180,15 +165,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 /** Soft-delete an extraction (versions stay intact for audit). */
 export async function DELETE(_request: Request, { params }: Params) {
   try {
-    const user = await getCurrentUser();
-    if (!user)
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    const workspace = await getActiveWorkspace(user.id);
-    if (!workspace)
-      return NextResponse.json(
-        { error: "No active workspace" },
-        { status: 400 },
-      );
+    const { workspace, response } = await requireActiveWorkspace();
+    if (response) return response;
     const { id } = await params;
     const [existing] = await db
       .select({ id: extractions.id })
