@@ -80,22 +80,8 @@ export default function Home() {
         />
       </section>
 
-      <section
-        aria-labelledby="how-it-works"
-        className="px-2 py-12 sm:px-6 sm:py-16"
-      >
-        <div className="text-center">
-          <p className="text-xs font-extrabold tracking-[0.18em] text-primary uppercase">
-            The loveliest kind of secret
-          </p>
-          <h2
-            id="how-it-works"
-            className="mt-3 font-[family-name:var(--santa-display)] text-3xl tracking-tight sm:text-4xl"
-          >
-            A little planning. A lot of giving.
-          </h2>
-        </div>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-6">
+      <section className="px-2 py-12 sm:px-6 sm:py-16">
+        <ol className="grid gap-8 sm:grid-cols-3 sm:gap-6">
           {steps.map(({ number, title, description, Art }) => (
             <li key={number} className="relative text-center">
               <Art className="mx-auto h-32 w-40" />
