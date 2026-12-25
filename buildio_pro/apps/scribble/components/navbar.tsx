@@ -12,20 +12,49 @@ import {
   SnowfallPreference,
   SnowfallShortcut,
 } from "@workspace/ui/components/snowfall";
-import { Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { snowfallOptions } from "@/lib/snowfall";
 
+function BrandMark({ onPrimary = false }: { onPrimary?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-flex size-5 shrink-0 items-center justify-center rounded-md ${
+        onPrimary ? "bg-primary-foreground" : "bg-primary"
+      }`}
+    >
+      <svg
+        viewBox="0.35 1.05 23 23"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`size-3.5 ${onPrimary ? "text-primary" : "text-primary-foreground"}`}
+      >
+        <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+        <path d="m15 5 4 4" />
+        <path d="M2.6 22.1c1.3 1 3 1.2 4.4.3" />
+        <path d="M8.1 21.8c1.1-.3 2.3-.1 3.2.6" />
+        <path d="M12.4 21.8c.6 0 1.2.2 1.6.6" />
+      </svg>
+    </span>
+  );
+}
+
 export function Navbar({
   roomDetails,
   roomActions,
+  tone = "default",
 }: {
   roomDetails?: ReactNode;
   roomActions?: ReactNode;
+  tone?: "default" | "on-primary";
 } = {}) {
   const { user, userToken } = useUserStore();
+  const onPrimary = tone === "on-primary";
   const snowfallPreference = <SnowfallPreference {...snowfallOptions} />;
   const profile =
     userToken && user?.success ? (
@@ -45,7 +74,7 @@ export function Navbar({
             href="/"
             className="flex shrink-0 items-center gap-2 rounded-md text-sm font-bold"
           >
-            <Pencil className="size-4 text-teal-700 dark:text-teal-300" />
+            <BrandMark />
             Scribble
           </Link>
           {roomDetails}
@@ -64,7 +93,11 @@ export function Navbar({
 
   return (
     <SharedNavbar
-      className="mb-3 flex w-full flex-wrap items-center justify-between gap-y-2 px-1 pb-1 md:mb-6 md:px-2"
+      className={
+        onPrimary
+          ? "flex w-full flex-wrap items-center justify-between gap-y-2 px-5 py-3 sm:px-10 md:py-4 lg:px-14"
+          : "mb-3 flex w-full flex-wrap items-center justify-between gap-y-2 px-1 pb-1 md:mb-6 md:px-2"
+      }
       right={
         <>
           {profile}
@@ -83,9 +116,15 @@ export function Navbar({
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="inline-flex"
             >
-              <Pencil className="text-primary size-4" />
+              <BrandMark onPrimary={onPrimary} />
             </Effect>
-            <h1 className="text-primary text-base font-bold">
+            <h1
+              className={
+                onPrimary
+                  ? "text-base font-bold text-primary-foreground"
+                  : "text-primary text-base font-bold"
+              }
+            >
               <SplittingText
                 text="Scribble"
                 type="words"

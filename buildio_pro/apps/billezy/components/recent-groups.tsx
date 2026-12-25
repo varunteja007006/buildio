@@ -9,13 +9,18 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { forgetGroup, readRecentGroups } from "@/lib/recent-groups";
+import {
+  clearRecentGroups,
+  forgetGroup,
+  readRecentGroups,
+} from "@/lib/recent-groups";
 import type { RecentGroup } from "@/lib/recent-groups";
 
 export function RecentGroups() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const synced = useQuery(api.billRecents.list, isAuthenticated ? {} : "skip");
   const forget = useMutation(api.billRecents.forget);
+  const migrate = useMutation(api.billRecents.migrate);
   const [local, setGroups] = useState<RecentGroup[]>([]);
 
   useEffect(() => {
@@ -24,6 +29,21 @@ export function RecentGroups() {
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
   }, []);
+
+  // First sign-in: move anonymous history into the account, then drop the
+  // local copy. On failure the local history is kept (and retried next mount).
+  useEffect(() => {
+    if (isLoading || !isAuthenticated) return;
+    const pending = readRecentGroups();
+    if (!pending.length) return;
+    void migrate({
+      groupIds: pending.map((group) => group.groupId as Id<"bill_groups">),
+    })
+      .then(() => clearRecentGroups())
+      .catch(() =>
+        toast.error("Could not move your recent bills into your account."),
+      );
+  }, [isAuthenticated, isLoading, migrate]);
 
   const groups = isAuthenticated ? synced : local;
   if (isLoading || !groups?.length) return null;

@@ -32,6 +32,7 @@ import { Ellipsis } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { DeleteRoomAction } from "@/components/delete-room-action";
 import type { ScribbleState } from "@/components/game-room";
 import { GameSettingsDialog } from "@/components/game-settings-dialog";
 import { Navbar } from "@/components/navbar";
@@ -222,6 +223,7 @@ function RoomActions({
               </Button>
             </GameSettingsDialog>
           ))}
+        {state.isHost && <DeleteRoomAction roomCode={roomCode} />}
       </div>
       {error && !confirmStop && (
         <p className="text-sm text-destructive" role="alert">

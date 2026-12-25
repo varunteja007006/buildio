@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AppLegalPage appId="scribble" document="terms" />;
+  return <AppLegalPage appId="scribble" document="terms" showLinks={false} />;
 }

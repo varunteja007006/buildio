@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AppLegalPage appId="billezy" document="privacy" />;
+  return <AppLegalPage appId="billezy" document="privacy" showLinks={false} />;
 }

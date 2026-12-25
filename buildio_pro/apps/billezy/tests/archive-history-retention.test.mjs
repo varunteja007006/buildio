@@ -3,13 +3,14 @@ import test from "node:test";
 
 import { billExpiresAt, purgeBillRecordsBatch } from "../../../packages/games-convex-backend/convex/lib/billRetention.ts";
 import { renderGroupArchive } from "../lib/group-archive.ts";
-import { forgetGroup, readRecentGroups, rememberGroup } from "../lib/recent-groups.ts";
+import { clearRecentGroups, forgetGroup, readRecentGroups, rememberGroup } from "../lib/recent-groups.ts";
 
 test("recent bills stay capped, newest first, update names, and forget locally", (t) => {
   const values = new Map();
   globalThis.window = { localStorage: {
     getItem: (key) => values.get(key) ?? null,
     setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
   } };
   t.after(() => delete globalThis.window);
   for (let i = 0; i < 60; i++)
@@ -27,6 +28,8 @@ test("recent bills stay capped, newest first, update names, and forget locally",
   forgetGroup("bill20");
   assert.equal(readRecentGroups().length, 49);
   assert.ok(readRecentGroups().every((group) => group.groupId !== "bill20"));
+  clearRecentGroups();
+  assert.deepEqual(readRecentGroups(), []);
 });
 
 test("legacy entries keep their array order, lose extra fields, and dedupe to the first occurrence", (t) => {
@@ -78,6 +81,7 @@ test("corrupt, unsafe, and blocked browser storage never breaks bills", (t) => {
   assert.deepEqual(readRecentGroups(), []);
   assert.doesNotThrow(() => rememberGroup({ groupId: "bill1", name: "Trip" }));
   assert.doesNotThrow(() => forgetGroup("bill1"));
+  assert.doesNotThrow(() => clearRecentGroups());
 });
 
 test("retention uses six calendar months with UTC month-end and leap-year clamping", () => {

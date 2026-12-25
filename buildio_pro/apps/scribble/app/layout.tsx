@@ -1,10 +1,18 @@
 import { Toaster } from "@workspace/ui/components/sonner";
 import type { Metadata } from "next";
+import { Playpen_Sans } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SiteShell } from "@/components/site-shell";
 
 import "./globals.css";
+
+const playpenSans = Playpen_Sans({
+  variable: "--font-playpen",
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+});
 
 const title = "Scribble";
 const description =
@@ -43,7 +51,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={playpenSans.variable}
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
         <Providers>
           <SiteShell>{children}</SiteShell>

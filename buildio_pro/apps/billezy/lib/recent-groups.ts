@@ -56,3 +56,12 @@ export function forgetGroup(groupId: string): void {
     // History is optional when browser storage is unavailable.
   }
 }
+
+// Used after anonymous history has been migrated into a signed-in account.
+export function clearRecentGroups(): void {
+  try {
+    window.localStorage.removeItem(KEY);
+  } catch {
+    // History is optional when browser storage is unavailable.
+  }
+}
