@@ -36,7 +36,6 @@ export function Navbar() {
               <UserCard
                 key={upgrading ? "account-upgrade" : "profile"}
                 appearance={snowfallPreference}
-                avatarVariant="primary"
                 profileContent={
                   <div className="grid gap-3">
                     <ProfileAccountStatus

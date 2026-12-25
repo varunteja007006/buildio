@@ -79,9 +79,7 @@ export function MoreAppsFooter({ current, children }: MoreAppsProps) {
           ))}
         </ul>
       </nav>
-      {current && current !== "web" && current !== "secret-santa" && (
-        <AppLegalLinks />
-      )}
+      {current && current !== "web" && <AppLegalLinks />}
       {children}
       <p className="buildio-subfooter">
         © {new Date().getFullYear()} Buildio.pro — Crafted with ❤️

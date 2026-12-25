@@ -11,14 +11,17 @@ import { Copy, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
+import { DeleteRoomAction } from "./delete-room-action";
 import styles from "./poker-heading.module.css";
 
 export function PokerBoardHeader({
   roomName,
+  isHost,
   // muted,
   // onToggleMuted,
 }: {
   roomName?: string;
+  isHost?: boolean;
   // muted: boolean;
   // onToggleMuted: () => void;
 }) {
@@ -65,6 +68,7 @@ export function PokerBoardHeader({
           "ml-auto hidden max-w-full flex-wrap items-center justify-end gap-2 sm:flex",
         )}
       >
+        {isHost ? <DeleteRoomAction /> : null}
         <LeaveRoomAction />
         <CopyBtn
           variant="outline"
@@ -106,6 +110,7 @@ export function PokerBoardHeader({
           aria-label="Share room"
           tooltipText="Share room"
         />
+        {isHost ? <DeleteRoomAction iconOnly /> : null}
         <LeaveRoomAction iconOnly />
       </div>
     </header>

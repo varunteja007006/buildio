@@ -33,7 +33,6 @@ type UserCardProps = Readonly<{
   /** Show the shared occupational role picker. */
   showRole?: boolean;
   appearance?: ReactNode;
-  avatarVariant?: "default" | "primary";
   /** Fallback shown for profiles without a selected emoji. */
   avatarFallback?: "initials" | "emoji";
   /** Optional app-specific actions shown in the Profile settings section. */
@@ -54,7 +53,6 @@ function UserProfileCard({
   roomNoun = "room",
   showRole = false,
   appearance,
-  avatarVariant = "default",
   avatarFallback = "initials",
   profileContent,
 }: UserCardProps & { user: Extract<User, { success: true }>; token: string }) {
@@ -72,7 +70,6 @@ function UserProfileCard({
 
   const sections = clickEffectsAvailable ? SECTIONS : SECTIONS.slice(0, 2);
   const activeSection = sections.includes(section) ? section : "Profile";
-  const primaryAvatar = avatarVariant === "primary";
   const fallbackEmoji =
     avatarFallback === "emoji" ? getEmojiForUserId(user.id) : undefined;
 
@@ -80,19 +77,13 @@ function UserProfileCard({
     <Dialog onOpenChange={(open) => open && setSection("Profile")}>
       <DialogTrigger
         ref={triggerRef}
-        className={cn(
-          "mr-5 flex min-w-0 cursor-pointer flex-row items-center gap-2 rounded-full border border-border transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-popup-open:bg-accent",
-          primaryAvatar ? "pe-2.5" : "px-2.5 py-1",
-        )}
+        className="mr-5 flex min-w-0 cursor-pointer flex-row items-center gap-2 rounded-full border border-border pe-2.5 transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-popup-open:bg-accent"
         aria-label="Profile settings"
       >
-        <Avatar
-          className="text-primary"
-          size={primaryAvatar ? "lg" : "default"}
-        >
+        <Avatar className="text-primary" size="lg">
           <AvatarFallback
             className={cn(
-              primaryAvatar && "bg-primary font-bold text-primary-foreground",
+              "bg-primary font-bold text-primary-foreground",
               (user.emoji || fallbackEmoji) && "text-xl",
             )}
           >

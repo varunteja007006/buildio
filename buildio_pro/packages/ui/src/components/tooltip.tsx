@@ -41,6 +41,12 @@ function TooltipTrigger({
   if (asChild && React.isValidElement(children)) {
     return <TooltipPrimitive.Trigger render={children} {...props} />;
   }
+  if (React.isValidElement(props.render)) {
+    // A custom render element (e.g. <Button/>) keeps its own data-slot: Base
+    // UI lets these props override the render element's, so hardcoding ours
+    // would mask it in the composed DOM.
+    return <TooltipPrimitive.Trigger {...props} />;
+  }
   return (
     <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props}>
       {children}

@@ -42,6 +42,7 @@ import type * as lib_scribbleMatch from "../lib/scribbleMatch.js";
 import type * as lib_scribbleRoom from "../lib/scribbleRoom.js";
 import type * as linkPreview from "../linkPreview.js";
 import type * as presence from "../presence.js";
+import type * as roomDelete from "../roomDelete.js";
 import type * as rooms from "../rooms.js";
 import type * as santaAccountMerge from "../santaAccountMerge.js";
 import type * as santaChat from "../santaChat.js";
@@ -99,6 +100,7 @@ declare const fullApi: ApiFromModules<{
   "lib/scribbleRoom": typeof lib_scribbleRoom;
   linkPreview: typeof linkPreview;
   presence: typeof presence;
+  roomDelete: typeof roomDelete;
   rooms: typeof rooms;
   santaAccountMerge: typeof santaAccountMerge;
   santaChat: typeof santaChat;

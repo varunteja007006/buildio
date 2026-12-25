@@ -21,7 +21,7 @@ export function Room() {
 
 function RoomLobby() {
   return (
-    <div className="min-h-[calc(100vh-10rem)] p-2 md:p-8">
+    <div className="mx-auto min-h-[calc(100vh-10rem)] w-full max-w-full p-2 md:max-w-[80%] md:p-8">
       <section className={styles.welcome}>
         <div className="min-w-0">
           <h1 className={styles.title}>Create or join a planning room</h1>

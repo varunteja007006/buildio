@@ -68,6 +68,37 @@ export const remember = mutation({
   },
 });
 
+// Moves anonymous history from one browser into the signed-in account.
+// groupIds are ordered newest first (localStorage array order); the local
+// history has no timestamps, so recency is derived from the array position.
+export const migrate = mutation({
+  args: { groupIds: v.array(v.id("bill_groups")) },
+  returns: v.null(),
+  handler: async (ctx, { groupIds }) => {
+    const id = await accountId(ctx);
+    const unique = [...new Set(groupIds)].slice(0, limit);
+    const now = Date.now();
+    for (const [position, groupId] of unique.entries()) {
+      if (!(await ctx.db.get(groupId))) continue; // dead links are dropped
+      const viewedAt = now - position;
+      const existing = await find(ctx, id, groupId);
+      if (existing) {
+        if (existing.viewedAt < viewedAt)
+          await ctx.db.patch(existing._id, { viewedAt });
+      } else {
+        await ctx.db.insert("bill_recents", {
+          accountId: id,
+          groupId,
+          viewedAt,
+        });
+        const oldest = (await history(ctx, id).take(limit + 1))[limit];
+        if (oldest) await ctx.db.delete(oldest._id);
+      }
+    }
+    return null;
+  },
+});
+
 export const forget = mutation({
   args: { groupId: v.id("bill_groups") },
   returns: v.null(),

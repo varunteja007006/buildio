@@ -12,10 +12,13 @@ export function AppLegalPage({
   appId,
   document,
   homePath = "/",
+  showLinks = true,
 }: {
   appId: LegalAppId;
   document: "privacy" | "terms";
   homePath?: string;
+  /** Set false when the layout already renders AppLegalLinks (e.g. a shared footer). */
+  showLinks?: boolean;
 }) {
   const app: LegalApp = LEGAL_APPS[appId];
   const effectiveDate =
@@ -199,7 +202,9 @@ export function AppLegalPage({
           .
         </p>
       </section>
-      <AppLegalLinks basePath={homePath === "/" ? "" : homePath} />
+      {showLinks && (
+        <AppLegalLinks basePath={homePath === "/" ? "" : homePath} />
+      )}
     </article>
   );
 }

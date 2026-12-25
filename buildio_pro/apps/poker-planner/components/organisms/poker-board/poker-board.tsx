@@ -1,9 +1,10 @@
 "use client";
 import { useJoinRoom } from "@workspace/game-ui/hooks/use-join-room";
+import { useRoomConfig } from "@workspace/game-ui/lib/room-config";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
 
@@ -18,6 +19,8 @@ export function PokerBoard() {
   const roomCode = (params?.roomCode as string) ?? "";
 
   const { userToken, user } = useUserStore();
+  const { basePath } = useRoomConfig();
+  const router = useRouter();
   const { joinRoom } = useJoinRoom();
   const [pending, setPending] = React.useState(false);
   const actionLock = React.useRef(false);
@@ -35,6 +38,20 @@ export function PokerBoard() {
   );
   const room = roomDetails?.room;
   const isHost = user?.success === true && user.id === room?.ownerId;
+
+  // getRoomDetails resolves with the dedicated "Room not found" failure when
+  // the room is gone (e.g. deleted by its host elsewhere); auth and membership
+  // failures return different messages. Leave the dead board for the rooms
+  // list instead of waiting on queries that can never succeed.
+  React.useEffect(() => {
+    if (
+      roomDetails !== undefined &&
+      !roomDetails.success &&
+      roomDetails.message === "Room not found"
+    ) {
+      router.replace(`/${basePath}`);
+    }
+  }, [roomDetails, router, basePath]);
 
   const prevStartedStoryRef = React.useRef<typeof startedStory>(undefined);
   const initializedStoryRef = React.useRef(false);
@@ -143,6 +160,7 @@ export function PokerBoard() {
   return (
     <BoardFrame
       roomName={room?.room_name}
+      isHost={isHost}
       participants={<Participants storyId={storyId} ownerId={room?.ownerId} />}
     >
       <VotingPanel

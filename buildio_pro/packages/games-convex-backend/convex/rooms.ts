@@ -15,6 +15,7 @@ import {
   roomTables,
 } from "./lib/roomApp";
 import { getUserFromToken } from "./utils";
+import { authorizeRoomDeletion, deleteAuthorizedRoom } from "./roomDelete";
 
 const roomArgs = { app: roomApp, roomCode: v.string() };
 const userArgs = { app: roomApp, userToken: v.string() };
@@ -160,6 +161,18 @@ export const joinRoom = mutation({
       Date.now(),
     );
     return { success: true, message: "Successfully joined the room", teamId };
+  },
+});
+
+export const deleteRoom = mutation({
+  args: { ...userArgs, roomCode: v.string() },
+  returns: v.object({ ...result, teamId: v.optional(memberId) }),
+  handler: async (ctx, args) => {
+    const access = await authorizeRoomDeletion(ctx, args);
+    if (!access.ok) return { success: false, message: access.message };
+
+    await deleteAuthorizedRoom(ctx, args.app, access.room);
+    return { success: true, message: "Room deleted successfully" };
   },
 });
 

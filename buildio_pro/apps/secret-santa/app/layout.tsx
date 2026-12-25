@@ -7,7 +7,6 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { Greenery } from "@/components/atoms/festive-art";
-import { LegalLinks } from "@/components/legal-links";
 import { Navbar } from "@/components/navbar";
 import { Providers } from "@/components/providers";
 import { ConvexAuthNextjsServerProvider } from "@/lib/convex-auth";
@@ -99,25 +98,22 @@ export default function RootLayout({
                 <div className="relative rounded-2xl border border-border bg-background py-5 shadow-sm md:rounded-3xl">
                   <Greenery className="pointer-events-none mx-auto mb-2 h-14 w-28 opacity-80" />
                   <MoreAppsFooter current="secret-santa">
-                    <div className="mt-6">
-                      <LegalLinks />
-                      <p className="mt-4 px-4 text-center text-xs text-muted-foreground">
-                        <a
-                          className="underline underline-offset-2"
-                          href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3"
-                        >
-                          Jingle Bells (Calm)
-                        </a>{" "}
-                        by Kevin MacLeod (Incompetech),{" "}
-                        <a
-                          className="underline underline-offset-2"
-                          href="https://creativecommons.org/licenses/by/3.0/"
-                        >
-                          CC BY 3.0
-                        </a>
-                        . Volume adjusted and re-encoded.
-                      </p>
-                    </div>
+                    <p className="mt-6 px-4 text-center text-xs text-muted-foreground">
+                      <a
+                        className="underline underline-offset-2"
+                        href="https://commons.wikimedia.org/wiki/File:Jingle_Bells_(Calm)_(ISRC_USUAN1100188).mp3"
+                      >
+                        Jingle Bells (Calm)
+                      </a>{" "}
+                      by Kevin MacLeod (Incompetech),{" "}
+                      <a
+                        className="underline underline-offset-2"
+                        href="https://creativecommons.org/licenses/by/3.0/"
+                      >
+                        CC BY 3.0
+                      </a>
+                      . Volume adjusted and re-encoded.
+                    </p>
                   </MoreAppsFooter>
                 </div>
               </div>

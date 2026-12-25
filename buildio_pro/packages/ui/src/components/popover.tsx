@@ -23,6 +23,12 @@ function PopoverTrigger({
   if (asChild && React.isValidElement(children)) {
     return <PopoverPrimitive.Trigger render={children} {...props} />;
   }
+  if (React.isValidElement(props.render)) {
+    // A custom render element (e.g. <Button/>) keeps its own data-slot: Base
+    // UI lets these props override the render element's, so hardcoding ours
+    // would mask it in the composed DOM.
+    return <PopoverPrimitive.Trigger {...props} />;
+  }
   return (
     <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props}>
       {children}

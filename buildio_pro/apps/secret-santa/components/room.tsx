@@ -22,13 +22,10 @@ export function Room() {
 
 function RoomLobby() {
   return (
-    <div className="min-h-[calc(100vh-10rem)] space-y-10 p-2 md:p-8">
+    <div className="mx-auto min-h-[calc(100vh-10rem)] w-full max-w-full space-y-10 p-2 md:max-w-[80%] md:p-8">
       <div className="grid items-center gap-6 rounded-2xl border bg-card p-5 sm:p-8 md:grid-cols-[1fr_auto]">
         <div className="min-w-0">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">
-            Let the giving begin
-          </p>
-          <h1 className="mt-3 font-[family-name:var(--santa-display)] text-3xl tracking-tight sm:text-4xl">
+          <h1 className="font-[family-name:var(--santa-display)] text-3xl tracking-tight sm:text-4xl">
             A room for your favourite people.
           </h1>
           <p className="mt-3 mb-6 max-w-lg text-sm leading-relaxed text-muted-foreground">

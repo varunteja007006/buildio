@@ -24,6 +24,12 @@ function AlertDialogTrigger({
   if (asChild && React.isValidElement(children)) {
     return <AlertDialogPrimitive.Trigger render={children} {...props} />;
   }
+  if (React.isValidElement(props.render)) {
+    // A custom render element (e.g. <Button/>) keeps its own data-slot: Base
+    // UI lets these props override the render element's, so hardcoding ours
+    // would mask it in the composed DOM.
+    return <AlertDialogPrimitive.Trigger {...props} />;
+  }
   return (
     <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props}>
       {children}

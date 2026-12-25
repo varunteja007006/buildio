@@ -5,16 +5,18 @@ import styles from "./voting-panel.module.css";
 
 export function BoardFrame({
   roomName,
+  isHost,
   children,
   participants,
 }: Readonly<{
   roomName?: string;
+  isHost?: boolean;
   children?: ReactNode;
   participants?: ReactNode;
 }>) {
   return (
     <div className="flex w-full flex-col gap-4 px-4 py-2">
-      <PokerBoardHeader roomName={roomName} />
+      <PokerBoardHeader isHost={isHost} roomName={roomName} />
       <div className="flex min-w-0 flex-col items-start gap-6 xl:flex-row">
         <div className="w-full min-w-0 flex-1">
           {children ?? (

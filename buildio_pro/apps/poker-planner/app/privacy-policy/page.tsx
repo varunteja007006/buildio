@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AppLegalPage appId="poker-planner" document="privacy" />;
+  return <AppLegalPage appId="poker-planner" document="privacy" showLinks={false} />;
 }

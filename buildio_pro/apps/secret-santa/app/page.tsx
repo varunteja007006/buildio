@@ -16,21 +16,18 @@ export const metadata: Metadata = {
 
 const steps = [
   {
-    number: "01",
     title: "Gather your group",
     description:
       "Make a room, send the invitation, and bring your favourite people together.",
     Art: EnvelopeIllustration,
   },
   {
-    number: "02",
     title: "Share your wishes",
     description:
       "A little inspiration goes a long way. Add gift ideas and explore everyone’s wishlists.",
     Art: GiftIllustration,
   },
   {
-    number: "03",
     title: "Draw a little magic",
     description:
       "Draw names, discover your private match, and make someone’s Christmas.",
@@ -82,13 +79,10 @@ export default function Home() {
 
       <section className="px-2 py-12 sm:px-6 sm:py-16">
         <ol className="grid gap-8 sm:grid-cols-3 sm:gap-6">
-          {steps.map(({ number, title, description, Art }) => (
-            <li key={number} className="relative text-center">
+          {steps.map(({ title, description, Art }) => (
+            <li key={title} className="relative text-center">
               <Art className="mx-auto h-32 w-40" />
-              <p className="mt-3 text-xs font-extrabold tracking-widest text-primary">
-                {number}
-              </p>
-              <h3 className="mt-2 font-[family-name:var(--santa-display)] text-2xl">
+              <h3 className="mt-4 font-[family-name:var(--santa-display)] text-2xl">
                 {title}
               </h3>
               <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
@@ -120,26 +114,6 @@ export default function Home() {
           This information page is available without an account. Guest access or
           Google sign-in is only needed to create or join a room.
         </p>
-        <nav
-          aria-label="Legal and support"
-          className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-foreground"
-        >
-          <Link className="underline underline-offset-4" href="/privacy-policy">
-            Privacy policy
-          </Link>
-          <Link
-            className="underline underline-offset-4"
-            href="/terms-and-conditions"
-          >
-            Terms and conditions
-          </Link>
-          <a
-            className="underline underline-offset-4"
-            href="mailto:varunteja007006@gmail.com"
-          >
-            Contact support
-          </a>
-        </nav>
       </section>
     </div>
   );

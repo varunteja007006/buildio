@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { DeleteRoomButton } from "@/components/delete-room-button";
 import { MyMatchCard } from "@/components/my-match-card";
 import { PairingReveal } from "@/components/pairing-reveal";
 import { Participants } from "@/components/participants";
@@ -134,6 +135,9 @@ function RoomSession({
         <div className="min-w-0 space-y-4">
           <div className="relative isolate overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
             <RoomHeader>
+              {isHost && (
+                <DeleteRoomButton roomCode={roomCode} userToken={userToken} />
+              )}
               {isDrawn && assignmentId && myRecipientUsername && (
                 <SantaChat
                   key={assignmentId}

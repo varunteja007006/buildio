@@ -40,11 +40,6 @@
   line-height: 1.65;
 }
 
-.formWrap form:not(:has([role="alert"])) {
-  /* Reserve the two lines of lookup feedback and the form gap. */
-  padding-bottom: 3rem;
-}
-
 .formWrap :global(label) {
   color: var(--poker-room-label);
 }
