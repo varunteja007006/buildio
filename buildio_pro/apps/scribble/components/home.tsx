@@ -36,7 +36,7 @@ export default function Home() {
               size="lg"
               nativeButton={false}
               render={<Link href="/rooms" />}
-              className="mt-10 h-auto min-h-12 max-w-full rounded-full bg-teal-700 px-6 py-3 text-base font-bold whitespace-normal text-white shadow-md hover:bg-teal-800 dark:bg-teal-300 dark:text-zinc-950 dark:hover:bg-teal-200"
+              className="mt-10 h-auto min-h-12 max-w-full rounded-full bg-purple-700 px-6 py-3 text-base font-bold whitespace-normal text-white shadow-md hover:bg-purple-800 dark:bg-purple-300 dark:text-zinc-950 dark:hover:bg-purple-200"
             >
               Create or join a room <ArrowRight className="size-4" />
             </Button>

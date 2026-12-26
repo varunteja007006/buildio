@@ -86,7 +86,7 @@ export function ChatBox({
       <header className="flex shrink-0 items-center justify-between gap-2 border-b px-2 lg:px-3 lg:py-2">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
           <MessageCircle
-            className="size-4 text-teal-700 dark:text-teal-300"
+            className="size-4 text-purple-700 dark:text-purple-300"
             aria-hidden
           />
           Chat
@@ -97,7 +97,7 @@ export function ChatBox({
         className={cn(
           "shrink-0 border-b p-2 lg:order-last lg:border-t lg:border-b-0",
           canGuess &&
-            "border-teal-200 bg-teal-50/70 dark:border-teal-900 dark:bg-teal-950/40",
+            "border-purple-200 bg-purple-50/70 dark:border-purple-900 dark:bg-purple-950/40",
         )}
         onSubmit={handleSend}
       >
@@ -109,7 +109,7 @@ export function ChatBox({
         {canGuess && (
           <label
             htmlFor={guessInputId}
-            className="mb-1 block px-0.5 text-xs font-semibold text-teal-900 dark:text-teal-100"
+            className="mb-1 block px-0.5 text-xs font-semibold text-purple-900 dark:text-purple-100"
           >
             Your guess
           </label>
@@ -125,7 +125,7 @@ export function ChatBox({
             className={cn(
               "min-w-0 bg-background/50 text-base lg:text-sm",
               canGuess &&
-                "border-teal-600 focus-visible:border-teal-700 focus-visible:ring-teal-500/40 dark:border-teal-600 dark:focus-visible:border-teal-400 dark:focus-visible:ring-teal-300/40",
+                "border-purple-600 focus-visible:border-purple-700 focus-visible:ring-purple-500/40 dark:border-purple-600 dark:focus-visible:border-purple-400 dark:focus-visible:ring-purple-300/40",
             )}
           />
           <Button
@@ -133,7 +133,7 @@ export function ChatBox({
             size="icon"
             aria-label={canGuess ? "Send guess" : "Send message"}
             disabled={pending || !inputValue.trim()}
-            className="bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-300 dark:text-zinc-950 dark:hover:bg-teal-200"
+            className="bg-purple-700 text-white hover:bg-purple-800 dark:bg-purple-300 dark:text-zinc-950 dark:hover:bg-purple-200"
           >
             <Send className="size-4" />
           </Button>
@@ -162,7 +162,7 @@ export function ChatBox({
               className={cn(
                 "w-fit max-w-[95%] wrap-break-word rounded-md px-2 py-1 text-sm",
                 message.isGuess
-                  ? "bg-teal-50 text-teal-900 dark:bg-teal-950 dark:text-teal-200"
+                  ? "bg-purple-50 text-purple-900 dark:bg-purple-950 dark:text-purple-200"
                   : mine
                     ? "ml-auto bg-zinc-200 text-zinc-900 dark:bg-zinc-700 dark:text-zinc-50"
                     : "bg-muted",

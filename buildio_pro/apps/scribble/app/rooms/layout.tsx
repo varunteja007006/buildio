@@ -1,34 +1,36 @@
 "use client";
 
-import { UserRegistration } from "@workspace/game-ui/components/user-registration";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
-import { useSelectedLayoutSegment } from "next/navigation";
+import { useConvexAuth } from "convex/react";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Navbar } from "@/components/navbar";
+import { RoomEntryStatus } from "@/components/room-entry-status";
+import { SignIn } from "@/components/sign-in";
 
-export default function RoomLayout({ children }: { children: ReactNode }) {
+export default function RoomLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
+  const { isLoading, isAuthenticated } = useConvexAuth();
   const { user, userToken } = useUserStore();
+  const pathname = usePathname();
   const isRoom = Boolean(useSelectedLayoutSegment());
+  const signedIn = (isAuthenticated || Boolean(userToken)) && user?.success;
 
-  if (userToken && user === undefined) {
-    return (
-      <p className="p-4 text-sm" role="status">
-        Restoring session…
-      </p>
-    );
+  if (isLoading || ((isAuthenticated || userToken) && user === undefined)) {
+    return <RoomEntryStatus message="Loading your profile…" />;
   }
-  if (!user?.success) {
+  if (!signedIn) {
     return (
-      <div className={isRoom ? "p-3" : undefined}>
+      <div>
         {isRoom && <Navbar />}
-        <section className="mx-auto max-w-sm space-y-4 px-4 py-12">
-          <h2 className="text-2xl font-semibold">Join the game</h2>
-          <p className="text-sm text-muted-foreground">
-            Sign in with Google or choose a guest display name.
-          </p>
-          <UserRegistration className="w-full" joinOnRegister={false} />
-        </section>
+        <div className="mx-auto w-full max-w-lg px-3 py-6 sm:px-6 sm:py-10">
+          <SignIn
+            returnTo={pathname}
+            className="rounded-[1.5rem] border border-primary/20 bg-card px-5 py-7 shadow-lg shadow-primary/5 sm:px-8 sm:py-9"
+          />
+        </div>
       </div>
     );
   }

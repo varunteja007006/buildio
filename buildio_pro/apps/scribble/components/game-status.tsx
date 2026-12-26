@@ -65,7 +65,7 @@ export function GameStatus({
         </p>
         <p
           ref={answerRef}
-          className="wrap-break-word text-base leading-tight font-bold text-teal-800 sm:text-xl lg:text-2xl dark:text-teal-200"
+          className="wrap-break-word text-base leading-tight font-bold text-purple-800 sm:text-xl lg:text-2xl dark:text-purple-200"
         >
           {word}
         </p>
@@ -87,7 +87,7 @@ export function GameStatus({
             "inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-base leading-tight font-semibold tabular-nums",
             urgent
               ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200"
-              : "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200",
+              : "bg-purple-50 text-purple-800 dark:bg-purple-950 dark:text-purple-200",
           )}
         >
           <Timer className="size-4" aria-hidden />

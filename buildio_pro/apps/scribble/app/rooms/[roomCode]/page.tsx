@@ -2,22 +2,36 @@
 
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { Button } from "@workspace/ui/components/button";
 import { useMutation } from "convex/react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { GameRoom } from "@/components/game-room";
-import { Navbar } from "@/components/navbar";
+import { RoomEntryStatus } from "@/components/room-entry-status";
 import { getGameError } from "@/lib/game-error";
 
+type EntryState =
+  { status: "joining" | "joined" } | { status: "failed"; message: string };
+
 export default function RoomPage() {
-  const { userToken } = useUserStore();
+  const { user, userToken } = useUserStore();
   const { roomCode } = useParams<{ roomCode: string }>();
 
+  if (user === undefined) {
+    return <RoomEntryStatus message="Checking your profile…" />;
+  }
+
+  if (!user?.success) {
+    return (
+      <RoomEntryStatus
+        message="Your profile is unavailable. Return home to set up your profile again."
+        exitHref="/"
+      />
+    );
+  }
+
   return (
-    <EnterRoom
+    <RoomSession
       key={JSON.stringify([userToken, roomCode])}
       roomCode={roomCode}
       userToken={userToken}
@@ -25,7 +39,7 @@ export default function RoomPage() {
   );
 }
 
-function EnterRoom({
+function RoomSession({
   roomCode,
   userToken,
 }: {
@@ -33,22 +47,21 @@ function EnterRoom({
   userToken: string;
 }) {
   const enter = useMutation(api.scribbleRooms.enter);
-  const [status, setStatus] = useState<"joining" | "joined" | "failed">(
-    "joining",
-  );
-  const [error, setError] = useState("");
+  const [entry, setEntry] = useState<EntryState>({ status: "joining" });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     void enter({ roomCode, userToken }).then(
       () => {
-        if (active) setStatus("joined");
+        if (active) setEntry({ status: "joined" });
       },
       (cause) => {
         if (active) {
-          setError(getGameError(cause, "Could not join the room. Try again."));
-          setStatus("failed");
+          setEntry({
+            status: "failed",
+            message: getGameError(cause, "Could not join the room. Try again."),
+          });
         }
       },
     );
@@ -57,36 +70,23 @@ function EnterRoom({
     };
   }, [enter, roomCode, userToken, attempt]);
 
-  if (status === "joined")
-    return <GameRoom roomCode={roomCode} userToken={userToken} />;
-  if (status === "joining")
-    return (
-      <p className="p-4" role="status">
-        Joining room…
-      </p>
-    );
+  function retry() {
+    setEntry({ status: "joining" });
+    setAttempt((count) => count + 1);
+  }
 
-  return (
-    <div className="space-y-4 p-4">
-      <Navbar />
-      <p className="text-destructive" role="alert">
-        {error}
-      </p>
-      <div className="flex gap-3">
-        <Button
-          onClick={() => {
-            setStatus("joining");
-            setAttempt((count) => count + 1);
-          }}
-        >
-          Try again
-        </Button>
-        <Button variant="outline" nativeButton={false}
-          render={
-            <Link href="/rooms">Back to rooms</Link>
-          }
-        />
-      </div>
-    </div>
-  );
+  if (entry.status === "failed") {
+    return (
+      <RoomEntryStatus
+        message={entry.message}
+        exitHref="/rooms"
+        onRetry={retry}
+      />
+    );
+  }
+  if (entry.status === "joining") {
+    return <RoomEntryStatus message="Joining the room…" exitHref="/rooms" />;
+  }
+
+  return <GameRoom roomCode={roomCode} userToken={userToken} />;
 }

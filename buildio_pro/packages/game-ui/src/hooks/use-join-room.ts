@@ -42,6 +42,14 @@ export function useJoinRoom() {
           return "not-found" as const;
         }
 
+        if (app === "scribble") {
+          // Scribble enrolls members when the room page loads (presence-based
+          // membership), so navigation is the join; rooms.joinRoom is disabled
+          // for scribble. Link the canonical uppercase room code.
+          router.push(`/${basePath}/${roomCode.trim().toUpperCase()}`);
+          return "joined" as const;
+        }
+
         const joinResult = await convex.mutation(api.rooms.joinRoom, {
           app,
           roomCode,

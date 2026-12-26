@@ -143,7 +143,7 @@ export function PlayersPanel(props: PlayersProps) {
     <section className="flex max-h-[35%] min-h-0 flex-col overflow-hidden rounded-xl border bg-(--scribble-panel)">
       <h2 className="flex shrink-0 items-center gap-2 border-b px-3 py-2 text-sm font-semibold">
         <Users
-          className="size-4 text-teal-700 dark:text-teal-300"
+          className="size-4 text-purple-700 dark:text-purple-300"
           aria-hidden
         />
         {active ? "Players" : "Guests"}
@@ -183,7 +183,7 @@ export function MobilePlayersButton(props: PlayersProps) {
             >
               <PlayerAvatar name={player.name} emoji={player.emoji} />
               {player.id === hostId && (
-                <Crown className="absolute -top-1 -right-1 z-10 size-3 fill-amber-300 text-amber-700 dark:text-amber-400" />
+                <Crown className="absolute -top-1 -left-1 z-10 size-3 fill-amber-300 text-amber-700 dark:text-amber-400" />
               )}
             </span>
           ))}

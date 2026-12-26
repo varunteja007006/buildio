@@ -5,6 +5,7 @@ import { roomNameLimits } from "@workspace/games-convex-backend/convex/lib/roomA
 import { Button } from "@workspace/ui/components/button";
 import { Input } from "@workspace/ui/components/input";
 import { Label } from "@workspace/ui/components/label";
+import { cn } from "@workspace/ui/lib/utils";
 import { useMutation } from "convex/react";
 import React from "react";
 import { toast } from "sonner";
@@ -15,10 +16,33 @@ import { useUserStore } from "../lib/store/user.store";
 import { createRoomSchema } from "../lib/validators";
 import { useRoomCreation } from "./room-creation-provider";
 
-export function JoinRoomForm() {
+type JoinRoomFormProps = Readonly<{
+  /** Label above the input. Defaults to "Room Code". */
+  label?: string;
+  /** Input placeholder. Defaults to "Enter room code". */
+  placeholder?: string;
+  /** Show a live "n/limit" counter next to the room-name hint. */
+  showCharacterCount?: boolean;
+  /** Extra classes for the input (e.g. larger, rounder variants). */
+  inputClassName?: string;
+  /** Extra classes for the submit button. */
+  buttonClassName?: string;
+  /** Extra classes for the form root; can widen the default max-w-sm. */
+  className?: string;
+}>;
+
+export function JoinRoomForm({
+  label = "Room Code",
+  placeholder = "Enter room code",
+  showCharacterCount = false,
+  inputClassName,
+  buttonClassName,
+  className,
+}: JoinRoomFormProps) {
   const { app, basePath } = useRoomConfig();
   const roomNameLimit = roomNameLimits[app];
-  const showRoomNameHint = app === "poker" || app === "santa";
+  const showRoomNameHint =
+    app === "poker" || app === "santa" || app === "scribble";
   const fallbackRoomNameSchema = createRoomSchema.shape.roomName.max(
     roomNameLimit,
     `Room name must be ${roomNameLimit} characters or fewer.`,
@@ -107,16 +131,21 @@ export function JoinRoomForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-2">
+    <form
+      onSubmit={handleSubmit}
+      className={cn("w-full max-w-sm space-y-2", className)}
+    >
       <Label
         style={{ animationDelay: "0ms" }}
         className="font-semibold text-primary animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
         htmlFor={roomCodeId}
-      >{`Room Code`}</Label>
+      >
+        {label}
+      </Label>
       <Input
         id={roomCodeId}
         name="roomCode"
-        placeholder="Enter room code"
+        placeholder={placeholder}
         value={roomCode}
         onChange={handleRoomCodeChange}
         readOnly={Boolean(isBusy)}
@@ -124,18 +153,37 @@ export function JoinRoomForm() {
         aria-describedby={roomDescription || undefined}
         maxLength={roomNameLimit}
         style={{ animationDelay: "100ms" }}
-        className="animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
+        className={cn(
+          "animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards",
+          inputClassName,
+        )}
       />
       {showRoomNameHint && (
-        <p id={roomHintId} className="text-sm text-muted-foreground">
-          If no room matches, this becomes the new room name (up to{" "}
-          {roomNameLimit} characters).
-        </p>
+        <div
+          id={roomHintId}
+          className="flex items-start justify-between gap-3 text-sm text-muted-foreground"
+        >
+          <p>
+            If no room matches, this becomes the new room name (up to{" "}
+            {roomNameLimit} characters).
+          </p>
+          {showCharacterCount && (
+            <span
+              aria-hidden="true"
+              className="shrink-0 font-bold tabular-nums"
+            >
+              {roomCode.length}/{roomNameLimit}
+            </span>
+          )}
+        </div>
       )}
       <Button
         type="submit"
         disabled={Boolean(submitDisabled)}
-        className="w-full cursor-pointer animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards"
+        className={cn(
+          "w-full cursor-pointer animate-in slide-in-from-left-8 duration-500 ease-out fill-mode-backwards",
+          buttonClassName,
+        )}
         style={{ animationDelay: "200ms" }}
       >
         {creation?.isOpening

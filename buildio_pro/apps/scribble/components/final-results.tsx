@@ -88,7 +88,7 @@ export function FinalResults({
         <div className="min-w-0 flex-1">
           <h2 className="flex items-center gap-2 text-xs font-semibold lg:text-sm">
             <Trophy
-              className="size-4 shrink-0 text-teal-700 dark:text-teal-300"
+              className="size-4 shrink-0 text-purple-700 dark:text-purple-300"
               aria-hidden
             />
             Final results

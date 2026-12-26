@@ -26,7 +26,7 @@ const ERASER_SIZES = [
 ];
 
 const SELECTED_BUTTON =
-  "aria-pressed:border-teal-600 aria-pressed:bg-teal-50 aria-pressed:text-teal-800 dark:aria-pressed:border-teal-400 dark:aria-pressed:bg-teal-950 dark:aria-pressed:text-teal-200";
+  "aria-pressed:border-purple-600 aria-pressed:bg-purple-50 aria-pressed:text-purple-800 dark:aria-pressed:border-purple-400 dark:aria-pressed:bg-purple-950 dark:aria-pressed:text-purple-200";
 
 interface CanvasToolbarProps {
   tool: "pen" | "eraser";
@@ -110,7 +110,7 @@ export function CanvasToolbar({
               aria-pressed={color === item.value}
             >
               <span
-                className={`size-4 rounded-full border border-slate-400 ${color === item.value ? "ring-2 ring-teal-600 ring-offset-1 ring-offset-(--scribble-panel) dark:ring-teal-300" : ""}`}
+                className={`size-4 rounded-full border border-slate-400 ${color === item.value ? "ring-2 ring-purple-600 ring-offset-1 ring-offset-(--scribble-panel) dark:ring-purple-300" : ""}`}
                 style={{ backgroundColor: item.value }}
               />
             </Button>

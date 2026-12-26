@@ -66,7 +66,7 @@ export function StartGameAction({
           </GameSettingsDialog>
         </div>
         <Button
-          className="min-h-11 bg-teal-700 text-white hover:bg-teal-800 dark:bg-teal-300 dark:text-zinc-950 dark:hover:bg-teal-200"
+          className="min-h-11 bg-purple-700 text-white hover:bg-purple-800 dark:bg-purple-300 dark:text-zinc-950 dark:hover:bg-purple-200"
           disabled={pending || onlineCount < 2}
           onClick={() => void handleStart()}
         >
