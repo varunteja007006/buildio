@@ -1,11 +1,8 @@
 "use client";
 
 import { JoinRoomForm } from "@workspace/game-ui/components/join-room-form";
+import { RoomCardsList } from "@workspace/game-ui/components/room-cards-list";
 import { RoomCreationProvider } from "@workspace/game-ui/components/room-creation-provider";
-import { RoomLineItem } from "@workspace/game-ui/components/room-list-item";
-import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
-import { api } from "@workspace/games-convex-backend/convex/_generated/api";
-import { useQuery } from "convex/react";
 
 import {
   EnvelopeIllustration,
@@ -37,67 +34,15 @@ function RoomLobby() {
         <EnvelopeIllustration className="hidden w-52 md:block" />
       </div>
 
-      <div className="mt-10 flex flex-col gap-2">
-        <h2 className="mb-3 font-[family-name:var(--santa-display)] text-2xl text-primary">
-          Your Christmas gatherings
-        </h2>
-        <RoomList />
-      </div>
+      <RoomCardsList
+        title="Your Christmas gatherings"
+        titleClassName="font-[family-name:var(--santa-display)]"
+        labelClassName="font-[family-name:var(--santa-display)]"
+        joinButtonClassName="font-[family-name:var(--santa-display)]"
+        emptyIllustration={<GiftIllustration className="mb-3 size-20" />}
+        emptyTitle="Your next tradition starts here."
+        emptyCopy="Join or create your first room above. Your recent exchanges will be waiting here when you return."
+      />
     </div>
-  );
-}
-
-function RoomList() {
-  const { userToken } = useUserStore();
-  const joinedRooms = useQuery(
-    api.rooms.listJoinedRooms,
-    userToken ? { app: "santa", userToken } : "skip",
-  );
-
-  const createdRooms = useQuery(
-    api.rooms.getUserRooms,
-    userToken ? { app: "santa", userToken } : "skip",
-  );
-
-  if (!userToken) {
-    return null;
-  }
-
-  if (!joinedRooms?.success && !createdRooms?.success) {
-    return null;
-  }
-
-  const joinedRoomsList = joinedRooms?.rooms ?? [];
-  const createdRoomsList = createdRooms?.rooms ?? [];
-  const rooms = Array.from(
-    new Map(
-      [...joinedRoomsList, ...createdRoomsList].map((room) => [room._id, room]),
-    ).values(),
-  );
-
-  if (rooms.length === 0) {
-    return (
-      <div className="flex flex-col items-center px-6 pt-5 pb-8 text-center">
-        <GiftIllustration className="mb-3 size-20" />
-        <p className="font-semibold">Your next tradition starts here.</p>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          Join or create your first room above. Your recent exchanges will be
-          waiting here when you return.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <ul className="divide-y divide-border border-y border-border [&>li>p]:font-[family-name:var(--santa-display)]">
-      {rooms.map((room, index) => (
-        <RoomLineItem
-          key={room._id}
-          label={room.room_name}
-          roomCode={room.room_code}
-          style={{ animationDelay: `${index * 75}ms` }}
-        />
-      ))}
-    </ul>
   );
 }

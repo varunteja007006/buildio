@@ -84,59 +84,6 @@
   justify-self: center;
 }
 
-.recent {
-  margin-top: 2.25rem;
-}
-
-.recentTitle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  color: var(--poker-room-label);
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.sprout {
-  width: 1.2rem;
-  height: 1.2rem;
-  color: var(--poker-room-focus);
-  transform: rotate(20deg);
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 1.25rem 1.5rem 2rem;
-  text-align: center;
-}
-
-.table {
-  width: min(70vw, 12rem);
-  height: auto;
-  margin-bottom: 0.25rem;
-}
-
-.emptyTitle {
-  color: var(--poker-room-empty-title);
-  font-weight: 700;
-}
-
-.emptyCopy {
-  max-width: 24rem;
-  margin-top: 0.4rem;
-  color: var(--poker-room-empty-copy);
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-.recent :global([role="status"]) {
-  color: var(--poker-room-empty-copy);
-}
-
 @media (min-width: 640px) {
   .welcome {
     padding: 2rem;
