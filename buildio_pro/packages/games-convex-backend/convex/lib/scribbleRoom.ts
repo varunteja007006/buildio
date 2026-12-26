@@ -39,12 +39,18 @@ export function getMembership(
     .first();
 }
 
-export function getRecentMembers(ctx: QueryCtx, roomId: Id<"scribble_rooms">) {
-  return ctx.db
+export async function getRecentMembers(
+  ctx: QueryCtx,
+  roomId: Id<"scribble_rooms">,
+) {
+  // Kicked guests keep their row only as a rejoin record; they never appear
+  // in rosters, capacity checks, or host reassignment.
+  const members = await ctx.db
     .query("scribble_room_members")
     .withIndex("by_room_and_scribble_seen_at", (q) => q.eq("roomId", roomId))
     .order("desc")
     .take(MAX_ROOM_PLAYERS);
+  return members.filter((member) => member.kickedAt === undefined);
 }
 
 export function isPresent(seenAt: number | undefined, now: number) {
@@ -79,6 +85,8 @@ export async function reassignAbsentScribbleHost(
   }
 }
 
+export const KICKED_FROM_ROOM_MESSAGE = "The host removed you from this room.";
+
 export async function requireScribbleMember(
   ctx: QueryCtx,
   args: { roomCode: string; userToken: string },
@@ -90,6 +98,9 @@ export async function requireScribbleMember(
   if (!room) throw new ConvexError("Scribble room not found.");
   const member = await getMembership(ctx, room._id, user.id);
   if (!member) throw new ConvexError("Join the room first.");
+  if (member.kickedAt !== undefined) {
+    throw new ConvexError(KICKED_FROM_ROOM_MESSAGE);
+  }
   return { user, room, member, isHost: getScribbleHostId(room) === user.id };
 }
 

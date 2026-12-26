@@ -101,9 +101,11 @@ export function Navbar({
       right={
         <>
           {profile}
-          <SnowfallShortcut {...snowfallOptions} />
-          <ModeToggle />
-          <LogoutBtn />
+          <div className="ml-auto flex shrink-0 items-center gap-2.5 md:ml-0">
+            <SnowfallShortcut {...snowfallOptions} />
+            <ModeToggle />
+            <LogoutBtn />
+          </div>
         </>
       }
       brand={

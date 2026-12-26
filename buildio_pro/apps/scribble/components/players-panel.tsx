@@ -16,6 +16,7 @@ import { ChevronUp, Crown, Users } from "lucide-react";
 
 import type { ScribbleState } from "@/components/game-room";
 import { PlayerHostAction } from "@/components/player-host-action";
+import { PlayerKickAction } from "@/components/player-kick-action";
 
 type PlayersProps = {
   match: ScribbleState["match"];
@@ -92,8 +93,11 @@ function PlayerRow({
   const { members, userId, hostId, ownerId, isHost, roomCode } = players;
   const isRoomHost = player.id === hostId;
   const isOwner = player.id === ownerId;
-  const canTransfer =
-    isHost && !isRoomHost && members.some((member) => member.id === player.id);
+  const isMember = members.some((member) => member.id === player.id);
+  const canTransfer = isHost && !isRoomHost && isMember;
+  // Host-only removal: the host, the room owner, and the host's own row
+  // never offer the action. The server re-checks all of this.
+  const canKick = isHost && !isRoomHost && !isOwner && isMember;
 
   return (
     <li className="flex min-h-10 items-center gap-2 rounded-md px-1.5 py-1.5">
@@ -132,6 +136,7 @@ function PlayerRow({
         </span>
       )}
       {canTransfer && <PlayerHostAction roomCode={roomCode} guest={player} />}
+      {canKick && <PlayerKickAction roomCode={roomCode} guest={player} />}
     </li>
   );
 }

@@ -27,13 +27,20 @@ export const heartbeat = mutation({
 
     // The presence hook sends the guest token in its userId argument.
     const user = await getUserFromToken(ctx, roomTables[app].guests, userId);
-    const room = await findRoom(ctx, app, code);
-    if (
-      !user.success ||
-      !room ||
-      !(await findMembership(ctx, app, room._id, user.id))
-    ) {
+    if (!user.success) {
       throw new Error("Join the room before connecting to presence.");
+    }
+    const room = await findRoom(ctx, app, code);
+    const membership = room
+      ? await findMembership(ctx, app, room._id, user.id)
+      : null;
+    if (!room || !membership) {
+      throw new Error("Join the room before connecting to presence.");
+    }
+    // A kicked guest keeps their membership row only as a rejoin record, so
+    // they must not open new presence sessions either.
+    if ("kickedAt" in membership && membership.kickedAt !== undefined) {
+      throw new Error("This guest was removed from the room.");
     }
 
     // The hook's session ID also includes its userId argument. Store a digest

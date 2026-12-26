@@ -56,15 +56,13 @@ export function StartGameAction({
 
   return (
     <div className="w-full space-y-2 lg:w-fit">
-      <div className="grid grid-cols-1 gap-2 lg:flex">
-        <div className="hidden lg:block">
-          <GameSettingsDialog roomCode={roomCode}>
-            <Button variant="outline" className="min-h-11 px-3">
-              <Settings2 aria-hidden />
-              Settings
-            </Button>
-          </GameSettingsDialog>
-        </div>
+      <div className="grid grid-cols-2 gap-2 lg:flex">
+        <GameSettingsDialog roomCode={roomCode}>
+          <Button variant="outline" className="min-h-11 px-3">
+            <Settings2 aria-hidden />
+            Game settings
+          </Button>
+        </GameSettingsDialog>
         <Button
           className="min-h-11 bg-purple-700 text-white hover:bg-purple-800 dark:bg-purple-300 dark:text-zinc-950 dark:hover:bg-purple-200"
           disabled={pending || onlineCount < 2}

@@ -3,6 +3,7 @@ import { ConvexError } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { getRecentMembers, isPresent } from "./scribbleRoom";
 
 export const DEFAULT_WORDS = [
   "cat",
@@ -167,7 +168,21 @@ export async function recordGuess(
     guessed,
     scores: { ...match.scores, [userId]: (match.scores[userId] ?? 0) + 1 },
   });
-  if (guessed.length === match.players.length - 1) {
+  // The turn reveals once every participant still in the room has guessed.
+  // Guests removed mid-match (kicked or departed) no longer count toward the
+  // threshold, so they cannot stall the round until the timer expires.
+  const members = await getRecentMembers(ctx, match.roomId);
+  const now = Date.now();
+  const present = new Set(
+    members
+      .filter((member) => isPresent(member.scribbleSeenAt, now))
+      .map((member) => member.userId),
+  );
+  const drawerId = getDrawer(match).id;
+  const guessersNeeded = match.players.filter(
+    (player) => present.has(player.id) && player.id !== drawerId,
+  ).length;
+  if (guessed.filter((id) => present.has(id)).length >= guessersNeeded) {
     await revealTurn(ctx, match);
   }
   return true;

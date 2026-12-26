@@ -190,6 +190,11 @@ export const listJoinedRooms = query({
     for await (const membership of ctx.db
       .query(tables.members)
       .withIndex("by_user_and_created_at", (q) => q.eq("userId", user.id))) {
+      // A kicked scribble guest's membership row only records the removal;
+      // the room no longer counts as one of their joined rooms.
+      if ("kickedAt" in membership && membership.kickedAt !== undefined) {
+        continue;
+      }
       const room = await ctx.db.get(membership.roomId);
       if (room && room.ownerId !== user.id) rooms.push(summarizeRoom(room));
     }

@@ -30,6 +30,10 @@ export const scribbleTables = {
     userId: v.id("scribble_guests"),
     created_at: v.number(),
     scribbleSeenAt: v.optional(v.number()),
+    // Set when the host kicks the guest: the row stays behind to block
+    // rejoins with the same profile, with scribbleSeenAt zeroed so the
+    // guest is never present again.
+    kickedAt: v.optional(v.number()),
   })
     .index("by_user_and_created_at", ["userId", "created_at"])
     .index("by_room_and_user", ["roomId", "userId"])

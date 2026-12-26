@@ -2,16 +2,19 @@ import { ConvexError, v } from "convex/values";
 
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
+import { getDrawer, getMatch, revealTurn } from "./lib/scribbleMatch";
 import {
   findScribbleRoom,
   getMembership,
   getRecentMembers,
   isPresent,
+  KICKED_FROM_ROOM_MESSAGE,
   MAX_ROOM_PLAYERS,
   reassignAbsentScribbleHost,
   requireScribbleHost,
   requireScribbleMember,
 } from "./lib/scribbleRoom";
+import { presence } from "./presence";
 import { getUserFromToken } from "./utils";
 
 const roomArgs = { roomCode: v.string(), userToken: v.string() };
@@ -46,6 +49,9 @@ export const enter = mutation({
       throw new ConvexError("Scribble room not found. Check the room code.");
 
     const membership = await getMembership(ctx, room._id, user.id);
+    if (membership?.kickedAt !== undefined) {
+      throw new ConvexError(KICKED_FROM_ROOM_MESSAGE);
+    }
     const now = Date.now();
     await checkCapacity(ctx, room, membership, now);
     if (membership) {
@@ -90,6 +96,79 @@ export const transferHost = mutation({
     await ctx.db.patch("scribble_rooms", room._id, {
       scribbleHostId: args.targetUserId,
     });
+    return null;
+  },
+});
+
+// One shared removal path for kicks and self-leaves. Presence sessions are
+// purged so the guest vanishes from presence-driven lists at once. Kicks keep
+// the membership row with a kickedAt stamp so the same guest profile cannot
+// rejoin; self-leaves delete the row so the guest may return with the room
+// code. An active game loses the guest gracefully: a forfeited drawing turn
+// ends exactly like a timer expiry, and the scheduled turn advance already
+// skips guests who are no longer present (finishing the match under two).
+async function removeScribbleParticipant(
+  ctx: MutationCtx,
+  room: Doc<"scribble_rooms">,
+  membership: Doc<"scribble_room_members">,
+  kicked: boolean,
+) {
+  if (kicked) {
+    await ctx.db.patch(membership._id, {
+      kickedAt: Date.now(),
+      scribbleSeenAt: 0,
+    });
+  } else {
+    await ctx.db.delete(membership._id);
+  }
+  await presence.removeRoomUser(ctx, room._id, membership.userId);
+  const match = await getMatch(ctx, room._id);
+  if (
+    match &&
+    match.phase === "drawing" &&
+    getDrawer(match).id === membership.userId
+  ) {
+    await revealTurn(ctx, match);
+  }
+}
+
+// Host-only removal of a participant. A kicked guest cannot rejoin the room
+// with the same profile, so the removal sticks even while their client is
+// still open (it drops to the "removed from this room" status screen).
+export const kickPlayer = mutation({
+  args: { ...roomArgs, targetUserId: v.id("scribble_guests") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room, user } = await requireScribbleHost(ctx, args);
+    if (user.id === args.targetUserId) {
+      throw new ConvexError("You can't kick yourself.");
+    }
+    if (room.ownerId === args.targetUserId) {
+      throw new ConvexError("The room owner can't be kicked.");
+    }
+    const membership = await getMembership(ctx, room._id, args.targetUserId);
+    if (!membership || membership.kickedAt !== undefined) {
+      throw new ConvexError("That guest is not in this room.");
+    }
+    await removeScribbleParticipant(ctx, room, membership, true);
+    return null;
+  },
+});
+
+export const leaveRoom = mutation({
+  args: roomArgs,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { room, member, isHost } = await requireScribbleMember(ctx, args);
+    // The host keeps the room alive for everyone else: they hand over the
+    // host role or delete the room instead. Guests may leave and rejoin
+    // freely.
+    if (isHost) {
+      throw new ConvexError(
+        "Hosts can't leave. Delete the room or pass the host role first.",
+      );
+    }
+    await removeScribbleParticipant(ctx, room, member, false);
     return null;
   },
 });

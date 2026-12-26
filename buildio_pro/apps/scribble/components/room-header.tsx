@@ -35,6 +35,7 @@ import { useState } from "react";
 import { DeleteRoomAction } from "@/components/delete-room-action";
 import type { ScribbleState } from "@/components/game-room";
 import { GameSettingsDialog } from "@/components/game-settings-dialog";
+import { LeaveRoomAction } from "@/components/leave-room-action";
 import { Navbar } from "@/components/navbar";
 import { getGameError } from "@/lib/game-error";
 import { snowfallOptions } from "@/lib/snowfall";
@@ -219,11 +220,12 @@ function RoomActions({
                 className="lg:hidden"
                 disabled={pending}
               >
-                Settings
+                Game settings
               </Button>
             </GameSettingsDialog>
           ))}
         {state.isHost && <DeleteRoomAction roomCode={roomCode} />}
+        {!state.isHost && <LeaveRoomAction roomCode={roomCode} />}
       </div>
       {error && !confirmStop && (
         <p className="text-sm text-destructive" role="alert">

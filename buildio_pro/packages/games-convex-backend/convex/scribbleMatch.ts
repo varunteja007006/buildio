@@ -110,6 +110,10 @@ export const getState = query({
         seenAt: member.scribbleSeenAt ?? 0,
       };
     });
+    // Standings only include guests still in the room: a kicked or departed
+    // player's turn is skipped by the scheduler, so their score disappears
+    // from the board too instead of lingering as a ghost entry.
+    const memberIds = new Set(recentMembers.map((member) => member.userId));
     const drawer = match && getDrawer(match);
 
     return {
@@ -148,6 +152,7 @@ export const getState = query({
               isPlaying: match.players.some((player) => player.id === user.id),
               guessed: match.guessed.includes(user.id),
               scores: match.players
+                .filter((player) => memberIds.has(player.id))
                 .map((player) => ({
                   ...player,
                   name: profiles.get(player.id)?.username ?? player.name,
