@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareBtn } from "@workspace/game-ui/components/atoms/share-btn";
 import { useUserStore } from "@workspace/game-ui/lib/store/user.store";
 import { api } from "@workspace/games-convex-backend/convex/_generated/api";
 import type { Id } from "@workspace/games-convex-backend/convex/_generated/dataModel";
@@ -33,11 +34,19 @@ export function StartGameAction({
 
   if (!isHost) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
-        Waiting for{" "}
-        <strong className="font-semibold text-foreground">{hostName}</strong> to{" "}
-        {previousMatchId ? "start the next game" : "start"}.
-      </p>
+      <div className="w-full space-y-2 lg:w-fit">
+        <p className="text-sm text-muted-foreground" role="status">
+          Waiting for{" "}
+          <strong className="font-semibold text-foreground">{hostName}</strong>{" "}
+          to {previousMatchId ? "start the next game" : "start"}.
+        </p>
+        <ShareBtn
+          className="min-h-11 w-full lg:w-auto"
+          aria-label="Invite players by sharing the room link"
+        >
+          Invite friends
+        </ShareBtn>
+      </div>
     );
   }
 
@@ -77,9 +86,17 @@ export function StartGameAction({
         </Button>
       </div>
       {onlineCount < 2 && (
-        <p className="text-xs text-muted-foreground">
-          Waiting for a second player.
-        </p>
+        <div className="space-y-2">
+          <ShareBtn
+            className="min-h-11 w-full lg:w-auto"
+            aria-label="Invite players by sharing the room link"
+          >
+            Invite friends
+          </ShareBtn>
+          <p className="text-xs text-muted-foreground">
+            Waiting for a second player.
+          </p>
+        </div>
       )}
       {error && (
         <p className="text-sm text-destructive" role="alert">
