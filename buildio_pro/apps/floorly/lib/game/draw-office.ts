@@ -1,9 +1,14 @@
-import type Phaser from "phaser";
+import Phaser from "phaser";
 
 import { FLOOR_WIDTH, FLOOR_HEIGHT, OBSTACLES } from "../office-map";
 import { project } from "./projection";
 
 type Graphics = Phaser.GameObjects.Graphics;
+
+// Phaser 4 requires Vector2 instances for point-based drawing calls.
+function toVector2(point: { x: number; y: number }) {
+  return new Phaser.Math.Vector2(point.x, point.y);
+}
 function block(
   g: Graphics,
   x: number,
@@ -28,12 +33,12 @@ function block(
       const j = i === 1 ? 2 : 3;
       const side = [base[i], base[j], top[j], top[i]];
       g.fillStyle(color)
-        .fillPoints(side, true)
+        .fillPoints(side.map(toVector2), true)
         .fillStyle(0x332444, i === 1 ? 0.25 : 0.13)
-        .fillPoints(side, true);
+        .fillPoints(side.map(toVector2), true);
     }
   }
-  g.fillStyle(color).fillPoints([...top], true);
+  g.fillStyle(color).fillPoints(top.map(toVector2), true);
 }
 
 function plant(g: Graphics, x: number, y: number, z: number) {
@@ -117,7 +122,7 @@ export function drawOffice(scene: Phaser.Scene) {
     ];
     for (const offset of [4, 9, 14]) {
       floor.fillStyle(0x43334e, 0.06).fillPoints(
-        footprint.map((point) => project(point, -offset)),
+        footprint.map((point) => toVector2(project(point, -offset))),
         true,
       );
     }

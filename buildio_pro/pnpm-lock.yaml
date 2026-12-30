@@ -844,8 +844,8 @@ importers:
         specifier: 'catalog:'
         version: 16.5.3(@babel/core@7.29.13)(@opentelemetry/api@1.9.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       phaser:
-        specifier: 3.90.0
-        version: 3.90.0
+        specifier: 4.3.0
+        version: 4.3.0
       react:
         specifier: catalog:react19
         version: 19.3.1
@@ -10630,8 +10630,8 @@ packages:
   pgpass@1.0.5:
     resolution: {integrity: sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==}
 
-  phaser@3.90.0:
-    resolution: {integrity: sha512-/cziz/5ZIn02uDkC9RzN8VF9x3Gs3XdFFf9nkiMEQT3p7hQlWuyjy4QWosU802qqno2YSLn2BfqwOKLv/sSVfQ==}
+  phaser@4.3.0:
+    resolution: {integrity: sha512-3/VFxWdV8JAS2CFrvYkvnzVb893g4fKEhFaSpcYCJZ58vxDFYrdVi8/q8dVrI0+bvYON4emLxDf2s0uirufBgQ==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -23300,7 +23300,7 @@ snapshots:
     dependencies:
       split2: 4.2.0
 
-  phaser@3.90.0:
+  phaser@4.3.0:
     dependencies:
       eventemitter3: 5.0.4
 

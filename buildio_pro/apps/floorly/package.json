@@ -20,7 +20,7 @@
     "livekit-client": "2.26.3",
     "lucide-react": "catalog:",
     "next": "catalog:",
-    "phaser": "3.90.0",
+    "phaser": "4.3.0",
     "react": "catalog:react19",
     "react-dom": "catalog:react19"
   },
