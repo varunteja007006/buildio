@@ -26,13 +26,13 @@ import { cn } from "@workspace/ui/lib/utils";
 export interface Country {
   alpha2: string;
   alpha3: string;
-  countryCallingCodes: string[];
+  countryCallingCodes?: string[];
   currencies: string[];
   emoji?: string;
-  ioc: string;
+  ioc?: string;
   languages: string[];
   name: string;
-  status: string;
+  status?: string;
 }
 
 /**
@@ -65,7 +65,7 @@ interface CountryDropdownProps {
 const CountryDropdownComponent = (
   {
     options = countries.all.filter(
-      (country: Country) =>
+      (country) =>
         country.emoji && country.status !== "deleted" && country.ioc !== "PRK",
     ),
     onChange,

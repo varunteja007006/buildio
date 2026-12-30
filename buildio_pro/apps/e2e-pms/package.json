@@ -10,11 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@netlify/blobs": "11.1.13",
+    "@netlify/blobs": "11.1.15",
     "@workspace/ui": "workspace:*",
     "ai": "catalog:",
     "axios": "catalog:",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.32",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:react19",
@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "@types/react": "catalog:react19",
     "@types/react-dom": "catalog:react19",
     "@workspace/eslint-config": "workspace:^",

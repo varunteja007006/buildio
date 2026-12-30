@@ -20,13 +20,13 @@ export const phoneSchema = z.string().refine((value) => {
 export type CountryData = {
   alpha2: string;
   alpha3: string;
-  countryCallingCodes: string[];
+  countryCallingCodes?: string[];
   currencies: string[];
   emoji?: string;
-  ioc: string;
+  ioc?: string;
   languages: string[];
   name: string;
-  status: string;
+  status?: string;
 };
 
 interface PhoneInputProps extends Omit<

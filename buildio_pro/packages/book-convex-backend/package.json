@@ -10,8 +10,8 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
-        "@convex-dev/better-auth": "0.13.0",
-        "better-auth": "1.7.30",
+        "@convex-dev/better-auth": "0.13.1",
+        "better-auth": "1.7.32",
         "convex": "catalog:"
     },
     "devDependencies": {

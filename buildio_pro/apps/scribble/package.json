@@ -21,7 +21,7 @@
     "@workspace/theme": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
-    "konva": "^10.3.2",
+    "konva": "^10.14.0",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-themes": "catalog:",

@@ -13,54 +13,54 @@ allowBuilds:
 
 catalog:
   '@ai-sdk/gateway': 4.0.166
-  '@animate-ui/react': 2.4.6
-  '@elevenlabs/react': 1.22.0
+  '@animate-ui/react': 2.5.2
+  '@elevenlabs/react': 1.26.8
   '@react-three/drei': 10.7.9
   '@react-three/fiber': 9.8.2
-  '@types/three': 0.186.0
-  three: 0.186.1
-  '@aws-sdk/client-s3': 3.1168.0
-  '@aws-sdk/s3-request-presigner': 3.1168.0
-  '@base-ui/react': 1.9.0
+  '@types/three': 0.188.0
+  three: 0.188.0
+  '@aws-sdk/client-s3': 3.1197.0
+  '@aws-sdk/s3-request-presigner': 3.1197.0
+  '@base-ui/react': 1.10.0
   '@blocknote/core': 0.57.1
   '@blocknote/mantine': 0.57.1
   '@blocknote/react': 0.57.1
   '@convex-dev/auth': 2.1.0
-  '@convex-dev/presence': 0.4.0
+  '@convex-dev/presence': 0.4.1
   '@floating-ui/react': 0.27.20
-  '@mantine/core': 9.8.3
-  '@mantine/hooks': 9.8.3
+  '@mantine/core': 9.9.2
+  '@mantine/hooks': 9.9.2
   '@headlessui/react': 2.2.10
   '@hookform/resolvers': 5.9.2
-  '@streamdown/cjk': 1.0.6
-  '@streamdown/code': 2.0.1
-  '@streamdown/math': 1.0.3
-  '@streamdown/mermaid': 1.0.5
-  '@tanstack/react-query': 5.107.1
+  '@streamdown/cjk': 1.0.8
+  '@streamdown/code': 2.0.2
+  '@streamdown/math': 1.1.0
+  '@streamdown/mermaid': 2.0.0
+  '@tanstack/react-query': 5.109.0
   '@tanstack/react-table': 8.21.3
   '@types/node': 20.19.43
-  ai: 7.0.171
-  axios: 1.21.1
+  ai: 7.1.21
+  axios: 1.23.0
   babel-plugin-react-compiler: 1.0.0
-  convex: 1.50.0
+  convex: 1.52.0
   embla-carousel: 8.6.0
   eslint: 9.39.5
-  eslint-plugin-import-x: 4.18.1
-  lucide-react: 1.72.0
+  eslint-plugin-import-x: 4.20.5
+  lucide-react: 1.96.0
   motion: 14.13.0
-  next: 16.4.6
+  next: 16.5.3
   next-themes: 0.4.6
   nuqs: 2.10.3
   pg: 8.23.1
   react-markdown: 10.1.0
-  react-hook-form: 7.92.0
-  react-resizable-panels: 4.22.0
+  react-hook-form: 7.94.0
+  react-resizable-panels: 4.28.1
   react-use-measure: 2.1.7
   rehype-highlight: 7.0.2
   remark-gfm: 4.0.1
-  shiki: 4.6.1
+  shiki: 4.8.2
   sonner: 2.0.8
-  streamdown: 2.7.1
+  streamdown: 2.8.4
   tailwindcss: 4.3.5
   '@tailwindcss/postcss': 4.3.5
   tailwind-merge: 3.7.3
@@ -70,7 +70,7 @@ catalog:
 
 catalogs:
   react19:
-    '@types/react': 19.3.0
+    '@types/react': 19.3.4
     '@types/react-dom': 19.3.0
     react: 19.3.1
     react-dom: 19.3.1
@@ -87,6 +87,7 @@ overrides:
   hono@<4.13.11: '>=4.13.11'
   ip-address@<10.7.4: '>=10.7.4'
   lodash@<=4.17.23: '>=4.18.0'
+  node-forge@<1.5.0: '>=1.5.0 <2'
   proxy-addr@<2.0.8: '>=2.0.8'
   qs@<6.16.0: '>=6.16.0'
   source-map-js@<1.2.2: '>=1.2.2'

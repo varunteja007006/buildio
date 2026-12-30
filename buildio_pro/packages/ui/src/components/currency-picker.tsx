@@ -88,7 +88,7 @@ export function CurrencyPicker({
 
     const currencyMap = new Map<string, Currency>();
 
-    AllCurrencies.all.forEach((currency: Currency) => {
+    AllCurrencies.all.forEach((currency) => {
       if (currency.code && currency.name && currency.symbol) {
         if (currency.code === "EUR") {
           currencyMap.set(currency.code, {
@@ -96,7 +96,7 @@ export function CurrencyPicker({
             name: "Euro",
             symbol: currency.symbol,
             decimals: currency.decimals,
-            number: currency.number,
+            number: String(currency.number),
           });
         } else {
           currencyMap.set(currency.code, {
@@ -104,7 +104,7 @@ export function CurrencyPicker({
             name: currency.name,
             symbol: currency.symbol,
             decimals: currency.decimals,
-            number: currency.number,
+            number: String(currency.number),
           });
         }
       }

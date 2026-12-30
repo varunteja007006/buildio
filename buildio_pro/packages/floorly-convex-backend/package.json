@@ -12,7 +12,7 @@
   "dependencies": {
     "@convex-dev/auth": "catalog:",
     "convex": "catalog:",
-    "livekit-server-sdk": "2.20.2"
+    "livekit-server-sdk": "2.21.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",
