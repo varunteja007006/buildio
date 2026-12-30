@@ -1,4 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 
 import { selectionColumn } from "@/components/molecules/selection-column";
 
@@ -9,7 +10,7 @@ import {
 } from ".";
 import type { ExpenseRecord } from "./expense-table-types";
 
-export const expenseColumns: ColumnDef<ExpenseRecord>[] = [
+export const expenseColumns: ColumnDef<DataTableFeatures, ExpenseRecord>[] = [
   selectionColumn<ExpenseRecord>(),
   {
     accessorKey: "name",

@@ -1,16 +1,30 @@
-import type { ColumnSort, Row, RowData } from "@tanstack/react-table";
+import type {
+  CellData,
+  ColumnSort,
+  Row,
+  RowData,
+  TableFeatures,
+} from "@tanstack/react-table";
 
 import type { DataTableConfig } from "@workspace/ui/config/data-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import type { FilterItemSchema } from "@workspace/ui/lib/parsers";
 
 declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TData must match @tanstack/react-table's generic declaration for interface merging
-  interface TableMeta<TData extends RowData> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TFeatures/TData must match @tanstack/react-table's generic declaration for interface merging
+  interface TableMeta<
+    in out TFeatures extends TableFeatures,
+    in out TData extends RowData,
+  > {
     queryKeys?: QueryKeys;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TData/TValue must match @tanstack/react-table's generic declaration for interface merging
-  interface ColumnMeta<TData extends RowData, TValue> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- TFeatures/TData/TValue must match @tanstack/react-table's generic declaration for interface merging
+  interface ColumnMeta<
+    in out TFeatures extends TableFeatures,
+    in out TData extends RowData,
+    TValue extends CellData = CellData,
+  > {
     label?: string;
     placeholder?: string;
     variant?: FilterVariant;
@@ -48,7 +62,7 @@ export interface ExtendedColumnFilter<TData> extends FilterItemSchema {
   id: Extract<keyof TData, string>;
 }
 
-export interface DataTableRowAction<TData> {
-  row: Row<TData>;
+export interface DataTableRowAction<TData extends RowData> {
+  row: Row<DataTableFeatures, TData>;
   variant: "update" | "delete";
 }

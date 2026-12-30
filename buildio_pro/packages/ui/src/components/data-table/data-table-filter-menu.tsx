@@ -1,6 +1,7 @@
 "use client";
 
 import type { Column, Table } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { ListFilter, X } from "lucide-react";
 import { useQueryState } from "nuqs";
 import * as React from "react";
@@ -29,7 +30,7 @@ const THROTTLE_MS = 50;
 interface DataTableFilterMenuProps<TData> extends React.ComponentProps<
   typeof PopoverContent
 > {
-  table: Table<TData>;
+  table: Table<DataTableFeatures, TData>;
   debounceMs?: number;
   throttleMs?: number;
   shallow?: boolean;
@@ -54,7 +55,7 @@ export function DataTableFilterMenu<TData>({
 
   const [open, setOpen] = React.useState(false);
   const [selectedColumn, setSelectedColumn] =
-    React.useState<Column<TData> | null>(null);
+    React.useState<Column<DataTableFeatures, TData> | null>(null);
   const [inputValue, setInputValue] = React.useState("");
   const triggerRef = React.useRef<HTMLButtonElement>(null);
 
@@ -100,7 +101,7 @@ export function DataTableFilterMenu<TData>({
   const debouncedSetFilters = useDebouncedCallback(setFilters, debounceMs);
 
   const onFilterAdd = React.useCallback(
-    (column: Column<TData>, value: string) => {
+    (column: Column<DataTableFeatures, TData>, value: string) => {
       if (!value.trim() && column.columnDef.meta?.variant !== "boolean") {
         return;
       }

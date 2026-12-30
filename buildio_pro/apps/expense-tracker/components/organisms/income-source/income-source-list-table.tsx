@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 
 import { ErrorScreen } from "@/components/atoms/error-screen";
 import { selectionColumn } from "@/components/molecules/selection-column";
@@ -22,7 +23,7 @@ type IncomeSource = {
   createdAt: Date;
 };
 
-const columns: ColumnDef<IncomeSource>[] = [
+const columns: ColumnDef<DataTableFeatures, IncomeSource>[] = [
   selectionColumn<IncomeSource>(),
   {
     accessorKey: "name",

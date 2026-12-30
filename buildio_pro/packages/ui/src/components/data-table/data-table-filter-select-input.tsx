@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnMeta } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -19,7 +20,7 @@ import type { ExtendedColumnFilter } from "@workspace/ui/types/data-table";
 interface DataTableFilterSelectInputProps<TData> {
   filter: ExtendedColumnFilter<TData>;
   inputId: string;
-  columnMeta?: ColumnMeta<TData, unknown>;
+  columnMeta?: ColumnMeta<DataTableFeatures, TData, unknown>;
   onFilterUpdate: (
     filterId: string,
     updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,

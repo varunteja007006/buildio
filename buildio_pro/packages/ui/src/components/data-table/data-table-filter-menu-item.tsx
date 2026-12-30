@@ -1,6 +1,7 @@
 "use client";
 
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { Check, X } from "lucide-react";
 import * as React from "react";
 
@@ -40,7 +41,7 @@ import type {
 interface DataTableFilterItemProps<TData> {
   filter: ExtendedColumnFilter<TData>;
   filterItemId: string;
-  columns: Column<TData>[];
+  columns: Column<DataTableFeatures, TData>[];
   onFilterUpdate: (
     filterId: string,
     updates: Partial<Omit<ExtendedColumnFilter<TData>, "filterId">>,

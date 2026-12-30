@@ -1,4 +1,5 @@
-import type { Table } from "@tanstack/react-table";
+import type { ReactTable } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { DataTable } from "@workspace/ui/components/data-table/data-table";
 import { DataTableAdvancedToolbar } from "@workspace/ui/components/data-table/data-table-advanced-toolbar";
 import type { ReactNode } from "react";
@@ -7,7 +8,7 @@ import { FloatingLoader } from "@/components/atoms/loaders/floating-loader";
 import { BulkDeleteActionBar } from "@/components/molecules/bulk-delete-action-bar";
 
 type RecordTableProps<T extends { id: string }> = {
-  table: Table<T>;
+  table: ReactTable<DataTableFeatures, T>;
   isLoading: boolean;
   loadingTitle: string;
   onDelete: (ids: string[]) => void;

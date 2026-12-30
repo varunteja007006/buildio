@@ -1,6 +1,7 @@
 "use client";
 
 import type { Table } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { ArrowDownUp } from "lucide-react";
 import * as React from "react";
 
@@ -23,7 +24,7 @@ import { cn } from "@workspace/ui/lib/utils";
 interface DataTableSortListProps<TData> extends React.ComponentProps<
   typeof PopoverContent
 > {
-  table: Table<TData>;
+  table: Table<DataTableFeatures, TData>;
   disabled?: boolean;
 }
 

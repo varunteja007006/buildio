@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { Badge } from "@workspace/ui/components/badge";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { FileText } from "lucide-react";
@@ -11,7 +12,7 @@ import { DocumentRowActions } from "@/components/documents/document-delete-butto
 import { DocumentExtractionBadge } from "@/components/documents/document-extraction-badge";
 import { DocumentIngestErrorBadge } from "@/components/documents/document-ingest-error-badge";
 
-export const documentsColumns: ColumnDef<Document>[] = [
+export const documentsColumns: ColumnDef<DataTableFeatures, Document>[] = [
   {
     id: "select",
     header: ({ table }) => (

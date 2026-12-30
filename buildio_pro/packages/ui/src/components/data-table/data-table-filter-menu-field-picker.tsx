@@ -1,6 +1,7 @@
 "use client";
 
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { BadgeCheck, Text } from "lucide-react";
 import * as React from "react";
 
@@ -14,13 +15,13 @@ import {
 } from "@workspace/ui/components/command";
 
 interface DataTableFilterMenuFieldPickerProps<TData> {
-  columns: Column<TData>[];
-  selectedColumn: Column<TData> | null;
+  columns: Column<DataTableFeatures, TData>[];
+  selectedColumn: Column<DataTableFeatures, TData> | null;
   inputValue: string;
   onInputValueChange: (value: string) => void;
   onInputKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => void;
-  onSelectColumn: (column: Column<TData>) => void;
-  onFilterAdd: (column: Column<TData>, value: string) => void;
+  onSelectColumn: (column: Column<DataTableFeatures, TData>) => void;
+  onFilterAdd: (column: Column<DataTableFeatures, TData>, value: string) => void;
 }
 
 export function DataTableFilterMenuFieldPicker<TData>({
@@ -35,7 +36,7 @@ export function DataTableFilterMenuFieldPicker<TData>({
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const handleColumnSelect = React.useCallback(
-    (column: Column<TData>) => {
+    (column: Column<DataTableFeatures, TData>) => {
       onSelectColumn(column);
       onInputValueChange("");
       requestAnimationFrame(() => {
@@ -97,7 +98,7 @@ export function DataTableFilterMenuFieldPicker<TData>({
 }
 
 interface FilterValueSelectorProps<TData> {
-  column: Column<TData>;
+  column: Column<DataTableFeatures, TData>;
   value: string;
   onSelect: (value: string) => void;
 }

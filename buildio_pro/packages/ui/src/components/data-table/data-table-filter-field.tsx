@@ -1,6 +1,7 @@
 "use client";
 
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 import { Button } from "@workspace/ui/components/button";
@@ -24,7 +25,7 @@ import type { ExtendedColumnFilter } from "@workspace/ui/types/data-table";
 interface DataTableFilterFieldProps<TData> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  columns: Column<TData>[];
+  columns: Column<DataTableFeatures, TData>[];
   filterId: string;
   selectedFieldId: string;
   fieldListboxId: string;

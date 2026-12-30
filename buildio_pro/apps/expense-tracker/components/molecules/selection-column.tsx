@@ -1,7 +1,8 @@
-import type { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef, RowData } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 
-export function selectionColumn<T>(): ColumnDef<T> {
+export function selectionColumn<T extends RowData>(): ColumnDef<DataTableFeatures, T> {
   return {
     id: "select",
     header: ({ table }) => (

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 
 import { DataTableFilterMenuDateInput } from "@workspace/ui/components/data-table/data-table-filter-menu-date-input";
 import { DataTableFilterMenuSelectInput } from "@workspace/ui/components/data-table/data-table-filter-menu-select-input";
@@ -24,7 +25,7 @@ export function onFilterInputRender<TData>({
   setShowValueSelector,
 }: {
   filter: ExtendedColumnFilter<TData>;
-  column: Column<TData>;
+  column: Column<DataTableFeatures, TData>;
   inputId: string;
   onFilterUpdate: (
     filterId: string,

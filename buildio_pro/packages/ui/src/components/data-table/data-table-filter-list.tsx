@@ -1,6 +1,7 @@
 "use client";
 
 import type { Table } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { parseAsStringEnum, useQueryState } from "nuqs";
 import * as React from "react";
 
@@ -32,7 +33,7 @@ import type { ExtendedColumnFilter } from "@workspace/ui/types/data-table";
 interface DataTableFilterListProps<TData> extends React.ComponentProps<
   typeof PopoverContent
 > {
-  table: Table<TData>;
+  table: Table<DataTableFeatures, TData>;
   debounceMs?: number;
   throttleMs?: number;
   shallow?: boolean;

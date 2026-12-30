@@ -2,6 +2,7 @@
 
 import {
   type ColumnFiltersState,
+  type RowData,
   type TableOptions,
   type Updater,
 } from "@tanstack/react-table";
@@ -14,19 +15,20 @@ import {
 } from "nuqs";
 import * as React from "react";
 
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { useDebouncedCallback } from "@workspace/ui/hooks/use-debounced-callback";
 
 const ARRAY_SEPARATOR = ",";
 
-export interface UseDataTableFiltersOptions<TData> {
-  columns: TableOptions<TData>["columns"];
+export interface UseDataTableFiltersOptions<TData extends RowData> {
+  columns: TableOptions<DataTableFeatures, TData>["columns"];
   enableAdvancedFilter: boolean;
   queryStateOptions: Omit<UseQueryStateOptions<string>, "parse">;
   debounceMs: number;
   setPage: (value: number) => void;
 }
 
-export function useDataTableFilters<TData>({
+export function useDataTableFilters<TData extends RowData>({
   columns,
   enableAdvancedFilter,
   queryStateOptions,

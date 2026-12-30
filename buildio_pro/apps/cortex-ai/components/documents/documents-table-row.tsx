@@ -1,6 +1,7 @@
 "use client";
 
 import { flexRender, type Row } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { TableCell, TableRow } from "@workspace/ui/components/table";
 
 import type { Document } from "@/api/documents/types";
@@ -10,7 +11,7 @@ export function DocumentsTableRow({
   active,
   onSelect,
 }: {
-  row: Row<Document>;
+  row: Row<DataTableFeatures, Document>;
   active: boolean;
   onSelect: (id: string) => void;
 }) {

@@ -1,4 +1,5 @@
 import type { Table } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { ActionBar } from "@workspace/ui/components/action-bar";
 import {
   AlertDialog,
@@ -16,7 +17,7 @@ import { Trash2 } from "lucide-react";
 import React from "react";
 
 type BulkDeleteProps<T extends { id: string }> = {
-  table: Table<T>;
+  table: Table<DataTableFeatures, T>;
   onDelete: (ids: string[]) => void;
 };
 

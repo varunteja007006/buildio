@@ -1,6 +1,7 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@workspace/ui/lib/data-table-features";
 import { Badge } from "@workspace/ui/components/badge";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import { DataTable } from "@workspace/ui/components/data-table/data-table";
@@ -52,7 +53,7 @@ const tasks: Task[] = [
   { id: "T-10", title: "Publish carousel plugins guide", status: "in-progress", assignee: "ada", createdAt: "2026-11-08" },
 ];
 
-const columns: ColumnDef<Task>[] = [
+const columns: ColumnDef<DataTableFeatures, Task>[] = [
   {
     id: "select",
     header: ({ table }) => (
