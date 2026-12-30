@@ -45,7 +45,7 @@
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.5.0",
     "lucide-react": "catalog:",
-    "mongodb": "7.9.1",
+    "mongodb": "8.0.0",
     "next": "catalog:",
     "next-themes": "catalog:",
     "nuqs": "catalog:",
