@@ -2,6 +2,7 @@
 
 import { api } from "@workspace/book-convex-backend/convex/_generated/api";
 import { Button } from "@workspace/ui/components/button";
+import { GoogleSignInButton } from "@workspace/ui/components/google-sign-in-button";
 import { useConvexAuth, useQuery } from "convex/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -81,9 +82,11 @@ export function LibraryAccess({ children }: { children?: ReactNode }) {
           </p>
         </>
       )}
-      <Button size="lg" disabled={pending} onClick={signIn}>
-        {pending ? "Opening Google…" : "Continue with Google"}
-      </Button>
+      <GoogleSignInButton
+        size="lg"
+        pending={pending}
+        onClick={() => void signIn()}
+      />
       {error && (
         <p role="alert" className="text-sm text-destructive">
           {error}

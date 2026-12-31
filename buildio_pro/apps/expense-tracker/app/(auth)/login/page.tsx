@@ -134,7 +134,7 @@ export default async function Page() {
             </p>
 
             <div className="mt-8">
-              <GoogleLoginBtn size="lg">Continue with Google</GoogleLoginBtn>
+              <GoogleLoginBtn />
             </div>
 
             <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
