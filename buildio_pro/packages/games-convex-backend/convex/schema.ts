@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 import { billSummaryShape } from "./lib/billSummaryShape";
 import { housieTables } from "./lib/housie.schema";
+import { learningHubTables } from "./lib/learningHub.schema";
 import { pokerTables } from "./lib/poker.schema";
 import { santaTables } from "./lib/santa.schema";
 import { scribbleTables } from "./lib/scribble.schema";
@@ -12,6 +13,7 @@ export default defineSchema({
   ...pokerTables,
   ...scribbleTables,
   ...santaTables,
+  ...learningHubTables,
 
   // Group expense splitting (bill-splitter app)
   bill_recents: defineTable({

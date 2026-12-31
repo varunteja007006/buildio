@@ -1,0 +1,4 @@
+# The static export needs the public Convex URL at build time, so this app commits
+# .env.production (public URL only — no secrets). Root .gitignore ignores it; this
+# negation re-includes it for this app only.
+!.env.production

@@ -28,6 +28,7 @@ case "$app" in
   meal-card-finder) site_id=655eb8f7-d9af-4ae3-bf61-4c72e8d134a5 ;;
   truth-or-dare)    site_id=5c348fbf-0075-460b-81d0-cebfb9115f85; static_site=true; static_export=true ;;
   jumpscare)        site_id=a73f3571-676c-44cc-8292-93dc8c47bea8; static_site=true ;;
+  learning-hub)     site_id=07fbc784-6f7d-4a6c-9cc3-a51980c14255; static_site=true; static_export=true ;;
   *) printf 'No Netlify site configured for %s.\n' "$app" >&2; exit 2 ;;
 esac
 
@@ -35,7 +36,7 @@ case "$mode" in
   --help|-h) usage; exit 0 ;;
   --with-convex)
     case "$app" in
-      poker-planner|housie-game|scribble|secret-santa|billezy) ;;
+      poker-planner|housie-game|scribble|secret-santa|billezy|learning-hub) ;;
       *) printf '%s does not use the shared Convex backend.\n' "$app" >&2; exit 2 ;;
     esac
     ;;
@@ -63,6 +64,13 @@ if [[ "$static_site" == true ]]; then
     if [[ "$mode" == --dry-run ]]; then
       printf 'Would build %s with pnpm --filter=%s build, then upload %s to Netlify production (%s).\n' "$app" "$app" "$publish_dir" "$site_id"
       exit 0
+    fi
+    # Static exports bake NEXT_PUBLIC_* at build time; prefer the app's committed
+    # production env over any local .env.local override.
+    if [[ -f "apps/$app/.env.production" ]]; then
+      set -a
+      source "apps/$app/.env.production"
+      set +a
     fi
     pnpm --filter="$app" build
   fi

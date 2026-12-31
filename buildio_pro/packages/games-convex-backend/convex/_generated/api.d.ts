@@ -25,6 +25,7 @@ import type * as cleanup from "../cleanup.js";
 import type * as crons from "../crons.js";
 import type * as housie from "../housie.js";
 import type * as housieRetention from "../housieRetention.js";
+import type * as learningHub from "../learningHub.js";
 import type * as lib_billCurrency from "../lib/billCurrency.js";
 import type * as lib_billMath from "../lib/billMath.js";
 import type * as lib_billRetention from "../lib/billRetention.js";
@@ -83,6 +84,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   housie: typeof housie;
   housieRetention: typeof housieRetention;
+  learningHub: typeof learningHub;
   "lib/billCurrency": typeof lib_billCurrency;
   "lib/billMath": typeof lib_billMath;
   "lib/billRetention": typeof lib_billRetention;

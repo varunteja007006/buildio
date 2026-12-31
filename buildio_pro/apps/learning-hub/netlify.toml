@@ -1,0 +1,7 @@
+[build]
+base = "buildio_pro"
+command = "pnpm --filter=learning-hub build"
+publish = "apps/learning-hub/out"
+
+[build.environment]
+NODE_VERSION = "24"

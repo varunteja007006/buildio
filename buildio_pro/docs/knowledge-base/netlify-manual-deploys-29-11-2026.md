@@ -1,6 +1,6 @@
 ---
-model: gpt-6.1-sol
-last-updated: 11-12-2026
+model: zai/glm-5.3-flash
+last-updated: 31-12-2026
 user: varun
 ---
 
@@ -38,6 +38,7 @@ The Next.js plugin sets `NEXT_PRIVATE_STANDALONE=true` during local builds. Turb
 | `pnpm deploy:e2e-pms`          | `buildio-e2e-pms`          | No Git link   |
 | `pnpm deploy:jumpscare`        | `buildio-dead-signal`      | No Git link   |
 | `pnpm deploy:truth-or-dare`    | `buildio-truth-or-dare`    | No Git link   |
+| `pnpm deploy:learning-hub`     | `learning-hub-app`         | No Git link   |
 
 To run a full build without uploading, set `NETLIFY_SITE_ID` to the app's project ID and run `netlify build --context production --filter <package-name>` for a Next.js app. To upload a draft, run `netlify deploy --context production --site <site-name-or-id> --filter <package-name>`. The draft uses production build variables, including the production Convex URL for the shared-backend apps.
 

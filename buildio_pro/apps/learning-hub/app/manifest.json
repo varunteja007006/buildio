@@ -1,0 +1,19 @@
+{
+  "name": "Learning Hub",
+  "short_name": "Learning Hub",
+  "description": "Solution Architect learning path — notes, guides and progress tracking",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f2f8",
+  "theme_color": "#6f5a96",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "/",
+  "scope": "/"
+}

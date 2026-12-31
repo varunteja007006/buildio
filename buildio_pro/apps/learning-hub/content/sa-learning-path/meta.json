@@ -1,0 +1,16 @@
+{
+  "collection": "sa-learning-path",
+  "title": "SA Learning Path",
+  "description": "Complete Study Guide with Interview-Ready Examples",
+  "sectionTitles": {
+    "01-fundamentals": "Phase 1 — Fundamentals",
+    "02-networking": "Phase 2 — Networking & Communication",
+    "03-authentication": "Phase 3 — Authentication & Security",
+    "04-data-patterns": "Phase 4 — Data & Storage Patterns",
+    "05-architecture-patterns": "Phase 5 — Architecture Patterns",
+    "06-hands-on": "Phase 6 — Hands-On",
+    "07-cheatsheets": "Phase 7 — Cheatsheets",
+    "08-nfrs-observability": "Phase 8 — NFRs & Observability",
+    "09-pre-cloud-essentials": "Phase 9 — Pre-Cloud Essentials"
+  }
+}

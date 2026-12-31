@@ -41,6 +41,7 @@
     "deploy:meal-card-finder": "bash scripts/deploy-netlify.sh meal-card-finder",
     "deploy:truth-or-dare": "bash scripts/deploy-netlify.sh truth-or-dare",
     "deploy:jumpscare": "bash scripts/deploy-netlify.sh jumpscare",
+    "deploy:learning-hub": "bash scripts/deploy-netlify.sh learning-hub",
     "start:web": "pnpm --filter=web start",
     "start:poker-planner": "pnpm --filter=poker-planner start",
     "start:housie-game": "pnpm --filter=housie-game start",

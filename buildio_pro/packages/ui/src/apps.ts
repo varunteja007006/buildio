@@ -5,6 +5,7 @@ import e2ePmsIcon from "./app-icons/e2e-pms.png";
 import eggsyIcon from "./app-icons/eggsy.png";
 import expenseTrackerIcon from "./app-icons/expense-tracker.png";
 import housieIcon from "./app-icons/housie-game.png";
+import learningHubIcon from "./app-icons/learning-hub.png";
 import mealCardFinderIcon from "./app-icons/meal-card-finder.png";
 import pokerPlannerIcon from "./app-icons/poker-planner.png";
 import portfolioIcon from "./app-icons/portfolio.png";
@@ -117,5 +118,12 @@ export const BUILDIO_APPS: BuildioApp[] = [
     url: "https://buildio.pro/eggsy",
     note: "Android",
     description: "Android kitchen companion app",
+  },
+  {
+    slug: "learning-hub",
+    name: "Learning Hub",
+    url: "https://learning-hub.buildio.pro",
+    icon: learningHubIcon,
+    description: "SA learning path notes with progress tracking",
   },
 ];

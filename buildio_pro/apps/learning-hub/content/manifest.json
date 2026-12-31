@@ -1,0 +1,318 @@
+{
+  "generatedAt": 1798660405969,
+  "collections": [
+    {
+      "id": "sa-learning-path",
+      "title": "SA Learning Path",
+      "description": "Complete Study Guide with Interview-Ready Examples",
+      "sections": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "modules": [
+            {
+              "id": "sa-learning-path/README",
+              "title": "Solution Architect Learning Path",
+              "number": null,
+              "file": "sa-learning-path/README.md",
+              "readingMinutes": 5
+            }
+          ]
+        },
+        {
+          "id": "01-fundamentals",
+          "title": "Phase 1 — Fundamentals",
+          "modules": [
+            {
+              "id": "sa-learning-path/01-fundamentals/01-system-design-basics",
+              "title": "1.1 — System Design Basics & Thinking",
+              "number": "1.1",
+              "file": "sa-learning-path/01-fundamentals/01-system-design-basics.md",
+              "readingMinutes": 5
+            },
+            {
+              "id": "sa-learning-path/01-fundamentals/02-cap-theorem",
+              "title": "1.2 — CAP Theorem",
+              "number": "1.2",
+              "file": "sa-learning-path/01-fundamentals/02-cap-theorem.md",
+              "readingMinutes": 6
+            },
+            {
+              "id": "sa-learning-path/01-fundamentals/03-scalability",
+              "title": "1.3 — Scalability: Vertical vs Horizontal",
+              "number": "1.3",
+              "file": "sa-learning-path/01-fundamentals/03-scalability.md",
+              "readingMinutes": 6
+            },
+            {
+              "id": "sa-learning-path/01-fundamentals/04-acid-vs-base",
+              "title": "1.4 — ACID vs BASE",
+              "number": "1.4",
+              "file": "sa-learning-path/01-fundamentals/04-acid-vs-base.md",
+              "readingMinutes": 7
+            }
+          ]
+        },
+        {
+          "id": "02-networking",
+          "title": "Phase 2 — Networking & Communication",
+          "modules": [
+            {
+              "id": "sa-learning-path/02-networking/00-how-a-request-works",
+              "title": "How Does a Request Actually Work?",
+              "number": null,
+              "file": "sa-learning-path/02-networking/00-how-a-request-works.md",
+              "readingMinutes": 11
+            },
+            {
+              "id": "sa-learning-path/02-networking/01-http-https",
+              "title": "2.1 — HTTP/HTTPS Deep Dive",
+              "number": "2.1",
+              "file": "sa-learning-path/02-networking/01-http-https.md",
+              "readingMinutes": 9
+            },
+            {
+              "id": "sa-learning-path/02-networking/02-request-types",
+              "title": "2.2 — Request Types: REST, GraphQL, gRPC, WebSocket, SSE",
+              "number": "2.2",
+              "file": "sa-learning-path/02-networking/02-request-types.md",
+              "readingMinutes": 10
+            },
+            {
+              "id": "sa-learning-path/02-networking/03-api-design",
+              "title": "2.3 — API Design Principles",
+              "number": "2.3",
+              "file": "sa-learning-path/02-networking/03-api-design.md",
+              "readingMinutes": 7
+            },
+            {
+              "id": "sa-learning-path/02-networking/04-dns-cdn-lb",
+              "title": "2.4 — DNS, CDN, Load Balancing",
+              "number": "2.4",
+              "file": "sa-learning-path/02-networking/04-dns-cdn-lb.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/02-networking/05-proxy-reverse-proxy",
+              "title": "Proxy vs Reverse Proxy",
+              "number": null,
+              "file": "sa-learning-path/02-networking/05-proxy-reverse-proxy.md",
+              "readingMinutes": 10
+            },
+            {
+              "id": "sa-learning-path/02-networking/06-handling-downtime",
+              "title": "Handling Requests During Downtime",
+              "number": null,
+              "file": "sa-learning-path/02-networking/06-handling-downtime.md",
+              "readingMinutes": 14
+            }
+          ]
+        },
+        {
+          "id": "03-authentication",
+          "title": "Phase 3 — Authentication & Security",
+          "modules": [
+            {
+              "id": "sa-learning-path/03-authentication/01-auth-overview",
+              "title": "3.1 — Authentication Overview: All Types Compared",
+              "number": "3.1",
+              "file": "sa-learning-path/03-authentication/01-auth-overview.md",
+              "readingMinutes": 6
+            },
+            {
+              "id": "sa-learning-path/03-authentication/02-session-auth",
+              "title": "Session-Based Authentication (Cookies)",
+              "number": null,
+              "file": "sa-learning-path/03-authentication/02-session-auth.md",
+              "readingMinutes": 5
+            },
+            {
+              "id": "sa-learning-path/03-authentication/03-jwt-tokens",
+              "title": "3.3 — JWT Tokens: Deep Dive",
+              "number": "3.3",
+              "file": "sa-learning-path/03-authentication/03-jwt-tokens.md",
+              "readingMinutes": 7
+            },
+            {
+              "id": "sa-learning-path/03-authentication/04-oauth2-oidc",
+              "title": "3.4 — OAuth 2.0 & OpenID Connect",
+              "number": "3.4",
+              "file": "sa-learning-path/03-authentication/04-oauth2-oidc.md",
+              "readingMinutes": 7
+            },
+            {
+              "id": "sa-learning-path/03-authentication/05-apikeys-mtls-saml",
+              "title": "API Keys, mTLS & SAML",
+              "number": null,
+              "file": "sa-learning-path/03-authentication/05-apikeys-mtls-saml.md",
+              "readingMinutes": 9
+            }
+          ]
+        },
+        {
+          "id": "04-data-patterns",
+          "title": "Phase 4 — Data & Storage Patterns",
+          "modules": [
+            {
+              "id": "sa-learning-path/04-data-patterns/01-sql-vs-nosql",
+              "title": "SQL vs NoSQL — When to Use What",
+              "number": null,
+              "file": "sa-learning-path/04-data-patterns/01-sql-vs-nosql.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/04-data-patterns/02-caching",
+              "title": "Caching Strategies — Deep Dive",
+              "number": null,
+              "file": "sa-learning-path/04-data-patterns/02-caching.md",
+              "readingMinutes": 10
+            },
+            {
+              "id": "sa-learning-path/04-data-patterns/03-message-queues",
+              "title": "Message Queues & Event Streaming",
+              "number": null,
+              "file": "sa-learning-path/04-data-patterns/03-message-queues.md",
+              "readingMinutes": 9
+            },
+            {
+              "id": "sa-learning-path/04-data-patterns/04-db-design-patterns",
+              "title": "Database Design Patterns",
+              "number": null,
+              "file": "sa-learning-path/04-data-patterns/04-db-design-patterns.md",
+              "readingMinutes": 11
+            }
+          ]
+        },
+        {
+          "id": "05-architecture-patterns",
+          "title": "Phase 5 — Architecture Patterns",
+          "modules": [
+            {
+              "id": "sa-learning-path/05-architecture-patterns/01-monolith-vs-microservices",
+              "title": "5.1 — Monolith vs Microservices vs Modular Monolith",
+              "number": "5.1",
+              "file": "sa-learning-path/05-architecture-patterns/01-monolith-vs-microservices.md",
+              "readingMinutes": 6
+            },
+            {
+              "id": "sa-learning-path/05-architecture-patterns/02-event-driven",
+              "title": "Event-Driven Architecture",
+              "number": null,
+              "file": "sa-learning-path/05-architecture-patterns/02-event-driven.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/05-architecture-patterns/03-cqrs-event-sourcing",
+              "title": "CQRS & Event Sourcing",
+              "number": null,
+              "file": "sa-learning-path/05-architecture-patterns/03-cqrs-event-sourcing.md",
+              "readingMinutes": 10
+            },
+            {
+              "id": "sa-learning-path/05-architecture-patterns/04-resilience-patterns",
+              "title": "Resilience Patterns — The Complete Set",
+              "number": null,
+              "file": "sa-learning-path/05-architecture-patterns/04-resilience-patterns.md",
+              "readingMinutes": 11
+            }
+          ]
+        },
+        {
+          "id": "07-cheatsheets",
+          "title": "Phase 7 — Cheatsheets",
+          "modules": [
+            {
+              "id": "sa-learning-path/07-cheatsheets/sa-quick-reference",
+              "title": "SA Core Concepts — Quick Reference",
+              "number": null,
+              "file": "sa-learning-path/07-cheatsheets/sa-quick-reference.md",
+              "readingMinutes": 5
+            },
+            {
+              "id": "sa-learning-path/07-cheatsheets/system-design-checklist",
+              "title": "System Design Interview Checklist",
+              "number": null,
+              "file": "sa-learning-path/07-cheatsheets/system-design-checklist.md",
+              "readingMinutes": 5
+            }
+          ]
+        },
+        {
+          "id": "08-nfrs-observability",
+          "title": "Phase 8 — NFRs & Observability",
+          "modules": [
+            {
+              "id": "sa-learning-path/08-nfrs-observability/01-nfr-framework",
+              "title": "Non-Functional Requirements (NFR) Framework",
+              "number": null,
+              "file": "sa-learning-path/08-nfrs-observability/01-nfr-framework.md",
+              "readingMinutes": 5
+            },
+            {
+              "id": "sa-learning-path/08-nfrs-observability/02-performance-design",
+              "title": "Performance Design",
+              "number": null,
+              "file": "sa-learning-path/08-nfrs-observability/02-performance-design.md",
+              "readingMinutes": 6
+            },
+            {
+              "id": "sa-learning-path/08-nfrs-observability/03-availability-reliability",
+              "title": "Availability & Reliability",
+              "number": null,
+              "file": "sa-learning-path/08-nfrs-observability/03-availability-reliability.md",
+              "readingMinutes": 7
+            },
+            {
+              "id": "sa-learning-path/08-nfrs-observability/04-observability",
+              "title": "Observability — Logs, Metrics, Traces",
+              "number": null,
+              "file": "sa-learning-path/08-nfrs-observability/04-observability.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/08-nfrs-observability/05-security-architecture",
+              "title": "Security Architecture for Solution Architects",
+              "number": null,
+              "file": "sa-learning-path/08-nfrs-observability/05-security-architecture.md",
+              "readingMinutes": 8
+            }
+          ]
+        },
+        {
+          "id": "09-pre-cloud-essentials",
+          "title": "Phase 9 — Pre-Cloud Essentials",
+          "modules": [
+            {
+              "id": "sa-learning-path/09-pre-cloud-essentials/01-containers-kubernetes",
+              "title": "Containers & Kubernetes for Architects",
+              "number": null,
+              "file": "sa-learning-path/09-pre-cloud-essentials/01-containers-kubernetes.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/09-pre-cloud-essentials/02-api-gateway-service-mesh",
+              "title": "API Gateway & Service Mesh",
+              "number": null,
+              "file": "sa-learning-path/09-pre-cloud-essentials/02-api-gateway-service-mesh.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/09-pre-cloud-essentials/03-cicd-for-architects",
+              "title": "CI/CD for Architects — Deployment Strategies & Pipelines",
+              "number": null,
+              "file": "sa-learning-path/09-pre-cloud-essentials/03-cicd-for-architects.md",
+              "readingMinutes": 8
+            },
+            {
+              "id": "sa-learning-path/09-pre-cloud-essentials/04-adr-documentation",
+              "title": "Architecture Decision Records (ADRs) & Documentation",
+              "number": null,
+              "file": "sa-learning-path/09-pre-cloud-essentials/04-adr-documentation.md",
+              "readingMinutes": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
